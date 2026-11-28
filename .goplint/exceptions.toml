@@ -94,14 +94,6 @@ pattern = "ResolveDockerfilePath.*"
 reason = "exec boundary — params/return passed to filepath operations"
 
 [[exceptions]]
-pattern = "acpclient.*.struct-validate-fields"
-reason = "ACP foundation adapter DTOs expose mediated protocol callback payloads; callback methods validate generated ACP inputs before translation"
-
-[[exceptions]]
-pattern = "acpclient.PermissionOutcome.SelectedOptionID.validate-delegation"
-reason = "SelectedOptionID is conditionally required only when the ACP permission outcome kind is selected"
-
-[[exceptions]]
 pattern = "acpclient.filesystemPathFromACP.path"
 reason = "ACP generated protocol supplies raw path text, converted to FilesystemPath and validated immediately"
 
@@ -364,14 +356,6 @@ reason = "composite 'host:port'"
 pattern = "UnpackOptions.Source"
 reason = "mixed path/URL"
 
-[[exceptions]]
-pattern = "FieldPath.EnvVar.key"
-reason = "EnvConfig.Vars map key is intentionally string"
-
-[[exceptions]]
-pattern = "FieldPath.Field.name"
-reason = "generic field name adder"
-
 # =============================================================================
 # Internal Parse-Tree / Domain-Specific Fields
 # =============================================================================
@@ -389,7 +373,7 @@ pattern = "Constraint.Original"
 reason = "internal parse-tree field"
 
 [[exceptions]]
-pattern = "SemverResolver.Resolve.constraintStr"
+pattern = "invowkmod.SemverResolver.Resolve.constraintStr"
 reason = "constraint expression, not a version tag"
 
 [[exceptions]]
@@ -1383,39 +1367,39 @@ reason = "dotenv file path — callers pass string from invowkfile"
 
 # Container CLI exec boundary ([]string args passed to docker/podman)
 [[exceptions]]
-pattern = "BaseCLIEngine.CreateCommand.args"
+pattern = "container.BaseCLIEngine.CreateCommand.args"
 reason = "container CLI exec boundary"
 
 [[exceptions]]
-pattern = "BaseCLIEngine.RunCommand.args"
+pattern = "container.BaseCLIEngine.RunCommand.args"
 reason = "container CLI exec boundary"
 
 [[exceptions]]
-pattern = "BaseCLIEngine.RunCommandCombined.args"
+pattern = "container.BaseCLIEngine.RunCommandCombined.args"
 reason = "container CLI exec boundary"
 
 [[exceptions]]
-pattern = "BaseCLIEngine.RunCommandStatus.args"
+pattern = "container.BaseCLIEngine.RunCommandStatus.args"
 reason = "container CLI exec boundary"
 
 [[exceptions]]
-pattern = "BaseCLIEngine.RunCommandWithOutput.args"
+pattern = "container.BaseCLIEngine.RunCommandWithOutput.args"
 reason = "container CLI exec boundary"
 
 [[exceptions]]
-pattern = "SandboxAwareEngine.buildSpawnArgs.args"
+pattern = "container.SandboxAwareEngine.buildSpawnArgs.args"
 reason = "container CLI exec boundary"
 
 [[exceptions]]
-pattern = "SandboxAwareEngine.wrapArgs.args"
+pattern = "container.SandboxAwareEngine.wrapArgs.args"
 reason = "container CLI exec boundary"
 
 [[exceptions]]
-pattern = "BaseCLIEngine.Exec.command"
+pattern = "container.BaseCLIEngine.Exec.command"
 reason = "container CLI exec boundary"
 
 [[exceptions]]
-pattern = "BaseCLIEngine.ExecArgs.command"
+pattern = "container.BaseCLIEngine.ExecArgs.command"
 reason = "container CLI exec boundary"
 
 [[exceptions]]
@@ -1434,10 +1418,6 @@ reason = "exec boundary — shell positional args"
 [[exceptions]]
 pattern = "runtime.ShRuntime.tryUrootBuiltin.args"
 reason = "exec boundary — command args"
-
-[[exceptions]]
-pattern = "runtime.ShScriptOptions.*"
-reason = "internal subprocess DTO for virtual-sh interactive execution"
 
 [[exceptions]]
 pattern = "runtime.virtualPathValidator.*.*"
@@ -2155,10 +2135,6 @@ reason = "TUI method boundary — bubbletea/huh provides validated values"
 [[exceptions]]
 pattern = "discovery.Discovery.discoverModulesInDirWithDiagnostics.cast-validation"
 reason = "filepath.Abs + os.ReadDir confirmed paths"
-
-[[exceptions]]
-pattern = "discovery.Discovery.loadIncludesWithDiagnostics.cast-validation"
-reason = "round-trip from config entry.Path"
 
 [[exceptions]]
 pattern = "discovery.Discovery.discoverVendoredModulesWithDiagnostics.cast-validation"
@@ -3218,13 +3194,6 @@ reason = "service object; config reference from constructor"
 pattern = "watch.Watcher.struct-validate-fields"
 reason = "service object; post-construction state (baseDir, WatchConfig)"
 
-# --- Internal / Unexported Structs ---
-# Unexported structs used as internal parse-tree or exec-prep state.
-
-[[exceptions]]
-pattern = "tui.componentViewParams.struct-validate-fields"
-reason = "transient rendering params for View(); not a domain type"
-
 [[exceptions]]
 pattern = "invowk.commandGroup.struct-validate-fields"
 reason = "unexported CLI grouping struct; internal to Cobra command tree"
@@ -3822,15 +3791,15 @@ pattern = "modulesync.editLocks.cacheDir.nonzero"
 reason = "required value-field using a nonzero value type; set from the resolver's validated cache root"
 
 [[exceptions]]
-pattern = "AmbiguousCommandError.CommandName.nonzero"
+pattern = "commandsvc.AmbiguousCommandError.CommandName.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ArgsSubcommandConflictError.CommandName.nonzero"
+pattern = "invowkfile.ArgsSubcommandConflictError.CommandName.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ArgsSubcommandConflictError.FilePath.nonzero"
+pattern = "invowkfile.ArgsSubcommandConflictError.FilePath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
@@ -3838,575 +3807,563 @@ pattern = "invowkfile.EffectiveWorkDir.Path.nonzero"
 reason = "required value-field using a nonzero value type: ResolveEffectiveWorkDir always sets it"
 
 [[exceptions]]
-pattern = "Argument.Name.nonzero"
+pattern = "invowkfile.Argument.Name.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ArgumentValidationError.CommandName.nonzero"
+pattern = "deps.ArgumentValidationError.CommandName.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ArgumentValidationError.InvalidArg.nonzero"
+pattern = "deps.ArgumentValidationError.InvalidArg.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "BaseCLIEngine.binaryPath.nonzero"
+pattern = "container.BaseCLIEngine.binaryPath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "BaseCLIEngine.sysctlOverridePath.nonzero"
+pattern = "container.BaseCLIEngine.sysctlOverridePath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "BuildExecutionContextOptions.EnvInheritMode.nonzero"
+pattern = "execute.BuildExecutionContextOptions.EnvInheritMode.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "BuildExecutionContextOptions.Platform.nonzero"
+pattern = "execute.BuildExecutionContextOptions.Platform.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "BuildOptions.ContextDir.nonzero"
+pattern = "container.BuildOptions.ContextDir.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "BuildOptions.Dockerfile.nonzero"
+pattern = "container.BuildOptions.Dockerfile.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "BuildOptions.Tag.nonzero"
+pattern = "container.BuildOptions.Tag.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Command.Name.nonzero"
+pattern = "invowkfile.Command.Name.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "CommandInfo.FilePath.nonzero"
+pattern = "discovery.CommandInfo.FilePath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "CommandInfo.Name.nonzero"
+pattern = "discovery.CommandInfo.Name.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Entry.Path.nonzero"
+pattern = "provisionenv.Entry.Path.nonzero"
 reason = "required provisioned-module manifest path validated before use"
 
 [[exceptions]]
-pattern = "provisionedModuleCopy.SourcePath.nonzero"
+pattern = "provision.provisionedModuleCopy.SourcePath.nonzero"
 reason = "required provisioned-module source path validated before use"
 
 [[exceptions]]
-pattern = "ProvisionedModuleEntry.Path.nonzero"
+pattern = "discovery.ProvisionedModuleEntry.Path.nonzero"
 reason = "required provisioned-module discovery path validated before use"
 
 [[exceptions]]
-pattern = "ModuleEntry.Path.nonzero"
+pattern = "provision.ModuleEntry.Path.nonzero"
 reason = "required provisioned-module config path validated before use"
 
 [[exceptions]]
-pattern = "CommandInfo.SimpleName.nonzero"
+pattern = "discovery.CommandInfo.SimpleName.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "CommandTreeEntry.FilePath.nonzero"
+pattern = "invowkfile.CommandTreeEntry.FilePath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "CommandTreeEntry.Name.nonzero"
+pattern = "invowkfile.CommandTreeEntry.Name.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Config.BaseDir.nonzero"
+pattern = "watch.Config.BaseDir.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Config.BinaryMountPath.nonzero"
+pattern = "provision.Config.BinaryMountPath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Config.CacheDir.nonzero"
+pattern = "provision.Config.CacheDir.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Config.Host.nonzero"
+pattern = "sshserver.Config.Host.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Config.InvowkBinaryPath.nonzero"
+pattern = "provision.Config.InvowkBinaryPath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Config.DefaultInvowkBinaryPath.nonzero"
+pattern = "provision.Config.DefaultInvowkBinaryPath.nonzero"
 reason = "optional value-field using a nonzero value type; empty means the adapter supplied no binary"
 
 [[exceptions]]
-pattern = "UnusableInvowkBinaryError.Path.nonzero"
+pattern = "provision.UnusableInvowkBinaryError.Path.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "UnusableInvowkBinaryError.Image.nonzero"
+pattern = "provision.UnusableInvowkBinaryError.Image.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Config.ModulesMountPath.nonzero"
+pattern = "provision.Config.ModulesMountPath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "FileNotFoundError.Path.nonzero"
+pattern = "config.FileNotFoundError.Path.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "LoadError.Path.nonzero"
+pattern = "config.LoadError.Path.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ExplicitConfigError.Path.nonzero"
+pattern = "config.ExplicitConfigError.Path.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ConnectionInfo.Host.nonzero"
+pattern = "sshserver.ConnectionInfo.Host.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ConnectionInfo.Token.nonzero"
+pattern = "sshserver.ConnectionInfo.Token.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "CreateOptions.ParentDir.nonzero"
+pattern = "invowkmod.CreateOptions.ParentDir.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "CustomCheck.Name.nonzero"
+pattern = "invowkfile.CustomCheck.Name.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "CustomCheckDependency.Name.nonzero"
+pattern = "invowkfile.CustomCheckDependency.Name.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "DependencyError.CommandName.nonzero"
+pattern = "deps.DependencyError.CommandName.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Diagnostic.path.nonzero"
+pattern = "discovery.Diagnostic.path.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "DiscoveredFile.Path.nonzero"
+pattern = "discovery.DiscoveredFile.Path.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Discovery.baseDir.nonzero"
+pattern = "discovery.Discovery.baseDir.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Discovery.commandsDir.nonzero"
+pattern = "discovery.Discovery.commandsDir.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "DryRunPlan.CommandName.nonzero"
+pattern = "commandsvc.DryRunPlan.CommandName.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "DryRunPlan.Platform.nonzero"
+pattern = "commandsvc.DryRunPlan.Platform.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "DryRunPlan.Runtime.nonzero"
+pattern = "commandsvc.DryRunPlan.Runtime.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "DryRunPlan.Timeout.nonzero"
+pattern = "commandsvc.DryRunPlan.Timeout.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "EnvContext.InheritModeOverride.nonzero"
+pattern = "runtime.EnvContext.InheritModeOverride.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "EnvVarCheck.Name.nonzero"
+pattern = "invowkfile.EnvVarCheck.Name.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ExecutionContext.SelectedRuntime.nonzero"
+pattern = "runtime.ExecutionContext.SelectedRuntime.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ExecutionContext.SelectedPlatform.nonzero"
+pattern = "runtime.ExecutionContext.SelectedPlatform.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Finding.FilePath.nonzero"
+pattern = "audit.Finding.FilePath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Flag.Name.nonzero"
+pattern = "invowkfile.Flag.Name.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "FlagValidationError.CommandName.nonzero"
+pattern = "deps.FlagValidationError.CommandName.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "GitFetcher.cacheDir.nonzero"
+pattern = "modulesync.GitFetcher.cacheDir.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Implementation.Timeout.nonzero"
+pattern = "invowkfile.Implementation.Timeout.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ImplementationMatch.Platform.nonzero"
+pattern = "invowkfile.ImplementationMatch.Platform.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ImplementationMatch.Runtime.nonzero"
+pattern = "invowkfile.ImplementationMatch.Runtime.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidArgumentNameError.Value.nonzero"
+pattern = "invowkfile.InvalidArgumentNameError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidAuthTokenError.Value.nonzero"
+pattern = "tuiwire.InvalidAuthTokenError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidBinaryNameError.Value.nonzero"
+pattern = "invowkfile.InvalidBinaryNameError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidCheckNameError.Value.nonzero"
+pattern = "invowkfile.InvalidCheckNameError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidCommandIDError.Value.nonzero"
+pattern = "sshserver.InvalidCommandIDError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidCommandNameError.Value.nonzero"
+pattern = "invowkfile.InvalidCommandNameError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidContainerIDError.Value.nonzero"
+pattern = "container.InvalidContainerIDError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidDotenvFilePathError.Value.nonzero"
+pattern = "invowkfile.InvalidDotenvFilePathError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidDurationStringError.Value.nonzero"
+pattern = "invowkfile.InvalidDurationStringError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidEnvInheritModeError.Value.nonzero"
+pattern = "invowkfile.InvalidEnvInheritModeError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidEnvVarNameError.Value.nonzero"
+pattern = "invowkfile.InvalidEnvVarNameError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidFilesystemPathError.Value.nonzero"
+pattern = "types.InvalidFilesystemPathError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidFlagNameError.Value.nonzero"
+pattern = "invowkfile.InvalidFlagNameError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidGlobPatternError.Value.nonzero"
+pattern = "invowkfile.InvalidGlobPatternError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidHostAddressError.Value.nonzero"
+pattern = "sshserver.InvalidHostAddressError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidHostFilesystemPathError.Value.nonzero"
+pattern = "container.InvalidHostFilesystemPathError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidHostMappingError.Value.nonzero"
+pattern = "container.InvalidHostMappingError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidImageTagError.Value.nonzero"
+pattern = "container.InvalidImageTagError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidMountTargetPathError.Value.nonzero"
+pattern = "container.InvalidMountTargetPathError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidPlatformError.Value.nonzero"
+pattern = "invowkfile.InvalidPlatformError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidPortMappingSpecError.Value.nonzero"
+pattern = "invowkfile.InvalidPortMappingSpecError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidRuntimeModeError.Value.nonzero"
+pattern = "types.InvalidRuntimeModeError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidTokenValueError.Value.nonzero"
+pattern = "sshserver.InvalidTokenValueError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "InvalidVolumeMountSpecError.Value.nonzero"
+pattern = "invowkfile.InvalidVolumeMountSpecError.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Invowkfile.FilePath.nonzero"
+pattern = "invowkfile.Invowkfile.FilePath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Invowkfile.ModulePath.nonzero"
+pattern = "invowkfile.Invowkfile.ModulePath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Invowkmod.FilePath.nonzero"
+pattern = "invowkmod.Invowkmod.FilePath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "LoadOptions.ConfigDirPath.nonzero"
+pattern = "config.LoadOptions.ConfigDirPath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "LoadOptions.ConfigFilePath.nonzero"
+pattern = "config.LoadOptions.ConfigFilePath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "LoadResult.SourcePath.nonzero"
+pattern = "config.LoadResult.SourcePath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Module.Path.nonzero"
+pattern = "invowkmod.Module.Path.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "PlatformConfig.Name.nonzero"
+pattern = "invowkfile.PlatformConfig.Name.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "PlatformRuntimeKey.Platform.nonzero"
+pattern = "invowkfile.PlatformRuntimeKey.Platform.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "PlatformRuntimeKey.Runtime.nonzero"
+pattern = "invowkfile.PlatformRuntimeKey.Runtime.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Request.BaseImage.nonzero"
+pattern = "provision.Request.BaseImage.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Request.ConfigPath.nonzero"
+pattern = "commandsvc.Request.ConfigPath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Request.EnvInheritMode.nonzero"
+pattern = "commandsvc.Request.EnvInheritMode.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Request.Platform.nonzero"
+pattern = "commandsvc.Request.Platform.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Request.Runtime.nonzero"
+pattern = "commandsvc.Request.Runtime.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ResolvedModule.CachePath.nonzero"
+pattern = "invowkmod.ResolvedModule.CachePath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Result.ImageTag.nonzero"
+pattern = "provision.Result.ImageTag.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "RunOptions.Image.nonzero"
+pattern = "container.RunOptions.Image.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "RunOptions.WorkDir.nonzero"
+pattern = "container.RunOptions.WorkDir.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "RunResult.ContainerID.nonzero"
+pattern = "container.RunResult.ContainerID.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "RuntimeConfig.EnvInheritMode.nonzero"
+pattern = "invowkfile.RuntimeConfig.EnvInheritMode.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "RuntimeConfig.Name.nonzero"
+pattern = "invowkfile.RuntimeConfig.Name.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "RuntimeNotAllowedError.CommandName.nonzero"
+pattern = "execute.RuntimeNotAllowedError.CommandName.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "RuntimeNotAllowedError.Platform.nonzero"
+pattern = "execute.RuntimeNotAllowedError.Platform.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "RuntimeNotAllowedError.Runtime.nonzero"
+pattern = "execute.RuntimeNotAllowedError.Runtime.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "RuntimeSelection.mode.nonzero"
+pattern = "execute.RuntimeSelection.mode.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "RuntimeSelection.platform.nonzero"
+pattern = "execute.RuntimeSelection.platform.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ScanContext.rootPath.nonzero"
+pattern = "audit.ScanContext.rootPath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ScanContextBuildError.Path.nonzero"
+pattern = "audit.ScanContextBuildError.Path.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ScannedInvowkfile.Path.nonzero"
+pattern = "audit.ScannedInvowkfile.Path.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ScannedModule.LockPath.nonzero"
+pattern = "audit.ScannedModule.LockPath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ScannedModule.Path.nonzero"
+pattern = "audit.ScannedModule.Path.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ScriptRef.CommandName.nonzero"
+pattern = "audit.ScriptRef.CommandName.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ScriptRef.FilePath.nonzero"
+pattern = "audit.ScriptRef.FilePath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ScriptRef.ModulePath.nonzero"
+pattern = "audit.ScriptRef.ModulePath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ScriptRef.ScriptPath.nonzero"
+pattern = "audit.ScriptRef.ScriptPath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ServiceError.IssueID.nonzero"
+pattern = "invowk.ServiceError.IssueID.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "SymlinkRef.Path.nonzero"
+pattern = "sshserver.Token.CommandID.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Token.CommandID.nonzero"
+pattern = "sshserver.Token.Value.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "Token.Value.nonzero"
+pattern = "commandsvc.UnsupportedPlatformError.CommandName.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "UnsupportedPlatformError.CommandName.nonzero"
+pattern = "commandsvc.UnsupportedPlatformError.Current.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "UnsupportedPlatformError.Current.nonzero"
+pattern = "invowkfile.ValidationContext.FilePath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ValidationContext.FilePath.nonzero"
+pattern = "invowkfile.ValidationContext.Platform.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ValidationContext.Platform.nonzero"
+pattern = "invowkmod.ValidationResult.InvowkfilePath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ValidationResult.InvowkfilePath.nonzero"
+pattern = "invowkmod.ValidationResult.InvowkmodPath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ValidationResult.InvowkmodPath.nonzero"
+pattern = "invowkmod.ValidationResult.ModulePath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "ValidationResult.ModulePath.nonzero"
+pattern = "container.VolumeMount.ContainerPath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "VolumeMount.ContainerPath.nonzero"
+pattern = "container.VolumeMount.HostPath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "VolumeMount.HostPath.nonzero"
+pattern = "invowkfile.WatchConfig.Debounce.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "WatchConfig.Debounce.nonzero"
+pattern = "commandsvc.WatchPlan.BaseDir.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "WatchPlan.BaseDir.nonzero"
+pattern = "runtime.containerExecPrep.image.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "auditJSONDiagnostic.Path.nonzero"
+pattern = "runtime.containerExecPrep.tempScriptPath.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "containerExecPrep.image.nonzero"
+pattern = "runtime.containerExecPrep.workDir.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "containerExecPrep.tempScriptPath.nonzero"
+pattern = "runtime.envInheritConfig.mode.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "containerExecPrep.workDir.nonzero"
+pattern = "runtime.invowkfileContainerConfig.Containerfile.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "envInheritConfig.mode.nonzero"
+pattern = "runtime.invowkfileContainerConfig.Image.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "invowkfileContainerConfig.Containerfile.nonzero"
+pattern = "invowkfile.validateOptions.platform.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "invowkfileContainerConfig.Image.nonzero"
+pattern = "invowkfile.validateOptions.workDir.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "scriptFileFacts.Path.nonzero"
-reason = "required value-field using a nonzero value type"
-
-[[exceptions]]
-pattern = "validateOptions.platform.nonzero"
-reason = "required value-field using a nonzero value type"
-
-[[exceptions]]
-pattern = "validateOptions.workDir.nonzero"
-reason = "required value-field using a nonzero value type"
-
-[[exceptions]]
-pattern = "vendoredModuleArtifact.Path.nonzero"
+pattern = "audit.vendoredModuleArtifact.Path.nonzero"
 reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
@@ -4472,50 +4429,33 @@ reason = "terminal display rendering output"
 # diagnostics suppressed), so the global stale audit flags them as stale —
 # DO NOT REMOVE based on that signal alone.
 
+
+# --- Conditional validate-delegation (goplint v0.4.0) ---
 [[exceptions]]
-pattern = "config.RuntimeMode.container.enum-cue-missing-go"
-reason = "type alias delegates RuntimeMode validation to pkg/types.RuntimeMode; enum-sync cannot follow cross-package alias validation"
-review_after = "2027-06-04"
-blocked_by = "enum-sync alias validation support"
+pattern = "llmconfig.Resolved.APIConfig.validate-delegation"
+reason = "APIConfig is conditionally populated and validated only when Resolved.Mode == ModeAPI"
+
+# --- Package-qualified nonzero fields (duplicate short struct names) ---
+[[exceptions]]
+pattern = "invowk.AmbiguousCommandError.CommandName.nonzero"
+reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "config.RuntimeMode.native.enum-cue-missing-go"
-reason = "type alias delegates RuntimeMode validation to pkg/types.RuntimeMode; enum-sync cannot follow cross-package alias validation"
-review_after = "2027-06-04"
-blocked_by = "enum-sync alias validation support"
+pattern = "audit.Diagnostic.path.nonzero"
+reason = "optional value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "config.RuntimeMode.virtual-lua.enum-cue-missing-go"
-reason = "type alias delegates RuntimeMode validation to pkg/types.RuntimeMode; enum-sync cannot follow cross-package alias validation"
-review_after = "2027-06-04"
-blocked_by = "enum-sync alias validation support"
+pattern = "commandsvc.Diagnostic.path.nonzero"
+reason = "optional value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "config.RuntimeMode.virtual-sh.enum-cue-missing-go"
-reason = "type alias delegates RuntimeMode validation to pkg/types.RuntimeMode; enum-sync cannot follow cross-package alias validation"
-review_after = "2027-06-04"
-blocked_by = "enum-sync alias validation support"
+pattern = "commandsvc.RuntimeNotAllowedError.CommandName.nonzero"
+reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "invowkfile.RuntimeMode.container.enum-cue-missing-go"
-reason = "type alias delegates RuntimeMode validation to pkg/types.RuntimeMode; enum-sync cannot follow cross-package alias validation"
-review_after = "2027-06-04"
-blocked_by = "enum-sync alias validation support"
+pattern = "commandsvc.RuntimeNotAllowedError.Platform.nonzero"
+reason = "required value-field using a nonzero value type"
 
 [[exceptions]]
-pattern = "invowkfile.RuntimeMode.native.enum-cue-missing-go"
-reason = "type alias delegates RuntimeMode validation to pkg/types.RuntimeMode; enum-sync cannot follow cross-package alias validation"
-review_after = "2027-06-04"
-blocked_by = "enum-sync alias validation support"
-
-[[exceptions]]
-pattern = "invowkfile.RuntimeMode.virtual-lua.enum-cue-missing-go"
-reason = "type alias delegates RuntimeMode validation to pkg/types.RuntimeMode; enum-sync cannot follow cross-package alias validation"
-review_after = "2027-06-04"
-blocked_by = "enum-sync alias validation support"
-
-[[exceptions]]
-pattern = "invowkfile.RuntimeMode.virtual-sh.enum-cue-missing-go"
-reason = "type alias delegates RuntimeMode validation to pkg/types.RuntimeMode; enum-sync cannot follow cross-package alias validation"
-review_after = "2027-06-04"
-blocked_by = "enum-sync alias validation support"
+pattern = "commandsvc.RuntimeNotAllowedError.Runtime.nonzero"
+reason = "required value-field using a nonzero value type"

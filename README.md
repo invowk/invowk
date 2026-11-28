@@ -3193,7 +3193,7 @@ These codes are `audit`'s exception to the general [exit-code contract](#exit-co
 
 ### What Gets Scanned
 
-The audit scanner runs 8 built-in security checkers concurrently:
+The audit scanner runs 9 built-in security checkers concurrently:
 
 | Checker | Category | What It Detects |
 |---------|----------|-----------------|
@@ -3205,6 +3205,7 @@ The audit scanner runs 8 built-in security checkers concurrently:
 | **Symlink** | path-traversal | Any symlink in a module directory, symlinks pointing outside module boundaries, symlink chains, dangling or unreadable symlinks, incomplete directory walks |
 | **Module Metadata** | trust | Typosquatting detection (Levenshtein distance), excessive fan-out, missing version pins, undeclared transitive dependencies, vendored modules missing from `requires`, module invowkfile parse failures, global module trust |
 | **Privilege** | integrity | World-writable (`0o002`, High) and shared-group-writable (`0o020` UPG-aware, Medium) definitions, script files, and dotenv files referenced by `elevated` commands |
+| **Container Mount** | path-traversal, execution | Module absolute host bind mounts (High), standalone sensitive host mounts (High), `..` parent traversal in `volumes` (Medium/High) or `workspace_mount.root: "workdir"` (High), and disabled `/workspace` SELinux labeling (`selinux_label: "none"`, Low) |
 
 ### Compound Threat Detection
 
@@ -3409,7 +3410,7 @@ invowk/
 │   ├── core/serverbase/        # Shared server state machine base
 │   ├── discovery/              # Invowkfile and module discovery
 │   ├── acpclient/              # Dormant internal ACP client foundation (not wired into CLI/docs)
-│   ├── audit/                  # Security scanning (8 checkers + LLM + correlator)
+│   ├── audit/                  # Security scanning (9 checkers + LLM + correlator)
 │   ├── auditllm/               # Shared LLM provider/API adapters for audit and agent authoring
 │   ├── agentcmd/               # LLM-assisted command and local-module authoring pipeline
 │   ├── basedir/                # Per-user base directory resolution (HOME, XDG, AppData)

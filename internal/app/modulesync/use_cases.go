@@ -421,21 +421,21 @@ func (s fileSnapshot) Validate() error {
 	if err := s.kind.Validate(); err != nil {
 		return err
 	}
-	if s.kind != snapshotSymlink && s.targetPath != nil {
-		return errors.New("file snapshot target path is only valid for symlink snapshots")
-	}
-	if s.kind == snapshotSymlink {
-		if s.linkTarget == nil {
-			return errors.New("file snapshot link target is required")
-		}
+	if s.linkTarget != nil {
 		if err := s.linkTarget.Validate(); err != nil {
 			return fmt.Errorf("file snapshot link target: %w", err)
 		}
-		if s.targetPath != nil {
-			if err := s.targetPath.Validate(); err != nil {
-				return fmt.Errorf("file snapshot target path: %w", err)
-			}
+	}
+	if s.targetPath != nil {
+		if err := s.targetPath.Validate(); err != nil {
+			return fmt.Errorf("file snapshot target path: %w", err)
 		}
+	}
+	if s.kind != snapshotSymlink && s.targetPath != nil {
+		return errors.New("file snapshot target path is only valid for symlink snapshots")
+	}
+	if s.kind == snapshotSymlink && s.linkTarget == nil {
+		return errors.New("file snapshot link target is required")
 	}
 	return s.path.Validate()
 }

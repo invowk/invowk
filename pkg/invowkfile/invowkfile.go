@@ -179,7 +179,7 @@ func (inv *Invowkfile) GetEffectiveWorkDir(cmd *Command, impl *Implementation, c
 		if workdir == "" {
 			return ""
 		}
-		workdirPath := FilesystemPath(workdir)
+		workdirPath := FilesystemPath(workdir) //goplint:ignore -- validated on the next line; returns safe invowkfileDir fallback on error.
 		if err := workdirPath.Validate(); err != nil {
 			// Direct Go construction can bypass the CUE and request validators.
 			// This accessor cannot return an error, so retain its documented safe

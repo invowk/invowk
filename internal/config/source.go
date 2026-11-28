@@ -98,9 +98,13 @@ func SelectSource(opts LoadOptions, getenv func(string) string) SourceSelection 
 	if envValue == "" {
 		return SourceSelection{Kind: ConfigSourceImplicit}
 	}
+	envPath := types.FilesystemPath(envValue)
+	if err := envPath.Validate(); err != nil {
+		return SourceSelection{Kind: ConfigSourceEnv, Problem: err}
+	}
 	selection := SourceSelection{
 		Kind: ConfigSourceEnv,
-		Path: types.FilesystemPath(envValue), //goplint:ignore -- raw env value; absolute-path rule checked below and reported via Problem.
+		Path: envPath,
 	}
 	if !filepath.IsAbs(envValue) {
 		selection.Problem = ErrConfigEnvNotAbsolute
@@ -159,10 +163,17 @@ func (s SourceSelection) Validate() error {
 	if err := s.Kind.Validate(); err != nil {
 		errs = append(errs, err)
 	}
-	switch s.Kind {
-	case ConfigSourceFlag, ConfigSourceEnv:
+	if s.Path != "" {
 		if err := s.Path.Validate(); err != nil {
 			errs = append(errs, err)
+		}
+	}
+	switch s.Kind {
+	case ConfigSourceFlag, ConfigSourceEnv:
+		if s.Path == "" {
+			if err := s.Path.Validate(); err != nil {
+				errs = append(errs, err)
+			}
 		}
 	case ConfigSourceImplicit:
 		if s.Path != "" || s.Problem != nil {

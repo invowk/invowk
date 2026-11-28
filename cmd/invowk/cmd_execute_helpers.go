@@ -310,11 +310,19 @@ func runDisambiguatedCommand(cmd *cobra.Command, app *App, rootFlags *rootFlagVa
 		return executeRequest(cmd, app, req)
 	}
 
+	var cfgPath types.FilesystemPath
+	if rootFlags.configPath != "" {
+		cfgPath = types.FilesystemPath(rootFlags.configPath)
+		if err := cfgPath.Validate(); err != nil {
+			return err
+		}
+	}
+
 	req := ExecuteRequest{
 		Name:       args[0],
 		Args:       args[1:],
 		FromSource: filter.SourceID,
-		ConfigPath: types.FilesystemPath(rootFlags.configPath), //goplint:ignore -- CLI flag value, may be empty
+		ConfigPath: cfgPath,
 	}
 	_, resolvedReq, diags, err := app.Commands.ResolveFromSource(ctx, req)
 	app.Diagnostics.Render(ctx, diags, app.errUI())

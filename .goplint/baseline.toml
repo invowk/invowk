@@ -2,7 +2,7 @@
 #
 # goplint baseline — accepted DDD compliance findings
 # Regenerate: make update-baseline
-# Total: 75 findings
+# Total: 74 findings
 
 # Struct fields using nonzero types as value (non-pointer)
 [nonzero-value-field]
@@ -24,7 +24,6 @@ entries = [
     { id = "gpl4_2f629d0752a223d74e3f46127c1b2cc0c8b2c3fa53f062b4bbf286633b1db208", message = "struct field invowkmod.CommandScope.ModuleID uses nonzero type ModuleID as value; use *ModuleID for optional fields" },
     { id = "gpl4_43dac3ea09e0519a8a3ad1cf08f4da43f7550193cdc6105ca08fd2dfe292393a", message = "struct field invowkmod.VendoredHashEvaluation.ModuleID uses nonzero type ModuleID as value; use *ModuleID for optional fields" },
     { id = "gpl4_4649ce6c44da11a9a6f766ec91b978768a8b54c82f7511914d86255fe8c958e1", message = "struct field invowkmod.RemoveResult.LockKey uses nonzero type ModuleRefKey as value; use *ModuleRefKey for optional fields" },
-    { id = "gpl4_49b588c70a732e2fe5c22f9d5189211d2976af812bf3bd4aa7f7efced4a55c52", message = "struct field discovery.commandSourceIdentity.ModuleID uses nonzero type ModuleID as value; use *ModuleID for optional fields" },
     { id = "gpl4_4b2c5b604b8314f51be267ce1e330ee3b0257de3549143bdd3f75620020623d5", message = "struct field invowkmod.InvalidModuleIDError.Value uses nonzero type ModuleID as value; use *ModuleID for optional fields" },
     { id = "gpl4_4d992290600886ec96cf724f4a44552f4606185c91077f700493af6e8a2fe9e1", message = "struct field invowkmod.LockedCommitMismatchError.Locked uses nonzero type GitCommit as value; use *GitCommit for optional fields" },
     { id = "gpl4_538325f947b6b26b1213942b058dea33c92b668764fe0001eff9c1eb8b9f8cdc", message = "struct field invowkmod.InvalidContentHashError.Value uses nonzero type ContentHash as value; use *ContentHash for optional fields" },

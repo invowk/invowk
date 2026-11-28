@@ -162,10 +162,19 @@ func (r *ContainerRuntime) ensureImage(ctx *ExecutionContext, cfg invowkfileCont
 		_, _ = fmt.Fprintf(ctx.IO.Stdout, "Building container image from %s...\n", containerfilePath) // Verbose output; error non-critical
 	}
 
+	contextDir := container.HostFilesystemPath(invowkDir)
+	if err := contextDir.Validate(); err != nil {
+		return "", err
+	}
+	tag := container.ImageTag(imageTag)
+	if err := tag.Validate(); err != nil {
+		return "", err
+	}
+
 	buildOpts := container.BuildOptions{
-		ContextDir: container.HostFilesystemPath(invowkDir),
+		ContextDir: contextDir,
 		Dockerfile: containerfile,
-		Tag:        container.ImageTag(imageTag),
+		Tag:        tag,
 		NoCache:    ctx.ForceRebuild,
 		Stdout:     ctx.IO.Stdout,
 		Stderr:     ctx.IO.Stderr,

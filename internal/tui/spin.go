@@ -595,8 +595,12 @@ func runActionSpinner(terminal componentTerminal, opts SpinOptions, doneCh <-cha
 // runSpinnerProgram displays a spinner on terminal until doneCh is closed, and
 // returns the Bubble Tea program's own result. It leaves terminal open.
 func runSpinnerProgram(terminal componentTerminal, opts SpinOptions, doneCh <-chan struct{}) error {
+	title := types.DescriptionText(opts.Title)
+	if err := title.Validate(); err != nil {
+		return err
+	}
 	model := spinActionModel{
-		title: types.DescriptionText(opts.Title), //goplint:ignore -- display text from TUI options
+		title: title,
 		spinner: bspinner.New(
 			bspinner.WithSpinner(getSpinnerType(opts.Type)),
 			bspinner.WithStyle(lipgloss.NewStyle().Foreground(modalColorPrimary)),

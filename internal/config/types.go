@@ -483,8 +483,11 @@ func (p LLMProvider) String() string { return string(p) }
 // Validate returns an error if the LLMProvider is not one of the supported providers.
 // The zero value is valid and means no provider default is configured.
 func (p LLMProvider) Validate() error {
+	if p == "" {
+		return nil
+	}
 	switch p {
-	case "", LLMProviderAuto, LLMProviderClaude, LLMProviderCodex, LLMProviderGemini, LLMProviderOllama:
+	case LLMProviderAuto, LLMProviderClaude, LLMProviderCodex, LLMProviderGemini, LLMProviderOllama:
 		return nil
 	default:
 		return &InvalidLLMProviderError{Value: p}

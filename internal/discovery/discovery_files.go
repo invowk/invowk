@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/invowk/invowk/internal/config"
 	"github.com/invowk/invowk/pkg/invowkfile"
 	"github.com/invowk/invowk/pkg/invowkmod"
 	"github.com/invowk/invowk/pkg/types"
@@ -504,71 +505,81 @@ func (d *Discovery) loadIncludesWithDiagnostics() ([]*DiscoveredFile, []Diagnost
 	}
 
 	for _, entry := range d.cfg.Includes {
-		pathStr := string(entry.Path)
-		includePath := types.FilesystemPath(pathStr)
-		if err := includePath.Validate(); err != nil {
-			diagnostics = append(diagnostics, mustDiagnostic(
-				SeverityWarning,
-				CodeIncludeNotModule,
-				fmt.Sprintf("configured include has invalid path %q: %v", entry.Path, err),
-			))
-			continue
+		file, entryDiags := d.loadIncludedModule(entry)
+		diagnostics = append(diagnostics, entryDiags...)
+		if file != nil {
+			files = append(files, file)
 		}
-		if !invowkmod.IsModule(includePath) {
-			diagnostics = append(diagnostics, mustDiagnosticWithPath(
-				SeverityWarning,
-				CodeIncludeNotModule,
-				fmt.Sprintf("configured include is not a valid module directory, skipping: %s", entry.Path),
-				includePath,
-			))
-			continue
-		}
-		moduleName := strings.TrimSuffix(filepath.Base(pathStr), invowkmod.ModuleSuffix)
-		if SourceID(moduleName) == SourceIDInvowkfile {
-			diagnostics = append(diagnostics, mustDiagnosticWithPath(
-				SeverityWarning,
-				CodeIncludeReservedSkipped,
-				fmt.Sprintf("configured include uses reserved module name '%s', skipping", moduleName),
-				includePath,
-			))
-			continue // Skip reserved module name (FR-015)
-		}
-		m, err := invowkmod.Load(includePath)
-		if err != nil {
-			diagnostics = append(diagnostics, mustDiagnosticWithCause(
-				SeverityWarning,
-				CodeIncludeModuleLoadFailed,
-				fmt.Sprintf("failed to load included module at %s: %v", entry.Path, err),
-				includePath,
-				err,
-			))
-			continue // Skip invalid modules
-		}
-		var mountCeiling types.FilesystemPath
-		if entry.WorkspaceRoot != "" {
-			candidate := types.FilesystemPath(entry.WorkspaceRoot) //goplint:ignore -- validated immediately below.
-			if err := candidate.Validate(); err != nil {
-				diagnostics = append(diagnostics, mustDiagnosticWithCause(
-					SeverityWarning,
-					CodeIncludeModuleLoadFailed,
-					fmt.Sprintf("invalid workspace_root for included module %s: %v", entry.Path, err),
-					includePath,
-					err,
-				))
-				continue
-			}
-			mountCeiling = candidate
-		}
-		files = append(files, &DiscoveredFile{
-			Path:         m.InvowkfilePath(),
-			Source:       SourceModule,
-			Module:       m,
-			TrustTier:    SourceTrustTierInclude,
-			MountCeiling: mountCeiling,
-		})
 	}
 
 	return files, diagnostics
+}
+
+func (d *Discovery) loadIncludedModule(entry config.IncludeEntry) (*DiscoveredFile, []Diagnostic) {
+	pathStr := string(entry.Path)
+	includePath := types.FilesystemPath(pathStr)
+	if err := includePath.Validate(); err != nil {
+		return nil, []Diagnostic{mustDiagnostic(
+			SeverityWarning,
+			CodeIncludeNotModule,
+			fmt.Sprintf("configured include has invalid path %q: %v", entry.Path, err),
+		)}
+	}
+	if !invowkmod.IsModule(includePath) {
+		return nil, []Diagnostic{mustDiagnosticWithPath(
+			SeverityWarning,
+			CodeIncludeNotModule,
+			fmt.Sprintf("configured include is not a valid module directory, skipping: %s", entry.Path),
+			includePath,
+		)}
+	}
+	moduleName := strings.TrimSuffix(filepath.Base(pathStr), invowkmod.ModuleSuffix)
+	if SourceID(moduleName) == SourceIDInvowkfile {
+		return nil, []Diagnostic{mustDiagnosticWithPath(
+			SeverityWarning,
+			CodeIncludeReservedSkipped,
+			fmt.Sprintf("configured include uses reserved module name '%s', skipping", moduleName),
+			includePath,
+		)}
+	}
+	m, err := invowkmod.Load(includePath)
+	if err != nil {
+		return nil, []Diagnostic{mustDiagnosticWithCause(
+			SeverityWarning,
+			CodeIncludeModuleLoadFailed,
+			fmt.Sprintf("failed to load included module at %s: %v", entry.Path, err),
+			includePath,
+			err,
+		)}
+	}
+	mountCeiling, err := resolveIncludeMountCeiling(entry.WorkspaceRoot)
+	if err != nil {
+		return nil, []Diagnostic{mustDiagnosticWithCause(
+			SeverityWarning,
+			CodeIncludeModuleLoadFailed,
+			fmt.Sprintf("invalid workspace_root for included module %s: %v", entry.Path, err),
+			includePath,
+			err,
+		)}
+	}
+	return &DiscoveredFile{
+		Path:         m.InvowkfilePath(),
+		Source:       SourceModule,
+		Module:       m,
+		TrustTier:    SourceTrustTierInclude,
+		MountCeiling: mountCeiling,
+	}, nil
+}
+
+func resolveIncludeMountCeiling(workspaceRoot config.IncludeWorkspaceRootPath) (types.FilesystemPath, error) {
+	if workspaceRoot == "" {
+		return "", nil
+	}
+	candidate := types.FilesystemPath(workspaceRoot)
+	if err := candidate.Validate(); err != nil {
+		return "", err
+	}
+	return candidate, nil
 }
 
 // discoverVendoredModulesWithDiagnostics performs a flat, one-level scan of a

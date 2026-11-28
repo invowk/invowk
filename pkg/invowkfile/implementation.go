@@ -152,12 +152,12 @@ func (s ImplementationScript) Validate() error {
 	case !hasContent && !hasFile:
 		errs = append(errs, ErrMissingImplementationScriptSource)
 	}
-	if hasContent {
+	if s.Content != "" {
 		if err := s.Content.Validate(); err != nil {
 			errs = append(errs, err)
 		}
 	}
-	if hasFile {
+	if s.File != nil {
 		if err := s.File.Validate(); err != nil {
 			errs = append(errs, err)
 		}

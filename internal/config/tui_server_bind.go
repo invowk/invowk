@@ -50,8 +50,11 @@ func (b TUIServerBind) String() string { return string(b) }
 // Validate returns an error if the TUIServerBind is not a defined policy.
 // The zero value means the default, "restricted".
 func (b TUIServerBind) Validate() error {
+	if b == "" {
+		return nil
+	}
 	switch b {
-	case "", TUIServerBindRestricted, TUIServerBindAllInterfaces:
+	case TUIServerBindRestricted, TUIServerBindAllInterfaces:
 		return nil
 	default:
 		return &InvalidTUIServerBindError{Value: b}

@@ -124,8 +124,11 @@ func (ft FlagType) String() string { return string(ft) }
 // or a validation error if it is not.
 // Note: the zero value ("") is valid — it is treated as "string" by GetType().
 func (ft FlagType) Validate() error {
+	if ft == "" {
+		return nil
+	}
 	switch ft {
-	case FlagTypeString, FlagTypeBool, FlagTypeInt, FlagTypeFloat, "":
+	case FlagTypeString, FlagTypeBool, FlagTypeInt, FlagTypeFloat:
 		return nil
 	default:
 		return &InvalidFlagTypeError{Value: ft}
