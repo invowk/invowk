@@ -109,8 +109,11 @@ func (at ArgumentType) String() string { return string(at) }
 // or a validation error if it is not.
 // Note: the zero value ("") is valid — it is treated as "string" by GetType().
 func (at ArgumentType) Validate() error {
+	if at == "" {
+		return nil
+	}
 	switch at {
-	case ArgumentTypeString, ArgumentTypeInt, ArgumentTypeFloat, "":
+	case ArgumentTypeString, ArgumentTypeInt, ArgumentTypeFloat:
 		return nil
 	default:
 		return &InvalidArgumentTypeError{Value: at}

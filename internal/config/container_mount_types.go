@@ -80,8 +80,11 @@ func (s SELinuxLabeling) IsDisabled() bool {
 // Validate returns an error if SELinuxLabeling is not a recognized policy.
 // The zero value means the default, "enabled".
 func (s SELinuxLabeling) Validate() error {
+	if s == "" {
+		return nil
+	}
 	switch s {
-	case "", SELinuxLabelingEnabled, SELinuxLabelingDisabled:
+	case SELinuxLabelingEnabled, SELinuxLabelingDisabled:
 		return nil
 	default:
 		return &InvalidSELinuxLabelingError{Value: s}

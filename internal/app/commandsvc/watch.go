@@ -158,23 +158,39 @@ func (o watchPlanOptions) Validate() error {
 
 // NewWatchPlan builds the app-owned watch plan for a resolved command.
 func NewWatchPlan(cmdInfo *discovery.CommandInfo, opts ...WatchPlanOption) (WatchPlan, error) {
-	options := watchPlanOptions{}
+	options, err := resolveWatchPlanOptions(opts)
+	if err != nil {
+		return WatchPlan{}, &InvalidWatchPlanError{Err: err}
+	}
+	plan, err := buildWatchPlan(cmdInfo, options)
+	if err != nil {
+		return WatchPlan{}, &InvalidWatchPlanError{Err: err}
+	}
+	if err := plan.Validate(); err != nil {
+		return WatchPlan{}, &InvalidWatchPlanError{Err: err}
+	}
+	return plan, nil
+}
+
+func resolveWatchPlanOptions(opts []WatchPlanOption) (watchPlanOptions, error) {
+	var options watchPlanOptions
 	for _, opt := range opts {
 		if opt != nil {
 			opt(&options)
 		}
 	}
 	if err := options.Validate(); err != nil {
-		return WatchPlan{}, &InvalidWatchPlanError{Err: err}
+		return watchPlanOptions{}, err
 	}
+	return options, nil
+}
+
+func buildWatchPlan(cmdInfo *discovery.CommandInfo, options watchPlanOptions) (WatchPlan, error) {
 	plan := WatchPlan{
 		Patterns:             []invowkfile.GlobPattern{defaultWatchPattern},
 		InfraErrorAbortLimit: defaultWatchInfraErrorLimit,
 	}
 	if cmdInfo == nil || cmdInfo.Command == nil {
-		if err := plan.Validate(); err != nil {
-			return WatchPlan{}, &InvalidWatchPlanError{Err: err}
-		}
 		return plan, nil
 	}
 
@@ -187,17 +203,13 @@ func NewWatchPlan(cmdInfo *discovery.CommandInfo, opts ...WatchPlanOption) (Watc
 		if watchCfg.Debounce != "" {
 			debounce, err := watchCfg.ParseDebounce()
 			if err != nil {
-				return WatchPlan{}, &InvalidWatchPlanError{Err: err}
+				return WatchPlan{}, err
 			}
 			plan.Debounce = debounce
 		}
 	}
 
-	baseDir := watchBaseDir(cmdInfo, options)
-	plan.BaseDir = baseDir
-	if err := plan.Validate(); err != nil {
-		return WatchPlan{}, &InvalidWatchPlanError{Err: err}
-	}
+	plan.BaseDir = watchBaseDir(cmdInfo, options)
 	return plan, nil
 }
 

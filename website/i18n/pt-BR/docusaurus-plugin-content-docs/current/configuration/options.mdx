@@ -227,7 +227,7 @@ Nome da variável de ambiente que contém a chave de API.
 ### container
 
 **Tipo:** `#ContainerConfig`
-**Padrão:** `{auto_provision: {enabled: true, strict: false, binary_path: "", includes: [], inherit_includes: true, cache_dir: ""}, tui_server_bind: "restricted"}`
+**Padrão:** `{auto_provision: {enabled: true, strict: false, binary_path: "", includes: [], inherit_includes: true, cache_dir: ""}, tui_server_bind: "restricted", selinux_labeling: "enabled"}`
 
 Configura o comportamento do runtime container.
 
@@ -298,6 +298,18 @@ Controla em quais endereços o servidor TUI de uma execução interativa em cont
 <Snippet id="config/container-tui-server-bind" />
 
 Esta chave é apenas configuração do usuário: o invowk a lê do arquivo de configuração que seleciona, o arquivo de `--ivk-config` ou `INVOWK_CONFIG` quando informado (o seu arquivo de configuração de usuário não é lido nesse caso), senão o seu arquivo de configuração de usuário. Nunca a lê de um invowkfile ou módulo, então um repositório não consegue ampliar o bind. Veja [Modo interativo](../advanced/interactive-mode.mdx#suporte-ao-runtime-container) para as regras por engine.
+
+#### container.selinux_labeling
+
+**Tipo:** `"enabled" | "disabled"`
+**Padrão:** `"enabled"`
+
+Controla se o Invowk aplica automaticamente o relabeling SELinux `:z` nos volumes e o confinamento SELinux durante execuções de container.
+
+- `"enabled"`: habilita o relabeling compartilhado `:z` automático no Podman (`/sys/fs/selinux`) e no Docker (`docker info` reportando `name=selinux`), salvo sobrescrita por montagem via `workspace_mount.selinux_label` ou sufixo explícito `:z`/`:Z`.
+- `"disabled"`: passa `--security-opt label=disable` ao `docker` / `podman` e omite o relabeling `:z` automático em bind-mounts.
+
+Esta chave é estritamente configuração do operador (lida apenas da configuração do usuário ou de `--ivk-config` / `INVOWK_CONFIG`) e não pode ser definida em `invowkfile.cue` ou `invowkmod.cue`.
 
 ## Exemplo Completo
 

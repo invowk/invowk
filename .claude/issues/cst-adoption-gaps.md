@@ -1,164 +1,140 @@
 # Gaps blocking broader CST adoption of invowk
 
-**Status: REFRESHED (2026-11-27) — open gaps only**
-**Source: evaluation of CST (`github.com/cominotti/cst`) against `invowk` `v0.18.0` (`a4e3b2b8`) and `main` (`7a282c1b`)**
+**Status: RESOLVED for G1–G7 (2026-11-28) — G8 remains deferred**
+**Source: evaluation of CST (`github.com/cominotti/cst`) against `invowk` `v0.18.0` (`a4e3b2b8`) and `main` (`311cc028`, PRs #239–#245)**
 
 ## Context
 
 CST is workstation setup tooling for a Fedora Silverblue host: interactive commands (`cst btrfs plan|apply|status ...`), commands that re-exec themselves with `sudo`, programs that `systemd` runs as root at boot and on timers, user-session services, and a project-local dev/CI task suite in `cst.invowkmod/` (`workdir: ".."`).
 
-`v0.17.0`–`v0.18.0` closed several major blockers for CST:
-
-- **`C1` (#162):** usage errors now exit `2` instead of `0`/`1`, preventing silent typo passes in CI and scripts.
-- **`S1` (#161) & `S4` (#172):** removed `./config.cue` cwd fallback, added `INVOWK_CONFIG` and `--ivk-no-cwd`/`INVOWK_NO_CWD=1`, and enforced absolute base directories everywhere.
-- **`S3` (#173), `S5a` (#175), `-i` viewer & TUI fixes (#207, #215, #216, #227):** restricted the TUI server bind, moved direct TUI output to `/dev/tty`, fixed `-i` PTY/ANSI handling (`sudo`/`ssh`/`invowk tui *` work cleanly), and fixed `spin` Ctrl+C and `pager`/`table` pipe behavior.
-- **SELinux Docker volume labeling (#141):** Docker volumes receive `:z` when the daemon enforces SELinux.
-- **Module locking, containment, and CUE `v0.18.0` (#142, #188, #217, #223, #228, #231):** deterministic lock files and safe concurrent module operations.
-
-Only the gaps that **do not exist yet** in `v0.18.0` (nor on `main` `7a282c1b`) and matter for CST remain below.
+`v0.17.0`–`v0.18.0` closed several foundational blockers for CST (`C1` #162, `S1` #161, `S4` #172, `S3` #173, `S5a` #175, `-i`/TUI fixes #207/#215/#216/#227, SELinux Docker `:z` labeling #141, and module locking/containment/CUE `v0.18.0` #142/#188/#217/#223/#228/#231). Following that baseline, PRs **#239–#245** on `main` (`311cc028`) closed all remaining actionable adoption gaps (**G1–G7**), leaving only **G8** deferred.
 
 ## Summary
 
-| ID | Area | Priority for CST | Track |
-|---|---|---|---|
-| **G1** | Clean non-TTY / `NO_COLOR` output & quiet error framing | High | `C2` |
-| **G2** | Termination signal forwarding & cleanup (`SIGTERM` / `SIGHUP`) | High | `S2` |
-| **G3** | Declarative privilege capabilities (`elevated` / `unprivileged`) | Medium | `C3` |
-| **G4** | Raw argument passthrough (`passthrough: true`) | High | `C3` |
-| **G5** | Minimum `invowk_version` constraint & fail-closed invalid `invowkfile.cue` | Medium | `C3` |
-| **G6** | Container runtime for project-local modules (`workdir: ".."` & mount options) | High | New |
-| **G7** | Standalone CLI alias completion (`completion --alias`) | Low–Medium | `C4` |
-| **G8** | System-wide config `/etc/invowk/config.cue` & root ownership checks | Deferred | Future |
+| ID | Area | Priority for CST | Track | Status | PR / Commit (`main`) |
+|---|---|---|---|---|---|
+| **G1** | Clean non-TTY / `NO_COLOR` output & quiet error framing | High | `C2` | Shipped | **#239** (`a6c2dcd0`) |
+| **G2** | Termination signal forwarding & cleanup (`SIGTERM` / `SIGHUP`) | High | `S2` | Shipped | **#241** (`b3fd8c80`) |
+| **G3** | Declarative privilege capabilities (`elevated` / `unprivileged`) | Medium | `C3` | Shipped | **#240** (`330afe34`) |
+| **G4** | Raw argument passthrough (`passthrough: true`) | High | `C3` | Shipped | **#243** (`fe50a07c`) |
+| **G5** | Minimum `invowk_version` constraint & fail-closed invalid `invowkfile.cue` | Medium | `C3` | Shipped | **#242** (`b277e58e`) |
+| **G6** | Container runtime for project-local modules (`workdir: ".."`, mounts, SELinux) | High | New | Shipped | **#245** (`311cc028`) |
+| **G7** | Standalone CLI alias completion (`completion --alias --prefix`) | Low–Medium | `C4` | Shipped | **#244** (`ff6e97d9`) |
+| **G8** | System-wide config `/etc/invowk/config.cue` & root ownership checks | Deferred | Future | Deferred | — |
 
 ---
 
 ## G1 — Clean non-TTY / `NO_COLOR` output & quiet error framing (`C2`)
 
-**Current state in `v0.18.0`:**
-- `cmd/invowk/service_error.go:45-64` (`renderServiceError`) and `cmd/invowk/issue_render.go:34-46` (`renderIssueCatalogEntry`) still invoke `glamour.Render(..., "dark")` unconditionally regardless of TTY or `NO_COLOR`.
-- Styled lipgloss strings are written straight to `stderr`/`stdout` without `colorprofile` downsampling, and `ui.color_scheme` (`internal/config/config_schema.cue:135`, `cmd/invowk/config.go:27,35,176`) is stored and shown by `config show`/`set` without affecting any renderer.
-- `fang.Execute` (`cmd/invowk/root.go:103-109`) prints an `ERROR / Exit status N.` frame on stderr whenever a command returns a non-zero exit code (because `App` wraps stdout/stderr rather than passing `*os.File` directly, fang's non-TTY check does not suppress it).
-
 **Why it matters for CST:**
 - CI job logs, `systemd` journal units, shell wrappers, and redirected pipelines (`cst doctor`, `cst perf`) must emit clean, parseable plain text when `stdout`/`stderr` are not a TTY or `NO_COLOR=1` / `TERM=dumb` is set.
 - `cst doctor` and `cst perf` intentionally use exit status `1` for normal non-healthy verdicts (`WARN`/`ERROR` or `ATTENTION`/`BOTTLENECK`). An extra `ERROR / Exit status 1.` banner injected by invowk misleads users and breaks clean wrapper output.
 
-**Design suggestions:**
-- Wrap `App` stdout and stderr writers with `github.com/charmbracelet/colorprofile.NewWriter(w, os.Environ())` (honoring `NO_COLOR`, `CLICOLOR_FORCE`, and `TERM=dumb`).
-- Add a persistent `--ivk-color=auto|always|never` flag (precedence: `--ivk-color` > `NO_COLOR`/`CLICOLOR_FORCE` > `ui.color_scheme` > `auto`), and select Glamour's `"notty"` style when color/TTY is off. Keep `invowk tui style` and `invowk tui format` explicitly opt-in to styling.
-- Suppress fang's exit-status banner when forwarding a command's own non-zero exit status (or expose `--ivk-quiet` / proper TTY detection on the stderr fd so wrappers get raw stderr).
+**Delivered in PR #239 (`a6c2dcd0`):**
+- Wrapped Invowk's own CLI `stdout`/`stderr` renderers with `colorprofile` detection and added persistent `--ivk-color=auto|always|never` (`exit 2` on invalid value), with precedence `--ivk-color` > `NO_COLOR` / `CLICOLOR_FORCE` / `TERM=dumb` > TTY detection.
+- Wired `ui.color_scheme` (`auto`, `dark`, `light`) orthogonally for Glamour rendering when color is enabled, selecting Glamour's `"notty"` style when color/TTY is off.
+- Kept child-process `ExecutionContext.IO` streams unwrapped so user commands observe real TTY/pipe file descriptors, and kept `invowk tui style` / `invowk tui format` explicitly opt-in to ANSI styling unless `--ivk-color=never` is passed.
+- Forwarded command/built-in exit codes returning `*ExitError` with `Err == nil` (including `invowk audit` findings and declined `invowk tui confirm`) now suppress `fang`'s `ERROR / Exit status N.` frame on stderr unconditionally across both TTY and non-TTY streams.
+
+**Adjustments vs initial suggestions:**
+- No `--ivk-quiet` flag was added because quiet exit forwarding is now the default behavior whenever a wrapped command returns an exit code without an Invowk error message; `--ivk-verbose` emits a single plain status line on stderr when desired.
 
 ---
 
 ## G2 — Termination signal forwarding & cleanup (`SIGTERM` / `SIGHUP`) (`S2`)
 
-**Current state in `v0.18.0`:**
-- `cmd/invowk/root.go:107` passes only `fang.WithNotifySignal(os.Interrupt)` (`SIGINT`).
-- `SIGTERM` and `SIGHUP` use the OS default action: immediate process termination without cancelling `context.Context`, cleaning up temp scripts/containers, or signalling child processes.
-
 **Why it matters for CST:**
-- Long-running dev/CI tasks (`invowk cmd test e2e tier1`, `invowk cmd test quint`, `invowk cmd test mutation`, `invowk cmd ci fast-gates`) or any command invoked under `systemd`, `timeout`, or a closing terminal receive `SIGTERM` or `SIGHUP`.
-- Immediate termination leaves orphaned Docker containers, `bwrap`/`qemu`/Java processes, and temporary script files behind.
+- Long-running dev/CI tasks (`invowk cmd test e2e tier1`, `invowk cmd test quint`, `invowk cmd test mutation`, `invowk cmd ci fast-gates`) or commands invoked under `systemd`, `timeout`, or a closing terminal receive `SIGTERM` or `SIGHUP` and must not leave orphaned child processes, temporary scripts, or containers behind.
 
-**Design suggestions:**
-- Use a platform-split signal helper: notify `os.Interrupt`, `syscall.SIGTERM`, and `syscall.SIGHUP` on Unix (`os.Interrupt` on Windows).
-- Run native child commands in their own process group (`SysProcAttr{Setpgid: true}` on Unix) and forward termination signals to `-pgid`, followed by container stop/remove and temp-script cleanup within a bounded grace period before forcing `SIGKILL`.
-- Return `128 + signal` (e.g., `143` for `SIGTERM`, `130` for `SIGINT`) to match POSIX shell expectations.
+**Delivered in PR #241 (`b3fd8c80`):**
+- Added platform-split signal trapping: `SIGINT` (`os.Interrupt`), `SIGTERM`, and `SIGHUP` on Unix; `os.Interrupt` on Windows.
+- Isolated non-TTY native child commands on Unix in their own process group (`Setpgid: true`), forwarding termination signals to `-pgid` within a bounded grace period before `SIGKILL`. Direct controlling-TTY runs stay in the foreground terminal process group so interactive tools do not block on `SIGTTIN`/`SIGTTOU`.
+- Added bounded `context.WithoutCancel` daemon `stop`/`rm` cleanup for cancelled ephemeral container runs alongside runtime temporary script cleanup before exit.
+- Mapped trapped Unix signal termination to POSIX `128 + signal` exit codes (`129` `SIGHUP`, `130` `SIGINT`, `143` `SIGTERM`), while preserving per-command built-in contracts (such as `invowk tui spin` exiting `1`).
 
 ---
 
 ## G3 — Declarative privilege capabilities (`elevated` / `unprivileged`) (`C3`)
 
-**Current state in `v0.18.0`:**
-- `#CapabilityName` (`pkg/invowkfile/invowkfile_schema.cue:370`, `pkg/invowkfile/capabilities.go:31`) only admits `"local-area-network" | "internet" | "containers" | "tty"`.
-- Built-in privilege elevation (`elevate: "sudo"`) remains explicitly rejected: `invowk` commonly resides in user-writable directories, so re-execing it as root would turn user compromise into privilege escalation.
-
 **Why it matters for CST:**
-- CST strictly separates unprivileged commands (`doctor`, `perf`, `toolchains`, `plan`) from root operations (`install`, `apply`).
-- Today, checking privilege inside `depends_on.custom_checks` (`test "$(id -u)" = 0`) is non-portable, does not show up cleanly in `--help` or `--ivk-dry-run`, and cannot be inspected by `invowk audit`.
+- CST strictly separates unprivileged commands (`doctor`, `perf`, `toolchains`, `plan`) from root operations (`install`, `apply`) and needs declarative checks visible in `--help`, `--ivk-dry-run`, and `invowk audit`.
 
-**Design suggestions:**
-- Add `"elevated"` (`os.Geteuid() == 0` on Unix; elevated token on Windows) and `"unprivileged"` to `#CapabilityName` and evaluate them in the existing `deps` pipeline (`internal/app/deps`).
-- Render privilege requirements in command help and `--ivk-dry-run` output.
-- Add an `invowk audit` rule flagging commands with `"elevated"` whose `invowkfile.cue`, `invowkmod.cue`, or referenced script/env files are writable by non-owners (group/world-writable).
-- Optionally expose informational `INVOWK_INVOKING_USER` (read from `SUDO_USER`, never trusted for authorization).
+**Delivered in PR #240 (`330afe34`):**
+- Added `"elevated"` (`os.Geteuid() == 0` on Unix; elevated token on Windows) and `"unprivileged"` (negation of `"elevated"`) to `#CapabilityName`, evaluated in `internal/app/deps` and via `id -u` probes inside container `runtime.depends_on`.
+- Rendered declared privilege capabilities uniformly in `invowk cmd <name> --help` and `invowk cmd --ivk-dry-run <name>`.
+- Added `invowk audit` checks flagging commands declaring `"elevated"` whose `invowkfile.cue`, `invowkmod.cue`, `script.file`, or `env.files` are writable by non-owners (accounting for user-private-group vs shared-group/world-writable modes).
+
+**Adjustments vs initial suggestions:**
+- Invowk intentionally does **not** synthesize `INVOWK_INVOKING_USER` from `SUDO_USER`, and built-in `elevate: "sudo"` remains out of scope by security design.
 
 ---
 
 ## G4 — Raw argument passthrough (`passthrough: true`) (`C3`)
 
-**Current state in `v0.18.0`:**
-- Leaves use `cobra.ArbitraryArgs` (`cmd/invowk/cmd_discovery.go:232`), so `--` forwards flags intact (`invowk cmd x -- --help`), while unknown flags before `--` fail with exit `2` and `--help` is intercepted by invowk.
-- `pkg/invowkfile/command_tree.go:78-112` forbids `args` on commands that also have child subcommands.
-
 **Why it matters for CST:**
-- Wrapping CST CLIs (`cst perf`, `cst sync`, `cst btrfs ...`) without `passthrough` forces duplicating every downstream flag in `cst.invowkmod/invowkfile.cue` and manually translating `INVOWK_FLAG_*` back into CLI options in bash.
-- Every new option added to a Python CLI requires synchronized edits to `invowkfile.cue` and task unit tests.
+- Wrapping CST CLIs (`cst perf`, `cst sync`, `cst btrfs ...`) previously forced duplicating every downstream flag in `cst.invowkmod/invowkfile.cue` and translating `INVOWK_FLAG_*` back into CLI arguments.
 
-**Design suggestions:**
-- Add an opt-in `passthrough?: bool` field on `#Command` (mutually exclusive with `flags`, `args`, and child subcommands in both CUE schema and `ValidateCommandTree`).
-- On the generated Cobra leaf (`DisableFlagParsing: true`), forward every token after the command path verbatim (`$@` / `ARGn` / `ARGC`), including `--help`, `-h`, and unknown flags, while still honoring `--ivk-*` global flags positioned before the command path.
+**Delivered in PR #243 (`fe50a07c`):**
+- Added opt-in `passthrough?: bool` on `#Command`, enforced mutually exclusive with `flags`, `args`, and child subcommands in both CUE schema validation and `ValidateCommandTree`.
+- Forwarded every token after the command path verbatim (`$@`, `ARGn`/`ARGC`, `invowk.args` in Lua) — including `--help`, `-h`, unknown flags, and `--` — across direct invocation, `@source`, and `--ivk-from` while honoring pre-command `--ivk-*` global flags (including PowerShell `-File` script invocation on Windows so downstream tokens are not reparsed).
+- Kept passthrough commands inspectable via `invowk help cmd <name>` without executing scripts and visually marked in `invowk cmd` listings.
 
 ---
 
 ## G5 — Minimum `invowk_version` constraint & fail-closed invalid `invowkfile.cue` (`C3`)
 
-**Current state in `v0.18.0`:**
-- `#Invowkmod` and `#Invowkfile` are `close({...})` schemas decoded in a single pass (`pkg/invowkmod/parse.go:40-50`, `pkg/invowkfile/parse.go`), so an older `invowk` binary rejects a new schema field as `field not allowed`.
-- Discovery skips an invalid cwd `invowkfile.cue` with a warning, leaving `invowk cmd <name>` to fail with a generic "command not found" instead of surfacing the parse/version error.
-
 **Why it matters for CST:**
-- CST pins `invowk` in CI (`.github/actions/setup-invowk/action.yml`) while local workstations or toolboxes may have an older binary installed.
-- When `cst.invowkmod/invowkfile.cue` adopts a newer invowk feature or has a syntax/schema error, users and agents need an immediate, unambiguous version mismatch or parse failure rather than a misleading "command not found".
+- CST pins `invowk` in CI while local workstations or toolboxes may run an older binary; adoption of newer schema fields or syntax errors in `cst.invowkmod/` must fail with an explicit version or parse error instead of falling back to "command not found".
 
-**Design suggestions:**
-- Add an optional `invowk_version` SemVer constraint field to `invowkmod.cue` and top-level `invowkfile.cue`.
-- Read `invowk_version` in a lightweight schema-less CUE pre-pass before `ParseAndDecodeCompiled` and evaluate it with `pkg/invowkmod`'s existing `SemVerConstraint` (dev builds emit a verbose warning and continue); exit `1` with a clear upgrade message when unsatisfied.
-- On CUE `field not allowed` errors, append a hint (`this file may require a newer version of invowk`).
-- Fail closed (exit `1`) when a cwd `invowkfile.cue` or `*.invowkmod` fails schema/parse validation instead of silently dropping its commands.
+**Delivered in PR #242 (`b277e58e`):**
+- Added optional `invowk_version` SemVer constraints to `#Invowkmod` (`invowkmod.cue`) and `#Invowkfile` (`invowkfile.cue`).
+- Evaluated `invowk_version` in a schema-less CUE pre-pass prior to strict `close({...})` schema decoding against normalized release metadata (`ldflags` or `debug.ReadBuildInfo().Main.Version`), failing with `exit 1` and an upgrade message even when newer schema fields are present; true `(devel)` builds warn and continue.
+- Appended a newer-version hint when strict decoding rejects unknown fields with `field not allowed`.
+- Changed `invowk cmd` resolution and execution to fail closed (`exit 1`) whenever cwd `invowkfile.cue` or a sibling `*.invowkmod` fails parse, schema, or `invowk_version` validation while `--ivk-no-cwd`/`INVOWK_NO_CWD` is off (broken cwd sources remain skipped when the switch is on).
 
 ---
 
-## G6 — Container runtime for project-local modules (`workdir: ".."` & mount options)
-
-**Current state in `v0.18.0`:**
-- `internal/runtime/container_exec.go:154` always bind-mounts `invowkDir` (for `cst.invowkmod/`, the module directory itself) to `/workspace`, ignoring root `workdir: ".."`.
-- `getContainerWorkDir` (`internal/runtime/container_provision.go:375-402`) sees `effectiveWorkDir` (`..`) is outside `invowkDir`, so it passes the **host** absolute checkout path directly as `-w <host_path>` inside the container, where that directory does not exist.
-- `ContainerRuntime` `volumes` (`internal/container/engine_base.go:305-307`) are forwarded verbatim without resolving relative host paths against `invowkDir` (`..:/repo:ro` is rejected by Docker).
-- Both Docker and Podman engines unconditionally append `:z` (`internal/container/docker.go:43`, `internal/container/podman.go:159`) whenever SELinux is enabled, mutating host file xattrs (`user_home_t` -> `container_file_t`) even when a read-only mount + `--security-opt label=disable` (or `:ro` without relabeling) is desired.
+## G6 — Container runtime for project-local modules (`workdir: ".."`, mounts, SELinux)
 
 **Why it matters for CST:**
-- CST places its tasks in `cst.invowkmod/` with `workdir: ".."` and enforces zero hardcoded checkout paths (`tests/test_repo_paths.py`).
-- Running CI-parity `fast-gates` inside `registry.fedoraproject.org/fedora:45` should ideally use invowk's native `container` runtime rather than shelling out to `docker run` from a `native` task. Today it cannot: the container cannot see the repository root at `/workspace`, `-w` points to an unmounted host path, and `:z` relabels the developer's `~/Workspace` checkout on Silverblue.
+- CST lives in `<repo>/cst.invowkmod/` with `workdir: ".."` so it carries module identity (`invowkmod.cue`), config `includes` compatibility (`.invowkmod$` suffix), and `invowk validate`/`invowk audit` scope while acting on the repository root. Running CI tasks cleanly inside containers required configurable `/workspace` mounting, relative volume resolution, non-host `-w` mapping, decoupled temp scripts, and SELinux relabel control.
 
-**Design suggestions:**
-- Allow `#RuntimeConfigContainerBase` to configure how the workspace is mounted (e.g. `workspace_mount?: {root?: "invowkfile" | "workdir", readonly?: bool, selinux_label?: "auto" | "shared" | "private" | "none"}`), so modules with `workdir: ".."` can mount the project root at `/workspace` (and `getContainerWorkDir` maps relative paths inside it cleanly).
-- Support resolving relative host paths in `volumes` against the invowkfile/module base directory (subject to explicit opt-in or path-containment rules).
-- Allow disabling `:z` auto-relabeling per container config or user config (`--security-opt label=disable` or `selinux_label: "none"` for read-only CI/inspection containers on SELinux hosts).
+**Delivered in PR #245 (`311cc028`):**
+- Added `workspace_mount?: { enabled?: bool, root?: "invowkfile" | "workdir", readonly?: bool, selinux_label?: "auto" | "shared" | "private" | "none" }` to `#RuntimeConfigContainerBase` (defaulting to `enabled: true`, `root: "invowkfile"` for backward compatibility).
+- Endorsed `<repo>/<m>.invowkmod` + `workdir: ".."` under a hardened **3-tier physical containment model** (`filepath.EvalSymlinks`):
+  - **Layer 1 (`invowk_modules/` vendored/remote and `~/.invowk/cmds/` global):** strict declaring-module root ceiling only.
+  - **Layer 2 (`<cwd>/invowkfile.cue` and `<cwd>/<m>.invowkmod`, including invocations from module subdirectories):** unified `<cwd>` ceiling (admits `workspace_mount.root: "workdir"` and `./...`/`../...` volumes resolving inside `<cwd>` or module root, while rejecting escapes above `<cwd>` except explicit CLI `--ivk-workdir`).
+  - **Layer 3 (`includes` in `config.cue` outside `cwd`):** disallows self-granted parent escape unless the operator sets an explicit absolute `workspace_root` on `#IncludeEntry` in `config.cue`.
+- Fixed `getContainerWorkDir` so it maps `-w` strictly onto mounted container paths and never forwards an unmounted host path verbatim; resolved relative `volumes` against `invowkDir` (distinguishing Docker/Podman named volumes and Windows drive paths); and decoupled `script.file` / inline interpreter temp scripts from `invowkDir` via `:ro` `/.invowk/` mounts (with in-container `/bin/sh -c` delivery for persistent containers), so `readonly: true` and `root: "workdir"` never write into the checkout.
+- Split SELinux controls by trust boundary: per-mount `workspace_mount.selinux_label` (`auto`/`shared`/`private`/`none`) controls `:z`/`:Z`/no-relabel on `/workspace` while keeping decoupled `/.invowk/` `:ro` mounts labeled when active, and operator-only `container.selinux_labeling: *"enabled" | "disabled"` in `config.cue` emits `--security-opt label=disable` cleanly.
+- Added resolved mount visibility to `--ivk-dry-run`, `invowk audit` checks (module parent/absolute/SELinux opt-out findings plus sensitive host mounts in standalone `invowkfile.cue`), and updated the formal Alloy models (`ModulePathContainment.als`, `VirtualPathHarness.als`).
+
+**Adjustments & breaking hardening vs initial suggestions:**
+- **Absolute host bind-mounts blocked in all `*.invowkmod` modules:** modules can declare named volumes (`cache:/cache`) and tier-contained relative volumes, while absolute host bind-mounts in `volumes` are rejected at container execution time for all modules (preserving absolute bind-mounts on standalone `<cwd>/invowkfile.cue` with `invowk audit` warnings).
+- `--security-opt label=disable` is never exposed in `invowkfile.cue` or `invowkmod.cue`; manifests can opt out of `:z` relabeling on `/workspace` (`selinux_label: "none"`), while disabling SELinux confinement remains strictly an operator choice in `config.cue`.
+- Parent mounts for included modules use an explicit absolute `#IncludeEntry.workspace_root` path rather than an unbounded `allow_parent_workdir` boolean.
 
 ---
 
-## G7 — Standalone CLI alias completion (`completion --alias`) (`C4`)
-
-**Current state in `v0.18.0`:**
-- `cmd/invowk/cmd_discovery.go:365-385` supports completion under `invowk cmd ...`, with no `--alias` or `--prefix` rewriting. Multi-call `argv[0]` dispatch remains rejected to avoid symlink/$HOME/cwd fragility.
+## G7 — Standalone CLI alias completion (`completion --alias --prefix`) (`C4`)
 
 **Why it matters for CST:**
-- If CST later exposes an optional user-facing invowk wrapper (`exec /usr/local/bin/invowk -c <cfg> --ivk-no-cwd cmd cst "$@"`), shell tab-completion must complete `cst <subcommand>` rather than `invowk cmd cst <subcommand>`.
+- When CST exposes an optional CLI wrapper (`exec invowk -c <cfg> --ivk-no-cwd cmd cst "$@"`), shell tab-completion must register for `cst` rather than `invowk cmd cst`.
 
-**Design suggestions:**
-- Add `invowk completion <shell> --alias <name> --prefix "<command prefix>"` (e.g. `--alias cst --prefix "cmd cst"`) so generated bash/zsh/fish completion scripts bind to `<name>` and prepend `<prefix>` when querying `__complete`.
-- Document the wrapper + completion pattern alongside G1 (`C2`) and G4 (`passthrough`).
+**Delivered in PR #244 (`ff6e97d9`):**
+- Added optional `--alias <name>` and `--prefix <tokens>` flags to `invowk completion` across `bash`, `zsh`, `fish`, and `powershell`.
+- Generated namespace-safe completion helper identifiers that do not collide with `invowk`, prepending shell-escaped `--prefix` tokens (such as `-c /etc/cst/config.cue --ivk-no-cwd cmd cst`) to `invowk __complete` / `invowk __completeNoDesc`.
+- Enforced strict input validation (`exit 2`) rejecting unsafe `--alias` characters, `--prefix` without `--alias`, or NUL/newline/unclosed-quote payloads.
 
 ---
 
 ## G8 (Deferred) — System-wide config `/etc/invowk/config.cue` & root ownership checks
 
-- Revisit only if `invowk` is adopted for multi-user root tooling.
+- Still deferred; revisit only if `invowk` is adopted for multi-user root tooling.
 - Any root ownership/permission check on config or module files (`euid == 0`) must **warn by default** (CI containers routinely run as `root` over non-root UID bind mounts) with an opt-in strict mode analogous to OpenSSH `StrictModes`.
 
 ---
 
 ## Scope boundary: why CST production paths stay out of invowk
 
-Even after G1–G7 land, CST keeps its production paths (`systemd` `ExecStart=` targets, root-owned copies in `/usr/local/sbin`, initramfs/degraded-boot helpers, GameMode hooks, Polkit rules, and user-session daemons) as plain standard-library Python / shell executables: core system recovery and root automation must not depend on an extra tool runtime that can change underneath them. `invowk` remains CST's dev/CI orchestration layer (already working well) and a candidate for an optional user-facing CLI wrapper once G1, G4, and G7 are available.
+With **G1–G7** now shipped on `main` (`311cc028`), CST keeps its production paths (`systemd` `ExecStart=` targets, root-owned copies in `/usr/local/sbin`, initramfs/degraded-boot helpers, GameMode hooks, Polkit rules, and user-session daemons) as plain standard-library Python / shell executables so core system recovery and root automation never depend on an extra external runner. `invowk` serves as CST's dev/CI orchestration layer (including containerized CI tasks via `cst.invowkmod/` + `workspace_mount`) and can now directly back an optional user-facing `cst` CLI wrapper using G1, G4, and G7.

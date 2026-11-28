@@ -737,12 +737,12 @@ func (s CustomCheckScript) Validate() error {
 	case !hasContent && !hasFile:
 		errs = append(errs, ErrMissingCustomCheckScriptSource)
 	}
-	if hasContent {
+	if s.Content != "" {
 		if err := s.Content.Validate(); err != nil {
 			errs = append(errs, err)
 		}
 	}
-	if hasFile {
+	if s.File != nil {
 		if err := s.File.Validate(); err != nil {
 			errs = append(errs, err)
 		}
@@ -789,13 +789,11 @@ func (c CustomCheck) Validate() error {
 func (c CustomCheckDependency) Validate() error {
 	var errs []error
 
+	if len(c.Alternatives) > 0 && c.hasDirectFields() {
+		errs = append(errs, ErrMixedCustomCheckDependency)
+	}
+	appendEachValidation(&errs, c.Alternatives)
 	if len(c.Alternatives) > 0 {
-		if c.hasDirectFields() {
-			errs = append(errs, ErrMixedCustomCheckDependency)
-		}
-		for i := range c.Alternatives {
-			appendFieldError(&errs, c.Alternatives[i].Validate())
-		}
 		if len(errs) > 0 {
 			return &InvalidCustomCheckDependencyError{FieldErrors: errs}
 		}

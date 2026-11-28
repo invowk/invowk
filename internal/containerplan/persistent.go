@@ -72,16 +72,21 @@ type (
 
 // NewPersistentRequest creates a validated persistent container planning request.
 func NewPersistentRequest(opts ...PersistentRequestOption) (PersistentRequest, error) {
-	req := PersistentRequest{}
+	req := applyPersistentRequestOptions(opts)
+	if err := req.Validate(); err != nil {
+		return PersistentRequest{}, err
+	}
+	return req, nil
+}
+
+func applyPersistentRequestOptions(opts []PersistentRequestOption) PersistentRequest {
+	var req PersistentRequest
 	for _, opt := range opts {
 		if opt != nil {
 			opt(&req)
 		}
 	}
-	if err := req.Validate(); err != nil {
-		return PersistentRequest{}, err
-	}
-	return req, nil
+	return req
 }
 
 // WithCommandFullName sets the discovered fully-qualified command namespace.
@@ -152,16 +157,21 @@ func (r PersistentRequest) Validate() error {
 
 // NewPersistentPlan creates a validated persistent container plan.
 func NewPersistentPlan(opts ...PersistentPlanOption) (PersistentPlan, error) {
-	plan := PersistentPlan{}
+	plan := applyPersistentPlanOptions(opts)
+	if err := plan.Validate(); err != nil {
+		return PersistentPlan{}, err
+	}
+	return plan, nil
+}
+
+func applyPersistentPlanOptions(opts []PersistentPlanOption) PersistentPlan {
+	var plan PersistentPlan
 	for _, opt := range opts {
 		if opt != nil {
 			opt(&plan)
 		}
 	}
-	if err := plan.Validate(); err != nil {
-		return PersistentPlan{}, err
-	}
-	return plan, nil
+	return plan
 }
 
 // WithMode sets whether the plan targets a persistent or ephemeral container.

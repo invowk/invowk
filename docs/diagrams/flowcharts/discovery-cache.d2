@@ -190,7 +190,7 @@ callers: Callers (share cache via context) {
     fill: transparent
   }
 
-  validateCommandTree: runWorkspaceValidation() {
+  validateCommandTree: validateCommandTree() {
     style.fill: "#BBDEFB"
   }
 
@@ -253,7 +253,7 @@ callers.runWatchMode -> operations.DiscoverCommandSet: {
 # Typical flow annotation
 # ==============================================================================
 
-Flow: Typical flow:\nrunWorkspaceValidation() populates validatedSet +\ncross-populates commandSet.\nDownstream listCommands() / checkAmbiguousCommand()\nget cache hits (no second filesystem scan). {
+Flow: Typical flow:\nvalidateCommandTree() populates validatedSet +\ncross-populates commandSet.\nDownstream listCommands() / checkAmbiguousCommand()\nget cache hits (no second filesystem scan). {
   shape: page
   style.fill: "#FFF3E0"
   style.font-size: 13

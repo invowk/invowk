@@ -548,10 +548,8 @@ func (o RunOptions) appendRunLocationValidationErrors(errs *[]error) {
 			*errs = append(*errs, err)
 		}
 	}
-	if len(o.VolumeSELinuxModes) > 0 {
-		if err := o.VolumeSELinuxModes.Validate(); err != nil {
-			*errs = append(*errs, err)
-		}
+	if err := o.VolumeSELinuxModes.Validate(); err != nil {
+		*errs = append(*errs, err)
 	}
 }
 
@@ -613,10 +611,8 @@ func (o CreateOptions) appendCreateLocationValidationErrors(errs *[]error) {
 			*errs = append(*errs, err)
 		}
 	}
-	if len(o.VolumeSELinuxModes) > 0 {
-		if err := o.VolumeSELinuxModes.Validate(); err != nil {
-			*errs = append(*errs, err)
-		}
+	if err := o.VolumeSELinuxModes.Validate(); err != nil {
+		*errs = append(*errs, err)
 	}
 }
 

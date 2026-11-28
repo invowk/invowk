@@ -227,7 +227,7 @@ Environment variable name that holds the API key.
 ### container
 
 **Type:** `#ContainerConfig`
-**Default:** `{auto_provision: {enabled: true, strict: false, binary_path: "", includes: [], inherit_includes: true, cache_dir: ""}, tui_server_bind: "restricted"}`
+**Default:** `{auto_provision: {enabled: true, strict: false, binary_path: "", includes: [], inherit_includes: true, cache_dir: ""}, tui_server_bind: "restricted", selinux_labeling: "enabled"}`
 
 Configures container runtime behavior.
 
@@ -298,6 +298,18 @@ Controls how widely the TUI server of an interactive container run (`-i`) may li
 <Snippet id="config/container-tui-server-bind" />
 
 This key is user configuration only: invowk reads it from the config file it selects, the `--ivk-config` or `INVOWK_CONFIG` file when one is given (your user config file is then not read), otherwise your user config file. It never reads it from an invowkfile or module, so a repository cannot widen the bind. See [Interactive mode](../advanced/interactive-mode.mdx#container-runtime-support) for the per-engine rules.
+
+#### container.selinux_labeling
+
+**Type:** `"enabled" | "disabled"`
+**Default:** `"enabled"`
+
+Controls whether Invowk automatically applies SELinux `:z` volume relabeling and confinement during container runs.
+
+- `"enabled"`: enables automatic `:z` shared volume relabeling on Podman (`/sys/fs/selinux`) and Docker (`docker info` reporting `name=selinux`) unless overridden per mount by `workspace_mount.selinux_label` or an explicit `:z`/`:Z` suffix.
+- `"disabled"`: passes `--security-opt label=disable` to `docker` / `podman` and skips automatic `:z` relabeling across bind-mounts.
+
+This key is strictly operator configuration (read only from your user config or `--ivk-config` / `INVOWK_CONFIG`) and cannot be set in `invowkfile.cue` or `invowkmod.cue`.
 
 ## Complete Example
 

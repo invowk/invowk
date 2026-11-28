@@ -187,17 +187,7 @@ func (e *SandboxAwareEngine) Run(ctx context.Context, opts RunOptions) (*RunResu
 	}
 
 	return e.withRunSerialization(func() (*RunResult, error) {
-		baseArgs := e.wrappedRunArgs(opts)
-		fullArgs := e.buildSpawnArgs(e.wrappedBinaryPath(), baseArgs)
-
-		cmd := exec.CommandContext(ctx, fullArgs[0], fullArgs[1:]...)
-		cmd.WaitDelay = cmdWaitDelay
-		e.CustomizeCmd(cmd)
-		cmd.Stdin = opts.Stdin
-		cmd.Stdout = opts.Stdout
-		cmd.Stderr = opts.Stderr
-
-		return runResultFromExecError(cmd.Run(), "sandbox run")
+		return e.runSandboxed(ctx, opts)
 	})
 }
 
@@ -564,6 +554,20 @@ func (e *SandboxAwareEngine) withRunSerialization(fn func() (*RunResult, error))
 		return runErr
 	})
 	return result, err
+}
+
+func (e *SandboxAwareEngine) runSandboxed(ctx context.Context, opts RunOptions) (*RunResult, error) {
+	baseArgs := e.wrappedRunArgs(opts)
+	fullArgs := e.buildSpawnArgs(e.wrappedBinaryPath(), baseArgs)
+
+	cmd := exec.CommandContext(ctx, fullArgs[0], fullArgs[1:]...)
+	cmd.WaitDelay = cmdWaitDelay
+	e.CustomizeCmd(cmd)
+	cmd.Stdin = opts.Stdin
+	cmd.Stdout = opts.Stdout
+	cmd.Stderr = opts.Stderr
+
+	return runResultFromExecError(cmd.Run(), "sandbox run")
 }
 
 func (e *SandboxAwareEngine) runSerializationCleanup() func() {

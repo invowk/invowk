@@ -100,8 +100,11 @@ func (r WorkspaceMountRoot) Effective() WorkspaceMountRoot {
 
 // Validate returns nil if WorkspaceMountRoot is empty (default) or a recognized value.
 func (r WorkspaceMountRoot) Validate() error {
+	if r == "" {
+		return nil
+	}
 	switch r {
-	case "", WorkspaceMountRootInvowkfile, WorkspaceMountRootWorkdir:
+	case WorkspaceMountRootInvowkfile, WorkspaceMountRootWorkdir:
 		return nil
 	default:
 		return &InvalidWorkspaceMountRootError{Value: r}
@@ -131,8 +134,11 @@ func (l WorkspaceMountSELinuxLabel) Effective() WorkspaceMountSELinuxLabel {
 
 // Validate returns nil if WorkspaceMountSELinuxLabel is empty (default) or a recognized value.
 func (l WorkspaceMountSELinuxLabel) Validate() error {
+	if l == "" {
+		return nil
+	}
 	switch l {
-	case "", WorkspaceMountSELinuxAuto, WorkspaceMountSELinuxShared,
+	case WorkspaceMountSELinuxAuto, WorkspaceMountSELinuxShared,
 		WorkspaceMountSELinuxPrivate, WorkspaceMountSELinuxNone:
 		return nil
 	default:

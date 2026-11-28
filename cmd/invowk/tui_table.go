@@ -263,16 +263,33 @@ func renderTUITableDirect(cfg tableConfig, headers []string, rows [][]string) (s
 		if i < len(cfg.widths) {
 			width = cfg.widths[i]
 		}
-		columns[i] = tui.TableColumn{
-			Title: header,
-			Width: tui.TerminalDimension(width), //goplint:ignore -- CLI integer argument
+		col, colErr := buildTUITableColumn(header, width)
+		if colErr != nil {
+			return 0, nil, colErr
 		}
+		columns[i] = col
+	}
+	height := tui.TerminalDimension(cfg.height)
+	if err := height.Validate(); err != nil {
+		return 0, nil, err
 	}
 
 	return tui.Table(tui.TableOptions{
 		Columns:    columns,
 		Rows:       rows,
-		Height:     tui.TerminalDimension(cfg.height), //goplint:ignore -- CLI integer argument
+		Height:     height,
 		Selectable: cfg.selectable,
 	})
+}
+
+//goplint:ignore -- CLI table column helper converts raw width flag into validated TerminalDimension.
+func buildTUITableColumn(header string, width int) (tui.TableColumn, error) {
+	colWidth := tui.TerminalDimension(width)
+	if err := colWidth.Validate(); err != nil {
+		return tui.TableColumn{}, err
+	}
+	return tui.TableColumn{
+		Title: header,
+		Width: colWidth,
+	}, nil
 }

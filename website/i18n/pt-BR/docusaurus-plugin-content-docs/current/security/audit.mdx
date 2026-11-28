@@ -14,14 +14,14 @@ O Invowk inclui um scanner de segurança integrado que analisa invowkfiles, mód
 
 ## Como Funciona
 
-O comando `invowk audit` constrói um snapshot imutável de todos os artefatos descobertos (invowkfiles, módulos, scripts, lock files), e então executa **8 checkers de segurança integrados** concorrentemente. Após todos os checkers completarem, um **correlacionador** cruza os achados para detectar ameaças compostas.
+O comando `invowk audit` constrói um snapshot imutável de todos os artefatos descobertos (invowkfiles, módulos, scripts, lock files), e então executa **9 checkers de segurança integrados** concorrentemente. Após todos os checkers completarem, um **correlacionador** cruza os achados para detectar ameaças compostas.
 
 ```
 invowk audit [path]
   │
   ├── Descoberta ──► Snapshot imutável (ScanContext)
   │
-  ├── Checkers Concorrentes (8 integrados + LLM opcional)
+  ├── Checkers Concorrentes (9 integrados + LLM opcional)
   │   ├── Script Checker ──► achados de execução, travessia, ofuscação
   │   ├── Lua Checker ──► achados de execução, env e caminhos em virtual-lua
   │   ├── Network Checker ──► achados de execução e exfiltração
@@ -30,6 +30,7 @@ invowk audit [path]
   │   ├── Symlink Checker ──► achados de travessia de caminhos
   │   ├── Module Metadata Checker ──► achados de confiança
   │   ├── Privilege Checker ──► achados de integridade de permissões para comandos elevated
+  │   ├── Container Mount Checker ──► achados de travessia de caminhos e execução para montagens de container
   │   └── LLM Checker (opt-in) ──► achados multi-categoria
   │
   ├── Correlacionador ──► detecção de ameaças compostas
@@ -131,6 +132,17 @@ Inspeciona declarações `depends_on.capabilities` no nível raiz, de comando e 
 **Detecta:**
 - **Arquivos graváveis por todos (`0o002`)** (`Alta`): Arquivos de definição, script ou dotenv graváveis por qualquer usuário local
 - **Arquivos graváveis por grupo compartilhado (`0o020`)** (`Média`): Arquivos graváveis por grupo no Unix quando o grupo possui outros membros ou difere de um grupo privado de usuário único (UPG), evitando falsos positivos em checkouts com `umask 0002`
+
+### Container Mount Checker
+
+Analisa configurações de `workspace_mount`, `volumes` e labels SELinux de container em invowkfiles standalone e módulos descobertos (`internal/audit/checks_container.go`).
+
+**Detecta:**
+- **Bind-mounts absolutos em módulos** (`Alta`, `path-traversal`): Entradas `volumes` em `*.invowkmod` com caminho absoluto no host (bloqueadas em runtime na execução do container)
+- **Montagens sensíveis em invowkfiles standalone** (`Alta`, `path-traversal`): Entradas `volumes` em `invowkfile.cue` standalone apontando para caminhos sensíveis do host (`/`, `/etc`, `/var/run/docker.sock`, `/run/podman`, `/root`, `~/.ssh`, `/proc`, `/sys`, `/dev`)
+- **Travessia de diretório pai em `volumes`** (`Média`; `Alta` em módulos vendorizados/globais, `path-traversal`): Montagens `volumes` com segmentos `..`
+- **Travessia de diretório pai no `workspace_mount`** (`Alta`, `path-traversal`): `workspace_mount.root: "workdir"` combinado com segmentos `..` no `workdir` declarado
+- **Labeling SELinux desabilitado em `/workspace`** (`Baixa`, `execution`): `workspace_mount.selinux_label: "none"` omitindo labels MCS do container em `/workspace`
 
 ## Detecção de Ameaças Compostas
 

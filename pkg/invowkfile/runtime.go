@@ -475,8 +475,11 @@ func (m BinaryLookupMode) String() string { return string(m) }
 // Validate returns nil if the BinaryLookupMode is recognized. The zero value
 // is valid and means the runtime default, currently host.
 func (m BinaryLookupMode) Validate() error {
+	if m == "" {
+		return nil
+	}
 	switch m {
-	case "", BinaryLookupModeHost, BinaryLookupModeStrict:
+	case BinaryLookupModeHost, BinaryLookupModeStrict:
 		return nil
 	default:
 		return &InvalidBinaryLookupModeError{Value: m}
@@ -507,8 +510,11 @@ func (a VirtualFilesystemAccess) Effective() VirtualFilesystemAccess {
 // Validate returns nil if the virtual filesystem access mode is recognized.
 // The zero value is valid and means restricted.
 func (a VirtualFilesystemAccess) Validate() error {
+	if a == "" {
+		return nil
+	}
 	switch a {
-	case "", VirtualFilesystemAccessRestricted, VirtualFilesystemAccessFull:
+	case VirtualFilesystemAccessRestricted, VirtualFilesystemAccessFull:
 		return nil
 	default:
 		return &InvalidVirtualFilesystemAccessError{Value: a}

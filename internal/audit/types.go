@@ -212,14 +212,20 @@ func withDiagnosticPath(path types.FilesystemPath) diagnosticOption {
 
 // NewDiagnostic constructs a structured audit diagnostic.
 func NewDiagnostic(severity DiagnosticSeverity, code DiagnosticCode, message DiagnosticMessage, opts ...diagnosticOption) (Diagnostic, error) {
-	d := Diagnostic{severity: severity, code: code, message: message}
-	for _, opt := range opts {
-		opt(&d)
-	}
+	d := applyDiagnosticOptions(Diagnostic{severity: severity, code: code, message: message}, opts)
 	if err := d.Validate(); err != nil {
 		return Diagnostic{}, err
 	}
 	return d, nil
+}
+
+func applyDiagnosticOptions(base Diagnostic, opts []diagnosticOption) Diagnostic {
+	for _, opt := range opts {
+		if opt != nil {
+			opt(&base)
+		}
+	}
+	return base
 }
 
 // Validate returns nil if the diagnostic has valid identity and message fields.

@@ -341,7 +341,7 @@ func (s PortMappingSpec) Validate() error {
 
 // Error implements the error interface for InvalidVolumeMountError.
 func (e *InvalidVolumeMountError) Error() string {
-	return types.FormatFieldErrors(fmt.Sprintf("volume mount %s:%s", e.Value.HostPath, e.Value.ContainerPath), e.FieldErrs)
+	return types.FormatFieldErrors(fmt.Sprintf("volume mount %s:%s", filepath.ToSlash(string(e.Value.HostPath)), e.Value.ContainerPath), e.FieldErrs)
 }
 
 // Unwrap returns ErrInvalidVolumeMount for errors.Is() compatibility.

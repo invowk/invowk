@@ -90,14 +90,21 @@ func (r TriageRationale) Validate() error { return nil }
 
 // NewTriagedFinding constructs a triaged finding.
 func NewTriagedFinding(opts ...TriagedFindingOption) (TriagedFinding, error) {
-	result := TriagedFinding{}
-	for _, opt := range opts {
-		opt(&result)
-	}
+	result := applyTriagedFindingOptions(opts)
 	if err := result.Validate(); err != nil {
 		return TriagedFinding{}, err
 	}
 	return result, nil
+}
+
+func applyTriagedFindingOptions(opts []TriagedFindingOption) TriagedFinding {
+	var result TriagedFinding
+	for _, opt := range opts {
+		if opt != nil {
+			opt(&result)
+		}
+	}
+	return result
 }
 
 // WithFinding sets the classified audit finding.

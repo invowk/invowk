@@ -14,14 +14,14 @@ Invowk includes a built-in security scanner that analyzes invowkfiles, modules, 
 
 ## How It Works
 
-The `invowk audit` command builds an immutable snapshot of all discovered artifacts (invowkfiles, modules, scripts, lock files), then runs **8 built-in security checkers** concurrently. After all checkers complete, a **correlator** cross-references findings to detect compound threats.
+The `invowk audit` command builds an immutable snapshot of all discovered artifacts (invowkfiles, modules, scripts, lock files), then runs **9 built-in security checkers** concurrently. After all checkers complete, a **correlator** cross-references findings to detect compound threats.
 
 ```
 invowk audit [path]
   │
   ├── Discovery ──► Immutable ScanContext snapshot
   │
-  ├── Concurrent Checkers (8 built-in + optional LLM)
+  ├── Concurrent Checkers (9 built-in + optional LLM)
   │   ├── Script Checker ──► execution, path-traversal, obfuscation findings
   │   ├── Lua Checker ──► virtual-lua execution, env, and path findings
   │   ├── Network Checker ──► execution and exfiltration findings
@@ -30,6 +30,7 @@ invowk audit [path]
   │   ├── Symlink Checker ──► path-traversal findings
   │   ├── Module Metadata Checker ──► trust findings
   │   ├── Privilege Checker ──► writable-file integrity findings for elevated commands
+  │   ├── Container Mount Checker ──► path-traversal and execution findings for container mounts
   │   └── LLM Checker (opt-in) ──► multi-category findings
   │
   ├── Correlator ──► compound threat detection
@@ -131,6 +132,17 @@ Inspects root, command, and implementation `depends_on.capabilities` declaration
 **Detects:**
 - **World-writable files (`0o002`)** (`High`): Definition, script, or dotenv files writable by any local user
 - **Shared-group-writable files (`0o020`)** (`Medium`): Group-writable files on Unix when the group has multiple members or differs from a single-user private group (UPG), avoiding false positives on `umask 0002` UPG checkouts
+
+### Container Mount Checker
+
+Analyzes container `workspace_mount`, `volumes`, and SELinux labeling settings across discovered standalone invowkfiles and modules (`internal/audit/checks_container.go`).
+
+**Detects:**
+- **Module absolute host bind mounts** (`High`, `path-traversal`): `volumes` entries in `*.invowkmod` specifying an absolute host bind path (blocked at container execution time)
+- **Standalone sensitive host mounts** (`High`, `path-traversal`): Standalone `invowkfile.cue` container `volumes` targeting sensitive host paths (`/`, `/etc`, `/var/run/docker.sock`, `/run/podman`, `/root`, `~/.ssh`, `/proc`, `/sys`, `/dev`)
+- **Volume parent traversal** (`Medium`; `High` for vendored/global modules, `path-traversal`): Container `volumes` entries containing `..` parent traversal segments
+- **Workspace parent traversal** (`High`, `path-traversal`): `workspace_mount.root: "workdir"` combined with `..` traversal segments in the resolved raw `workdir`
+- **Disabled SELinux labeling** (`Low`, `execution`): `workspace_mount.selinux_label: "none"` omitting container MCS labels on `/workspace`
 
 ## Compound Threat Detection
 
