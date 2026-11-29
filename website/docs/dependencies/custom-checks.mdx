@@ -15,14 +15,14 @@ Custom checks let you write validation scripts for requirements that don't fit t
 If the check fails:
 
 ```
-✗ Dependencies not satisfied
+✗ Dependencies not satisfied!
 
-Command 'build' has unmet dependencies:
+Cannot run command 'build' because some dependencies are missing.
 
 Failed Custom Checks:
-  • go-version - check script returned non-zero exit code
+  • go-version - check script returned exit code 1, expected 0
 
-Ensure all requirements are met and try again.
+Fix the missing dependencies and try again, or update your invowkfile to remove unnecessary ones.
 ```
 
 ## Check Properties
@@ -30,8 +30,8 @@ Ensure all requirements are met and try again.
 | Property | Required | Description |
 |----------|----------|-------------|
 | `name` | Yes | Identifier for error messages |
-| `script.content` | Yes | Inline script content to execute for the check |
-| `script.file` | Module only | Script file contained in the source invowkmod |
+| `script.content` | One of `content`/`file` | Inline script content to execute for the check (mutually exclusive with `script.file`) |
+| `script.file` | Module only (exclusive) | Script file contained in the source invowkmod (mutually exclusive with `script.content`) |
 | `script.interpreter` | No | Interpreter for the resolved script content; defaults to shebang detection and then the embedded mvdan/sh shell for host checks |
 | `expected_code` | No | Expected exit code (default: 0) |
 | `expected_output` | No | Regex pattern to match output |

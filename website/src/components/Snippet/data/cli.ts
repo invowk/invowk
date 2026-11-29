@@ -53,14 +53,14 @@ From invowkfile:
 
   'cli/output-deps-not-satisfied': {
     language: 'text',
-    code: `✗ Dependencies not satisfied
+    code: `✗ Dependencies not satisfied!
 
-Command 'build' has unmet dependencies:
+Cannot run command 'build' because some dependencies are missing.
 
 Missing Tools:
   • go - not found in PATH
 
-Install the missing tools and try again.`,
+Fix the missing dependencies and try again, or update your invowkfile to remove unnecessary ones.`,
   },
 
   // =============================================================================

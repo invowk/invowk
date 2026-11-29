@@ -15,14 +15,14 @@ Environment variable dependencies verify that required environment variables exi
 If the variable isn't set:
 
 ```
-✗ Dependencies not satisfied
+✗ Dependencies not satisfied!
 
-Command 'deploy' has unmet dependencies:
+Cannot run command 'deploy' because some dependencies are missing.
 
-Missing Environment Variables:
+Missing or Invalid Environment Variables:
   • AWS_ACCESS_KEY_ID - not set in environment
 
-Set the required environment variables and try again.
+Fix the missing dependencies and try again, or update your invowkfile to remove unnecessary ones.
 ```
 
 ## Alternatives (OR Semantics)
@@ -42,12 +42,14 @@ Validate the variable's value matches a pattern:
 If the value doesn't match:
 
 ```
-✗ Dependencies not satisfied
+✗ Dependencies not satisfied!
 
-Command 'release' has unmet dependencies:
+Cannot run command 'release' because some dependencies are missing.
 
-Invalid Environment Variables:
-  • VERSION - value "invalid" does not match pattern "^[0-9]+\.[0-9]+\.[0-9]+$"
+Missing or Invalid Environment Variables:
+  • VERSION - value 'invalid' does not match required pattern '^[0-9]+\.[0-9]+\.[0-9]+$'
+
+Fix the missing dependencies and try again, or update your invowkfile to remove unnecessary ones.
 ```
 
 ## Validation Order

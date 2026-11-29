@@ -26,14 +26,14 @@ Capability dependencies verify that required system capabilities are available b
 If internet connectivity isn't available:
 
 ```
-✗ Dependencies not satisfied
+✗ Dependencies not satisfied!
 
-Command 'deploy' has unmet dependencies:
+Cannot run command 'deploy' because some dependencies are missing.
 
 Missing Capabilities:
-  • internet - no internet connectivity
+  • capability "internet" not available: unable to reach internet DNS servers
 
-Ensure the required capabilities are available and try again.
+Fix the missing dependencies and try again, or update your invowkfile to remove unnecessary ones.
 ```
 
 ## Internet Connectivity

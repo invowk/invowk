@@ -15,14 +15,14 @@ Dependências de variáveis de ambiente verificam se variáveis requeridas exist
 Se a variável não estiver definida:
 
 ```
-✗ Dependencies not satisfied
+✗ Dependencies not satisfied!
 
-Command 'deploy' has unmet dependencies:
+Cannot run command 'deploy' because some dependencies are missing.
 
-Missing Environment Variables:
+Missing or Invalid Environment Variables:
   • AWS_ACCESS_KEY_ID - not set in environment
 
-Set the required environment variables and try again.
+Fix the missing dependencies and try again, or update your invowkfile to remove unnecessary ones.
 ```
 
 ## Alternativas (Semântica OU)
@@ -42,12 +42,14 @@ Valide que o valor da variável corresponde a um padrão:
 Se o valor não corresponder:
 
 ```
-✗ Dependencies not satisfied
+✗ Dependencies not satisfied!
 
-Command 'release' has unmet dependencies:
+Cannot run command 'release' because some dependencies are missing.
 
-Invalid Environment Variables:
-  • VERSION - value "invalid" does not match pattern "^[0-9]+\.[0-9]+\.[0-9]+$"
+Missing or Invalid Environment Variables:
+  • VERSION - value 'invalid' does not match required pattern '^[0-9]+\.[0-9]+\.[0-9]+$'
+
+Fix the missing dependencies and try again, or update your invowkfile to remove unnecessary ones.
 ```
 
 ## Ordem de Validação

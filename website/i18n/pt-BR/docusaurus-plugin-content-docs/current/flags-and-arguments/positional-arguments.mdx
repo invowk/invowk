@@ -150,11 +150,19 @@ Argumentos são extraídos em ordem, independentemente das posições das flags.
 Um comando não pode ter ambos argumentos e subcomandos. Se um comando define `args` mas também tem subcomandos, invowk falha com um erro:
 
 ```
-✖ Invalid command structure
+✗ Invalid command structure!
 
-Command 'deploy' has both args and subcommands in invowkfile.cue
-  defined args: env
-  subcommands: deploy status, deploy logs
+Command 'deploy' defines positional arguments but also has subcommands.
+  in invowkfile.cue
+
+Positional arguments can only be defined on leaf commands (commands without subcommands).
+
+Defined args:
+  • env - Target environment
+
+Subcommands:
+  • deploy status
+  • deploy logs
 
 Remove either the 'args' field or the subcommands to resolve this conflict.
 ```
