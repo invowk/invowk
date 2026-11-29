@@ -27,7 +27,7 @@ OWNERSHIP_PATH = REFERENCES_DIR / "doc-ownership.json"
 CHECKLIST_PATH = REFERENCES_DIR / "surface-checklists.md"
 SIMPLIFICATIONS_PATH = REFERENCES_DIR / "intentional-simplifications.md"
 README_MAP_PATH = REFERENCES_DIR / "readme-sync-map.md"
-SURFACE_IDS = tuple(f"S{index}" for index in range(1, 12))
+SURFACE_IDS = tuple(f"S{index}" for index in range(1, 13))
 STATUSES = frozenset({"PASS", "FAIL", "SKIP", "BLOCKED"})
 SEVERITY_ORDER = {"ERROR": 0, "WARNING": 1, "INFO": 2}
 REQUIRED_PROGRAMMATIC_CHECKS = (
@@ -231,7 +231,7 @@ def validate_ownership(repo_root: Path, checks: dict[str, Check]) -> dict[str, A
             raise ContractError(f"{location} references unknown check {check_id}")
         if checks[check_id].surface != surface:
             raise ContractError(f"{location} surface does not match {check_id}")
-        if check_id in {"S2-C13", "S2-C14"} or surface == "S11":
+        if check_id in {"S2-C13", "S2-C14"} or surface in {"S11", "S12"}:
             raise ContractError(f"{location} uses a mechanical check as semantic owner")
         if not isinstance(sources, list) or not sources:
             raise ContractError(f"{location} has no sources of truth")
@@ -287,6 +287,16 @@ def inventories(repo_root: Path) -> dict[str, list[str]]:
             ".agents/skills/review-docs/references/surface-checklists.md",
             ".agents/skills/review-docs/references/structured-output-format.md",
             ".agents/skills/review-docs/references/verification-commands.md",
+        ],
+        "llm_outputs": [
+            "cmd/invowk/agent.go",
+            "cmd/invowk/agent_guide.go",
+            "cmd/invowk/audit.go",
+            "cmd/invowk/root.go",
+            "internal/agentcmd/guide.go",
+            "internal/agentcmd/prompt.go",
+            "internal/audit/llm_prompt.go",
+            "internal/audit/prompts/llm_system.md",
         ],
     }
 
@@ -417,6 +427,9 @@ def validate_contract(repo_root: Path) -> dict[str, Any]:
     if unknown_skip_checks:
         raise ContractError(f"simplifications reference unknown whole-check IDs: {unknown_skip_checks}")
     readme_locator_count = validate_readme_locators(repo_root)
+    live_inventories = inventories(repo_root)
+    for target in live_inventories["llm_outputs"]:
+        validate_relative_existing(repo_root, target, "llm_outputs inventory")
     return {
         "check_count": len(checks),
         "surface_counts": dict(sorted(Counter(check.surface for check in checks.values()).items())),

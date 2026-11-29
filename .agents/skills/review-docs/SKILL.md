@@ -1,6 +1,6 @@
 ---
 name: review-docs
-description: Comprehensive documentation review and audit for invowk. Checks README, website docs (next version only), MDX snippets, CUE schema alignment, i18n parity, architecture diagrams, container image policy, config defaults, security/audit docs, LLM authoring docs, and agent workflow docs against the actual codebase. Use when reviewing documentation accuracy, when code changes may have caused doc drift, after significant feature work, or before releases. Always use it for any documentation review task, even if the user doesn't say "review docs" — including checking docs, verifying documentation accuracy, or ensuring docs match code.
+description: Comprehensive documentation review and audit for invowk. Checks README, website docs (next version only), MDX snippets, CUE schema alignment, i18n parity, architecture diagrams, container image policy, config defaults, security/audit docs, LLM authoring docs, agent workflow docs, and LLM-facing CLI outputs and prompts against the actual codebase. Use when reviewing documentation accuracy, when code changes may have caused doc drift, after significant feature work, or before releases. Always use it for any documentation review task, even if the user doesn't say "review docs" — including checking docs, verifying documentation accuracy, or ensuring docs match code.
 ---
 
 # Documentation Review and Audit
@@ -18,7 +18,7 @@ and speculative risk are not findings unless a checklist item explicitly require
 
 **Review**: README.md, website docs (next version only), MDX snippets, CUE examples, i18n
 parity, architecture diagrams, container image policy, config default accuracy, security/audit
-docs, LLM-assisted authoring docs, and agent workflow docs.
+docs, LLM-assisted authoring docs, agent workflow docs, and LLM-facing CLI outputs and prompts.
 
 **Do NOT**:
 - Edit documentation (use `/docs` for that after review identifies issues)
@@ -30,8 +30,8 @@ docs, LLM-assisted authoring docs, and agent workflow docs.
 
 ## Review Surfaces
 
-The review covers 11 surfaces. Each has a source of truth in the codebase; the exact file
-scopes, sources and checks are in `references/surface-checklists.md` §S1-§S11.
+The review covers 12 surfaces. Each has a source of truth in the codebase; the exact file
+scopes, sources and checks are in `references/surface-checklists.md` §S1-§S12.
 
 | Surface | Scope | Key reference |
 |---|---|---|
@@ -46,6 +46,7 @@ scopes, sources and checks are in `references/surface-checklists.md` §S1-§S11.
 | S9: Security Audit Docs | `website/docs/security/audit.mdx`, README security sections, security snippets | `surface-checklists.md` §S9 |
 | S10: LLM-Assisted Agent Authoring Docs | `website/docs/advanced/llm-assisted-authoring.mdx`, README LLM authoring sections, related snippets | `surface-checklists.md` §S10 |
 | S11: Agent Workflow Docs | `.agents/commands/review-docs.md`, `.agents/skills/docs/SKILL.md`, `AGENTS.md`, related skill references | `surface-checklists.md` §S11 |
+| S12: LLM-Facing CLI Outputs and Prompts | `invowk agent` outputs (`guide`, `schema`, `audit prompt`, `cmd prompt`, `mod prompt`), embedded audit/authoring prompts, agent-guiding CLI help | `surface-checklists.md` §S12 |
 
 Surface rules that subagents must keep in mind:
 
@@ -81,6 +82,10 @@ Surface rules that subagents must keep in mind:
   `internal/audit/llm_prompt.go`, the shared LLM flags, and the LLM config resolver (`invowk agent guide|schema|audit|cmd|mod`).
 - **S11**: agent-facing docs must stay in sync with this skill and the current repository
   surfaces whenever the review workflow changes.
+- **S12**: inspect both the Go/Markdown prompt builders and the live CLI outputs
+  (`go run . agent guide`, topics, `agent schema`, `agent audit prompt`, `agent cmd|mod prompt`)
+  against CUE schemas, `DefaultConfig()`, runtime behavior, and `AGENTS.md` invariants (unlike
+  S10, which audits website/README docs about `invowk agent`).
 
 ---
 
@@ -158,7 +163,7 @@ mkdir -p /tmp/review-docs/results
   --output /tmp/review-docs/context.json
 ```
 
-### Step 2: Run 11 Surface Subagents
+### Step 2: Run 12 Surface Subagents
 
 Assign one subagent per surface. Use all available concurrency slots, queue remaining surfaces in
 numeric order, and start the next pending surface whenever a slot opens. This rule is runtime
@@ -183,6 +188,7 @@ Each subagent receives:
 | **SA-9: Security Audit Docs** | S9 | `surface-checklists.md` §S9, `consolidated-sync-map.md` | Verify audit command flags, JSON shape, checker categories, correlator rules, LLM opt-in behavior, and snippets |
 | **SA-10: LLM-Assisted Agent Authoring** | S10 | `surface-checklists.md` §S10, `consolidated-sync-map.md` | Verify `invowk agent` (`guide`, `schema`, `audit prompt`, `cmd`, `mod`) docs, shared LLM flags/config, write modes, validation behavior, and snippets |
 | **SA-11: Agent Workflow Docs** | S11 | `surface-checklists.md` §S11, `verification-commands.md` | Verify this workflow's command wrapper, docs skill references, AGENTS index text, and stale surface counts |
+| **SA-12: LLM-Facing CLI Outputs & Prompts** | S12 | `surface-checklists.md` §S12, `consolidated-sync-map.md`, `verification-commands.md` §11a | Execute and inspect live `invowk agent` outputs and embedded audit/authoring prompts against CUE schemas, runtimes, config defaults, and hard invariants |
 
 #### Subagent Prompt Template
 
@@ -219,7 +225,7 @@ Return only the canonical JSON object. The coordinator saves it as
 
 ### Step 3: Merge and Report
 
-Validate the snapshot and all 11 results, then merge deterministically:
+Validate the snapshot and all 12 results, then merge deterministically:
 
 ```bash
 .agents/skills/review-docs/scripts/review_docs.py snapshot-verify \

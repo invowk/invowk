@@ -73,10 +73,11 @@ class ReviewDocsTests(unittest.TestCase):
 
     def test_current_contract_is_complete(self) -> None:
         summary = review_docs.validate_contract(self.repo_root)
-        self.assertEqual(summary["check_count"], 136)
+        self.assertEqual(summary["check_count"], 144)
         self.assertEqual(summary["document_count"], 61)
         self.assertEqual(summary["surface_counts"]["S2"], 29)
         self.assertEqual(summary["surface_counts"]["S5"], 13)
+        self.assertEqual(summary["surface_counts"]["S12"], 8)
 
     def test_workspace_hash_detects_same_status_content_change(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -164,7 +165,8 @@ class ReviewDocsTests(unittest.TestCase):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(review_docs.prepare_context(args), 0)
             context = json.loads(output_path.read_text(encoding="utf-8"))
-            self.assertEqual(context["contract"]["check_count"], 136)
+            self.assertEqual(context["contract"]["check_count"], 144)
+            self.assertEqual(len(context["inventories"]["llm_outputs"]), 8)
             self.assertEqual(context["ownership"]["status"], "PASS")
             self.assertEqual(len(context["snapshot"]["workspace_sha256"]), 64)
             review_docs.validate_context(self.repo_root, context, verify_snapshot=True)
@@ -234,6 +236,15 @@ class ReviewDocsTests(unittest.TestCase):
             self.repo_root, self.context(), list(reversed(validated)), checks
         )
         self.assertEqual(forward, reverse)
+        self.assertIn("S12", forward["checklist_completion"])
+        self.assertEqual(forward["checklist_completion"]["S12"]["PASS"], 8)
+
+    def test_s12_result_accepts_llm_output_target(self) -> None:
+        checks = review_docs.parse_checks()
+        result = self.passing_result("S12", checks)
+        result["items"][0]["targets"] = ["internal/agentcmd/guide.go"]
+        validated = review_docs.validate_result(self.repo_root, self.context(), result, checks)
+        self.assertEqual(validated["surface"], "S12")
 
     @staticmethod
     def git(root: Path, *args: str, date: str | None = None) -> str:

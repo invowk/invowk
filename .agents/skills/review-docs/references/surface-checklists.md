@@ -13,6 +13,7 @@
 - [S9: Security Audit Docs](#s9-security-audit-docs)
 - [S10: LLM-Assisted Agent Authoring Docs](#s10-llm-assisted-agent-authoring-docs)
 - [S11: Agent Workflow Docs](#s11-agent-workflow-docs)
+- [S12: LLM-Facing CLI Outputs and Prompts](#s12-llm-facing-cli-outputs-and-prompts)
 
 Each surface has a numbered checklist of verification items. Subagents report PASS, FAIL, SKIP,
 or BLOCKED for every item. Findings are generated from FAIL items only; SKIP requires a registered
@@ -357,3 +358,34 @@ Derive current per-surface and grand totals with:
 ```bash
 .agents/skills/review-docs/scripts/review_docs.py validate
 ```
+
+---
+
+## §S12: LLM-Facing CLI Outputs and Prompts
+
+**File scope**:
+- `internal/agentcmd/guide.go`
+- `internal/agentcmd/prompt.go`
+- `internal/audit/prompts/llm_system.md`
+- `internal/audit/llm_prompt.go`
+- `cmd/invowk/agent.go`
+- `cmd/invowk/agent_guide.go`
+- `cmd/invowk/root.go`
+- `cmd/invowk/audit.go`
+
+**Source of truth**:
+- `pkg/invowkfile/`, `pkg/invowkmod/`
+- `internal/config/`, `internal/runtime/`, `internal/container/`, `internal/discovery/`, `internal/app/deps/`, `internal/audit/`
+- `cmd/invowk/`
+- `AGENTS.md` (Hard invariants) and live CLI outputs (`go run . agent ...`)
+
+| ID | Check | Source of Truth | Severity | Finding Type |
+|---|---|---|---|---|
+| S12-C01 | `invowk agent guide` (overview and topics `runtimes`, `modules`, `config`, `security`, `cli`, in `text` and `json`) reflects current Cobra commands, `--ivk-*` flags, `passthrough` routing, terminal protocols, and exit codes | `cmd/invowk/root.go`, `cmd/invowk/cmd.go`, `cmd/invowk/cmd_discovery.go`, `cmd/invowk/agent*.go`, `cmd/invowk/exit_error.go` | ERROR | cli-contract-drift |
+| S12-C02 | Every field name, enum value, default, and constraint cited in `invowk agent guide` matches embedded CUE schemas and schema-derived config defaults, with no removed keys or nonexistent enums | `pkg/invowkfile/invowkfile_schema.cue`, `pkg/invowkmod/invowkmod_schema.cue`, `internal/config/config_schema.cue`, `internal/config/types.go` | ERROR | schema-drift |
+| S12-C03 | Runtime guidance across `invowk agent guide`, `invowk agent cmd prompt`, `invowk agent mod prompt`, and `invowk agent audit prompt` matches actual `virtual-sh`, `virtual-lua` (`invowk.*` bridge, global `arg` / `...`, no `invowk.args`, disabled APIs), `native`, and `container` behavior | `internal/runtime/`, `internal/container/`, `pkg/invowkfile/runtime.go` | ERROR | source-drift |
+| S12-C04 | All LLM-facing outputs preserve hard invariants: virtual runtimes are never sandboxes (`env_inherit_mode: "all"`, native `allowed_binaries`), containers are Linux-only with `debian:stable-slim` (never Alpine/Ubuntu/Windows), explicit-only module requires (lock v2.0), and static `depends_on.cmds` scope | `AGENTS.md`, `internal/app/deps/deps.go`, `internal/discovery/` | ERROR | policy-violation |
+| S12-C05 | `invowk agent schema` (index and targets `invowkfile`, `invowkmod`, `config`, in `text` and `json`) emits exact verbatim embedded CUE schemas and byte counts without generation-prompt wrappers | `pkg/invowkfile/invowkfile_schema.cue`, `pkg/invowkmod/invowkmod_schema.cue`, `internal/config/config_schema.cue` | ERROR | schema-drift |
+| S12-C06 | `invowk agent cmd prompt [op]` and `invowk agent mod prompt [op]` (`text` and `json`) specify accurate JSON contracts (`command_cue`, `invowkmod_cue`/`invowkfile_cue`, `summary`), deduplicated schemas, deterministic removal, and validation/repair behavior | `internal/agentcmd/create.go`, `internal/agentcmd/module.go`, `internal/agentcmd/patch.go` | ERROR | cli-contract-drift |
+| S12-C07 | `invowk agent audit prompt` (`text` and `json`) and `invowk audit --llm` prompt assembly reflect current categories, severities, structured JSON schema, `<untrusted_script>` framing, metadata sanitization, and threat model | `internal/audit/finding.go`, `internal/audit/checks_*.go`, `internal/audit/llm_prompt.go`, `internal/audit/prompts/llm_system.md` | ERROR | security-contract-drift |
+| S12-C08 | Context budget and prompt hygiene: `invowk agent guide` overview stays compact (`<= 10 KiB`) without headless JSON directives, multi-op prompt catalogs do not duplicate full schemas, and CLI help points agents to canonical entry points | `internal/agentcmd/guide.go`, `internal/agentcmd/prompt.go`, `cmd/invowk/root.go`, `cmd/invowk/agent.go`, `cmd/invowk/audit.go` | WARNING | source-drift |

@@ -37,6 +37,7 @@ reevaluate after code changes.
 | `cmd/invowk/audit.go`, `internal/audit/`, `internal/auditllm/` | `website/docs/security/audit.mdx`, `website/src/components/Snippet/data/security.ts`, `website/docs/reference/cli.mdx`, `README.md` Security Auditing |
 | `cmd/invowk/agent.go`, `cmd/invowk/agent_guide.go`, `internal/agentcmd/`, shared LLM flags/config | `website/docs/advanced/llm-assisted-authoring.mdx`, `website/src/components/Snippet/data/cli.ts`, `website/docs/reference/cli.mdx`, `README.md` LLM-Assisted Agent Authoring |
 | `.agents/skills/review-docs/`, `.agents/commands/review-docs.md` | `.agents/skills/docs/SKILL.md`, `AGENTS.md`, review-docs workflow references |
+| Schema, runtime, CLI, audit, or invariant changes | LLM-facing CLI outputs (`internal/agentcmd/guide.go`, `internal/agentcmd/prompt.go`, `internal/audit/prompts/llm_system.md`, `internal/audit/llm_prompt.go`, `cmd/invowk/{root,audit,agent*}.go`) — surface S12 |
 | Benchmark workflows, BMF tooling, Bencher image, or benchmark package | `website/docs/performance/benchmark-history.mdx` |
 | New features | Add/update docs under `website/docs/` and snippets as needed |
 
@@ -72,3 +73,4 @@ Architecture prose docs in `docs/architecture/` reference these SVGs. Website pa
 7. **Security/audit contract drift** — Audit docs span CLI flags, checker categories, JSON DTOs, LLM provider behavior, and CI examples; review `cmd/invowk/audit.go`, `internal/audit/`, and `security.ts` together.
 8. **LLM contract drift** — `invowk audit` and LLM-backed `invowk agent cmd`/`invowk agent mod` create/change share LLM flags but differ in opt-in/default behavior; verify docs against `llm_flags.go`, `llmconfig`, and `internal/agentcmd`.
 9. **Agent workflow coverage drift** — New docs sections or snippet data files can outgrow review surfaces; run a live inventory before manual review.
+10. **LLM-facing CLI output and prompt drift** — `invowk agent guide`, `invowk agent schema`, `invowk agent cmd|mod prompt`, and `invowk agent audit prompt` encode CUE schemas, enums, runtime semantics (`virtual-lua`), config defaults, and hard invariants directly in Go/Markdown; schema or CLI changes can silently stale them unless verified via surface S12.
