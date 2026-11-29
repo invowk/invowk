@@ -18,7 +18,7 @@ Defines opt-in raw argument passthrough (`passthrough: true`) on `#Command`, mut
 - **THEN** `ValidateCommandTree` SHALL fail with an error rejecting subcommands under a passthrough command
 
 ### Requirement: Passthrough forwards all tokens after the command path verbatim
-When a command has `passthrough: true`, all `--ivk-*` flags before the command path SHALL configure Invowk, and every token after the command path—including `--help`, `-h`, unknown flags, and `--`—SHALL be forwarded verbatim to the script via runtime positional parameters (`$@`, `ARGn`/`ARGC`, `invowk.args` in Lua) without Cobra flag parsing or rejection. This SHALL hold across direct invocation, `@source`, and `--ivk-from`.
+When a command has `passthrough: true`, all `--ivk-*` flags before the command path SHALL configure Invowk, and every token after the command path—including `--help`, `-h`, unknown flags, and `--`—SHALL be forwarded verbatim to the script via runtime positional parameters (`$@`, `ARGn`/`ARGC`, global `arg` and `...` in Lua) without Cobra flag parsing or rejection. This SHALL hold across direct invocation, `@source`, and `--ivk-from`.
 
 #### Scenario: Unknown flags and --help are forwarded verbatim
 - **WHEN** command `wrap` has `passthrough: true` and the user runs `invowk cmd --ivk-env-var A=1 wrap --help --unknown=val -x`

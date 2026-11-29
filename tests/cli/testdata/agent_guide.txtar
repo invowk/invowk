@@ -1,0 +1,55 @@
+# Test: invowk agent and invowk agent guide
+# Verifies orientation guide output across topics and formats, plus usage errors.
+
+cd $WORK
+
+exec invowk agent
+stdout 'invowk agent guide'
+stdout 'invowk agent schema'
+stdout 'audit \[command\]'
+
+exec invowk agent guide
+stdout 'NOT a security sandbox'
+stdout 'debian:stable-slim'
+stdout 'invowk agent schema'
+stdout 'invowk validate'
+! stdout 'Return only JSON'
+
+exec invowk agent guide --format json
+stdout '"topic": "overview"'
+stdout '"invariants"'
+stdout '"commands"'
+stdout '"drilldowns"'
+
+exec invowk agent guide runtimes
+stdout 'virtual-sh'
+stdout 'virtual-lua'
+stdout 'arg\[1\.\.n\]'
+stdout 'There is NO `invowk\.args`'
+stdout 'debian:stable-slim'
+
+exec invowk agent guide modules
+stdout '\*\.invowkmod'
+stdout 'invowkmod\.lock\.cue'
+stdout 'file: "scripts/'
+
+exec invowk agent guide config
+stdout 'config\.cue'
+stdout 'default_runtime'
+
+exec invowk agent guide security
+stdout 'invowk audit'
+stdout 'allowed_binaries'
+
+exec invowk agent guide cli
+stdout '--ivk-from'
+stdout 'passthrough'
+stdout 'OSC 7577'
+
+exitcode 2 invowk agent guide bogus
+! stdout .
+stderr '(?i)unknown guide topic'
+
+exitcode 2 invowk agent guide --format yaml
+! stdout .
+stderr '(?i)unknown guide format'

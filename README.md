@@ -44,7 +44,7 @@ A dynamically extensible, CLI-based command runner similar to [just](https://git
 
 - **Security Auditing**: Inspect modules and lock files with `invowk audit`, including optional LLM-assisted analysis
 
-- **LLM-Assisted Agent Authoring**: Use `invowk agent cmd` and `invowk agent mod` to give agents current schemas or create/change/remove validated commands and local modules with the same LLM providers as `invowk audit`
+- **LLM-Assisted Agent Authoring**: Use `invowk agent guide`, `invowk agent schema`, and `invowk agent audit prompt` to onboard external coding agents, or use `invowk agent cmd` and `invowk agent mod` to give agents schemas or create/change/remove validated commands and local modules with the same LLM providers as `invowk audit`
 
 ## Installation
 
@@ -214,7 +214,16 @@ invowk cmd hello --ivk-runtime container
 
 ## LLM-Assisted Agent Authoring
 
-Invowk can provide agent-ready system prompts for command and local-module authoring:
+For external coding agents unfamiliar with Invowk, start with progressive orientation and raw schema inspection:
+
+```bash
+invowk agent guide                # compact mental model, invariants, CLI map, workflow
+invowk agent guide runtimes       # focused topic: virtual-sh, virtual-lua, native, container
+invowk agent schema invowkfile    # verbatim embedded CUE schema
+invowk agent audit prompt         # security-audit LLM prompt and JSON findings schema
+```
+
+Invowk can also provide agent-ready generator prompts for command and local-module authoring:
 
 ```bash
 invowk agent cmd prompt
@@ -2895,7 +2904,7 @@ Invowk uses four exit-code classes, so wrappers, CI jobs and service managers ca
 | `0` | Success. A bare command group (`invowk module`, `invowk cmd test`) prints its help and exits `0`. |
 | `N` | A user command ran and exited with its own non-zero status `N`, forwarded unchanged for every runtime. |
 | `128 + signal` | On Unix, Invowk terminated after receiving a trapped termination signal (`129` `SIGHUP`, `130` `SIGINT`, `143` `SIGTERM`), after bounded cleanup of child process groups, temp scripts, and ephemeral containers. |
-| `2` | Invowk rejected the command line before running any user command code: an unknown flag or command (including a typo under a command group, whose subcommands are listed on stderr), a bad flag value, a missing required flag or a wrong argument count, an unknown or ambiguous command name or source, a malformed source name such as a path (`@./m.invowkmod`), failed declared-argument or flag validation, an invalid reserved `--ivk-*` value (for example `--ivk-color=bogus` or `--ivk-env-var` without `KEY=`), an invalid `invowk completion` `--alias`/`--prefix` (or `--prefix` without `--alias`), an `invowk agent` error detected from the command line alone, or a conflict decided by flags and environment variables alone (an invalid `INVOWK_NO_CWD`, `--ivk-watch` with `--ivk-dry-run`, `config set` while an explicit config source is active, `agent … --verify` under `--ivk-no-cwd`). |
+| `2` | Invowk rejected the command line before running any user command code: an unknown flag or command (including a typo under a command group, whose subcommands are listed on stderr), a bad flag value, a missing required flag or a wrong argument count, an unknown or ambiguous command name or source, a malformed source name such as a path (`@./m.invowkmod`), failed declared-argument or flag validation, an invalid reserved `--ivk-*` value (for example `--ivk-color=bogus` or `--ivk-env-var` without `KEY=`), an invalid `invowk completion` `--alias`/`--prefix` (or `--prefix` without `--alias`), an `invowk agent` error detected from the command line alone, or a conflict decided by flags and environment variables alone (an invalid `INVOWK_NO_CWD`, `--ivk-watch` with `--ivk-dry-run`, `config set` while an explicit config source is active, `agent cmd ... --verify` under `--ivk-no-cwd` or a non-default `--file`, or `agent mod ... --verify` under `--ivk-no-cwd`). |
 | `1` | Invowk itself failed for any other reason, including a missing or invalid config file named by `--ivk-config` or `INVOWK_CONFIG`, discovery and invowkfile errors (including a current-directory `./invowkfile.cue` or `./*.invowkmod` that fails parse, schema, or `invowk_version` validation while `--ivk-no-cwd` is off — which aborts `invowk cmd` immediately with its real error — and a command that is not found while a non-current-directory invowkfile or module was skipped; the error names the skipped sources, and a miss inside an `@source` that loaded still exits `2`), unsatisfied `depends_on` checks, an unavailable container engine, explicit command timeouts (`timeout`) and non-signal cancellations, and `invowk agent` failures that need files, the config or an LLM. |
 
 Per-command exceptions: `invowk audit` exits `0` clean, `1` for findings and `2` for scan, configuration or command-line errors ([details](#exit-codes-1)); `invowk tui confirm` exits `1` when the user declines; `invowk tui spin` exits with the wrapped command's code, and `1` when cancelled with Ctrl+C, when a signal ended the command, or when it was still running 15 seconds after it was stopped; `invowk validate` exits `1` when validation finds errors.
@@ -3388,6 +3397,7 @@ invowk/
 │   ├── config.go               # config commands
 │   ├── validate.go             # validate command
 │   ├── agent.go                # LLM-assisted command/module authoring helpers
+│   ├── agent_guide.go          # Agent orientation guide, schema inspection, and audit prompt helpers
 │   ├── audit.go                # audit command (security scanning + LLM analysis)
 │   ├── completion.go           # Shell completion generation
 │   ├── tui.go                  # tui parent command

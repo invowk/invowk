@@ -36,13 +36,17 @@ const (
 func newAgentCommand(app *App, rootFlags *rootFlagValues) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "agent",
-		Short: "Helpers for LLM-assisted invowk authoring",
-		Long: `Helpers for LLM-assisted invowk authoring.
+		Short: "LLM orientation guide, CUE schemas, and AI-assisted authoring",
+		Long: `LLM orientation guide, CUE schemas, and AI-assisted authoring.
 
-These commands expose machine-oriented prompts and generation flows for agents
-that create custom invowk commands and local modules.`,
+Start with 'invowk agent guide' for coding-agent onboarding and 'invowk agent schema'
+for raw embedded CUE schemas. Use 'invowk agent cmd' and 'invowk agent mod' for
+headless JSON-constrained authoring flows and prompts.`,
 	}
 
+	cmd.AddCommand(newAgentGuideCommand())
+	cmd.AddCommand(newAgentSchemaCommand())
+	cmd.AddCommand(newAgentAuditCommand())
 	cmd.AddCommand(newAgentCmdCommand(app, rootFlags))
 	cmd.AddCommand(newAgentModCommand(app, rootFlags))
 	return cmd
@@ -67,7 +71,12 @@ func newAgentCmdPromptCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "prompt [operation]",
 		Short: "Print the system prompt for custom command authoring",
-		Args:  cobra.MaximumNArgs(1),
+		Long: `Print the system prompt and CUE schemas used for headless LLM command authoring.
+
+Optional [operation] selects one operation: create, change, or remove.
+When omitted, all supported operations are rendered with shared schemas.
+For interactive coding agents editing files directly, prefer 'invowk agent guide'.`,
+		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			operation := ""
 			if len(args) > 0 {
@@ -119,6 +128,7 @@ command object.`,
 				FromFile:    fromFile,
 				DryRun:      dryRun,
 				PrintOnly:   printOnly,
+				EditLocks:   moduleEditLocks(),
 			}, verify, llmFlags)
 		},
 	}
@@ -164,6 +174,7 @@ command object.`,
 				FromFile:    fromFile,
 				DryRun:      dryRun,
 				PrintOnly:   printOnly,
+				EditLocks:   moduleEditLocks(),
 			}, verify, llmFlags)
 		},
 	}
@@ -197,6 +208,7 @@ func newAgentCmdRemoveCommand(app *App) *cobra.Command {
 				Name:       name,
 				TargetPath: targetPath,
 				DryRun:     dryRun,
+				EditLocks:  moduleEditLocks(),
 			})
 			if err != nil {
 				return &ExitError{Code: agentExitFailure, Err: err}
@@ -230,7 +242,12 @@ func newAgentModPromptCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "prompt [operation]",
 		Short: "Print the system prompt for local module authoring",
-		Args:  cobra.MaximumNArgs(1),
+		Long: `Print the system prompt and CUE schemas used for headless LLM module authoring.
+
+Optional [operation] selects one operation: create, change, or remove.
+When omitted, all supported operations are rendered with shared schemas.
+For interactive coding agents editing files directly, prefer 'invowk agent guide'.`,
+		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			operation := ""
 			if len(args) > 0 {
@@ -283,6 +300,7 @@ generated module file bundle.`,
 				PrintOnly:        printOnly,
 				Verify:           verify,
 				CreateScriptsDir: scripts,
+				EditLocks:        moduleEditLocks(),
 			}, llmFlags)
 		},
 	}
@@ -352,9 +370,10 @@ func newAgentModRemoveCommand(app *App) *cobra.Command {
 				return &ExitError{Code: ExitCodeUsage, Err: err}
 			}
 			result, err := agentcmd.RemoveModule(cmd.Context(), agentcmd.ModuleRemoveOptions{
-				Target: args[0],
-				DryRun: dryRun,
-				Force:  force,
+				Target:    args[0],
+				DryRun:    dryRun,
+				Force:     force,
+				EditLocks: moduleEditLocks(),
 			})
 			if err != nil {
 				return &ExitError{Code: agentExitFailure, Err: err}
@@ -408,8 +427,17 @@ func validateAgentCmdCreateOptions(createOpts agentcmd.CreateOptions, verify boo
 	if verifyScopeErr != nil {
 		return verifyScopeErr
 	}
-	if err := validateAgentAuthoringModes(createOpts.DryRun, createOpts.PrintOnly, verify); err != nil {
+	if err := validateAgentAuthoringModesFor("invowkfile", createOpts.DryRun, createOpts.PrintOnly, verify); err != nil {
 		return err
+	}
+	if verify {
+		targetPath := createOpts.TargetPath
+		if targetPath == "" {
+			targetPath = agentInvowkfileName
+		}
+		if err := ensureCurrentInvowkfileTarget(targetPath); err != nil {
+			return err
+		}
 	}
 	if err := validateCommandAuthoringInput(createOpts.Name, createOpts.Description, createOpts.FromFile); err != nil {
 		return err
@@ -455,8 +483,17 @@ func validateAgentCmdChangeOptions(changeOpts agentcmd.ChangeOptions, verify boo
 	if verifyScopeErr != nil {
 		return verifyScopeErr
 	}
-	if err := validateAgentAuthoringModes(changeOpts.DryRun, changeOpts.PrintOnly, verify); err != nil {
+	if err := validateAgentAuthoringModesFor("invowkfile", changeOpts.DryRun, changeOpts.PrintOnly, verify); err != nil {
 		return err
+	}
+	if verify {
+		targetPath := changeOpts.TargetPath
+		if targetPath == "" {
+			targetPath = agentInvowkfileName
+		}
+		if err := ensureCurrentInvowkfileTarget(targetPath); err != nil {
+			return err
+		}
 	}
 	if err := validateCommandAuthoringInput(changeOpts.Name, changeOpts.Description, changeOpts.FromFile); err != nil {
 		return err
@@ -485,12 +522,14 @@ func runAgentModCreate(
 		return &ExitError{Code: agentExitFailure, Err: err}
 	}
 
-	renderAgentModCreateResult(app.uiWriterForOut(cmd), result, createOpts)
+	if err := renderAgentModCreateResult(app.uiWriterForOut(cmd), result, createOpts); err != nil {
+		return &ExitError{Code: agentExitFailure, Err: err}
+	}
 	return nil
 }
 
 func validateAgentModCreateOptions(createOpts agentcmd.ModuleCreateOptions, llmFlags llmFlagValues) error {
-	if err := validateAgentAuthoringModes(createOpts.DryRun, createOpts.PrintOnly, createOpts.Verify); err != nil {
+	if err := validateAgentAuthoringModesFor("module", createOpts.DryRun, createOpts.PrintOnly, createOpts.Verify); err != nil {
 		return err
 	}
 	if err := validateModuleAuthoringInput(createOpts.ModuleID, createOpts.Description, createOpts.FromFile); err != nil {
@@ -520,12 +559,14 @@ func runAgentModChange(
 		return &ExitError{Code: agentExitFailure, Err: err}
 	}
 
-	renderAgentModChangeResult(app.uiWriterForOut(cmd), result, changeOpts)
+	if err := renderAgentModChangeResult(app.uiWriterForOut(cmd), result, changeOpts); err != nil {
+		return &ExitError{Code: agentExitFailure, Err: err}
+	}
 	return nil
 }
 
 func validateAgentModChangeOptions(changeOpts agentcmd.ModuleChangeOptions, llmFlags llmFlagValues) error {
-	if err := validateAgentAuthoringModes(changeOpts.DryRun, changeOpts.PrintOnly, changeOpts.Verify); err != nil {
+	if err := validateAgentAuthoringModesFor("module", changeOpts.DryRun, changeOpts.PrintOnly, changeOpts.Verify); err != nil {
 		return err
 	}
 	if strings.TrimSpace(changeOpts.Target) == "" {
@@ -621,35 +662,37 @@ func renderAgentCmdRemoveResult(w io.Writer, result *agentcmd.RemoveResult, dryR
 	fmt.Fprintf(w, "%s Removed command %q from %s\n", SuccessStyle.Render("✓"), result.CommandName, result.TargetPath)
 }
 
-func renderAgentModCreateResult(w io.Writer, result *agentcmd.ModuleResult, createOpts agentcmd.ModuleCreateOptions) {
+func renderAgentModCreateResult(w io.Writer, result *agentcmd.ModuleResult, createOpts agentcmd.ModuleCreateOptions) error {
 	switch {
 	case createOpts.PrintOnly:
-		renderAgentModPrintResult(w, result)
+		return renderAgentModPrintResult(w, result)
 	case createOpts.DryRun:
 		fmt.Fprint(w, result.Diff)
 	default:
 		renderAgentModWriteResult(w, "Created", result)
 	}
+	return nil
 }
 
-func renderAgentModChangeResult(w io.Writer, result *agentcmd.ModuleResult, changeOpts agentcmd.ModuleChangeOptions) {
+func renderAgentModChangeResult(w io.Writer, result *agentcmd.ModuleResult, changeOpts agentcmd.ModuleChangeOptions) error {
 	switch {
 	case changeOpts.PrintOnly:
-		renderAgentModPrintResult(w, result)
+		return renderAgentModPrintResult(w, result)
 	case changeOpts.DryRun:
 		fmt.Fprint(w, result.Diff)
 	default:
 		renderAgentModWriteResult(w, "Updated", result)
 	}
+	return nil
 }
 
-func renderAgentModPrintResult(w io.Writer, result *agentcmd.ModuleResult) {
+func renderAgentModPrintResult(w io.Writer, result *agentcmd.ModuleResult) error {
 	rendered, err := result.PrintJSON()
 	if err != nil {
-		fmt.Fprintf(w, "module print rendering failed: %v\n", err)
-		return
+		return fmt.Errorf("module print rendering failed: %w", err)
 	}
 	fmt.Fprint(w, rendered)
+	return nil
 }
 
 func renderAgentModWriteResult(w io.Writer, verb string, result *agentcmd.ModuleResult) {
@@ -671,15 +714,16 @@ func renderAgentModRemoveResult(w io.Writer, result *agentcmd.ModuleResult, dryR
 }
 
 func validateAgentCmdCreateModes(dryRun, printOnly, verify bool) error {
-	return validateAgentAuthoringModes(dryRun, printOnly, verify)
+	return validateAgentAuthoringModesFor("invowkfile", dryRun, printOnly, verify)
 }
 
-func validateAgentAuthoringModes(dryRun, printOnly, verify bool) error {
+//goplint:ignore -- internal CLI label ("invowkfile" or "module") for mode validation errors.
+func validateAgentAuthoringModesFor(target string, dryRun, printOnly, verify bool) error {
 	if dryRun && printOnly {
 		return errors.New("--dry-run and --print are mutually exclusive")
 	}
 	if verify && (dryRun || printOnly) {
-		return errors.New("--verify requires writing the invowkfile and cannot be used with --dry-run or --print")
+		return fmt.Errorf("--verify requires writing the %s and cannot be used with --dry-run or --print", target)
 	}
 	return nil
 }

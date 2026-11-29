@@ -72,4 +72,5 @@ const (
 	codeContainerWorkdirRootTraversal        FindingCode = "container-mount-workdir-root-traversal"
 	codeContainerStandaloneSensitiveMount    FindingCode = "container-mount-standalone-sensitive-host-path"
 	codeContainerSELinuxLabelNone            FindingCode = "container-selinux-workspace-labeling-disabled"
+	codeLLMTruncatedScript                   FindingCode = "llm-integrity-script-truncated-before-analysis"
 )

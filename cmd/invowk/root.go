@@ -59,9 +59,9 @@ func NewRootCommand(app *App) *cobra.Command {
 
 invowk is a powerful command runner similar to 'just' that supports
 multiple execution runtimes: native shell, virtual shell (mvdan/sh),
-and containerized execution (Docker/Podman).
+virtual Lua (embedded golua), and containerized execution (Docker/Podman).
 
-Commands are defined in 'invowkfile' files using CUE format and can
+Commands are defined in 'invowkfile.cue' files using CUE format and can
 be organized hierarchically with support for dependencies.
 
 ` + SubtitleStyle.Render("Quick Start:") + `
@@ -72,7 +72,8 @@ be organized hierarchically with support for dependencies.
 ` + SubtitleStyle.Render("Examples:") + `
   invowk cmd                List all available commands
   invowk init               Create a new invowkfile
-  invowk config show        Show current configuration`,
+  invowk config show        Show current configuration
+  invowk agent guide        Orientation guide for LLMs and coding agents`,
 	}
 
 	rootCmd.PersistentFlags().BoolVarP(&rootFlags.verbose, "ivk-verbose", "v", false, "enable verbose output")

@@ -8,6 +8,7 @@ stdout '# mod create'
 stdout '# mod change'
 stdout '# mod remove'
 stdout 'local Invowk module'
+stdout '## Schemas'
 stdout '#Invowkfile'
 stdout '#Invowkmod'
 
@@ -25,6 +26,7 @@ stdout 'module removal is deterministic'
 
 exec invowk agent mod prompt --format json
 stdout '"target": "mod"'
+stdout '"schemas"'
 stdout '"operation": "create"'
 stdout '"operation": "change"'
 stdout '"operation": "remove"'

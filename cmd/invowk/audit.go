@@ -208,7 +208,9 @@ func newAuditCommand(app *App, rootFlags *rootFlagValues) *cobra.Command {
 		Use:   "audit [path]",
 		Short: "Scan for security risks",
 		Long: `Analyze invowkfiles and modules for supply-chain vulnerabilities, script
-injection, path traversal, suspicious patterns, and lock file integrity issues.
+injection, path traversal, virtual-lua API/filesystem risks, elevated
+privilege file permissions, container mount/SELinux exposures, and lock file
+integrity issues.
 
 The audit scans standalone invowkfiles, local modules, vendored dependencies,
 and optionally global modules in ~/.invowk/cmds/.

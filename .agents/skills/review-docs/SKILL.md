@@ -77,8 +77,8 @@ Surface rules that subagents must keep in mind:
   in the homepage, Quick Start, or getting-started sections.
 - **S9** sources of truth: `cmd/invowk/audit.go`, `cmd/invowk/llm_flags.go`, `internal/audit/`,
   `internal/auditllm/`, and `internal/app/llmconfig/` (the `invowk audit` command).
-- **S10** sources of truth: `cmd/invowk/agent.go`, `internal/agentcmd/`, the shared LLM flags,
-  and the LLM config resolver (`invowk agent cmd` and `invowk agent mod`).
+- **S10** sources of truth: `cmd/invowk/agent.go`, `cmd/invowk/agent_guide.go`, `internal/agentcmd/`,
+  `internal/audit/llm_prompt.go`, the shared LLM flags, and the LLM config resolver (`invowk agent guide|schema|audit|cmd|mod`).
 - **S11**: agent-facing docs must stay in sync with this skill and the current repository
   surfaces whenever the review workflow changes.
 
@@ -181,7 +181,7 @@ Each subagent receives:
 | **SA-7: Config Defaults vs Docs** | S7 | `consolidated-sync-map.md`, `surface-checklists.md` §S7 | Field-by-field comparison of CUE-derived defaults vs 4 doc pages + snippets |
 | **SA-8: Homepage & Terminal Demo** | S8 | `intentional-simplifications.md`, `surface-checklists.md` §S8 | Verify simplifications are valid and syntax is not actively misleading |
 | **SA-9: Security Audit Docs** | S9 | `surface-checklists.md` §S9, `consolidated-sync-map.md` | Verify audit command flags, JSON shape, checker categories, correlator rules, LLM opt-in behavior, and snippets |
-| **SA-10: LLM-Assisted Agent Authoring** | S10 | `surface-checklists.md` §S10, `consolidated-sync-map.md` | Verify `invowk agent cmd` and `invowk agent mod` docs, shared LLM flags/config, write modes, validation behavior, and snippets |
+| **SA-10: LLM-Assisted Agent Authoring** | S10 | `surface-checklists.md` §S10, `consolidated-sync-map.md` | Verify `invowk agent` (`guide`, `schema`, `audit prompt`, `cmd`, `mod`) docs, shared LLM flags/config, write modes, validation behavior, and snippets |
 | **SA-11: Agent Workflow Docs** | S11 | `surface-checklists.md` §S11, `verification-commands.md` | Verify this workflow's command wrapper, docs skill references, AGENTS index text, and stale surface counts |
 
 #### Subagent Prompt Template

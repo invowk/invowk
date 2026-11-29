@@ -35,7 +35,7 @@ reevaluate after code changes.
 | `internal/app/deps/` (dependency validation) | `website/docs/dependencies/` pages |
 | `cmd/invowk/tui_*.go` | `website/docs/tui/` pages + snippets |
 | `cmd/invowk/audit.go`, `internal/audit/`, `internal/auditllm/` | `website/docs/security/audit.mdx`, `website/src/components/Snippet/data/security.ts`, `website/docs/reference/cli.mdx`, `README.md` Security Auditing |
-| `cmd/invowk/agent.go`, `internal/agentcmd/`, shared LLM flags/config | `website/docs/advanced/llm-assisted-authoring.mdx`, `website/src/components/Snippet/data/cli.ts`, `website/docs/reference/cli.mdx`, `README.md` LLM-Assisted Agent Authoring |
+| `cmd/invowk/agent.go`, `cmd/invowk/agent_guide.go`, `internal/agentcmd/`, shared LLM flags/config | `website/docs/advanced/llm-assisted-authoring.mdx`, `website/src/components/Snippet/data/cli.ts`, `website/docs/reference/cli.mdx`, `README.md` LLM-Assisted Agent Authoring |
 | `.agents/skills/review-docs/`, `.agents/commands/review-docs.md` | `.agents/skills/docs/SKILL.md`, `AGENTS.md`, review-docs workflow references |
 | Benchmark workflows, BMF tooling, Bencher image, or benchmark package | `website/docs/performance/benchmark-history.mdx` |
 | New features | Add/update docs under `website/docs/` and snippets as needed |

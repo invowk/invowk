@@ -257,6 +257,9 @@ func dryRunInterpreterDescription(runtime invowkfile.RuntimeMode, analysis invow
 	if runtime == invowkfile.RuntimeVirtualSh && (!effective.Found || invowkfile.IsShellInterpreter(effective.Interpreter)) {
 		return dryRunVirtualInterpreterDescription(analysis)
 	}
+	if runtime == invowkfile.RuntimeVirtualLua {
+		return "embedded Lua interpreter (virtual-lua)"
+	}
 	switch analysis.Provenance() {
 	case invowkfile.ScriptInterpreterProvenanceExplicit:
 		return "explicit: " + effective.CommandString()

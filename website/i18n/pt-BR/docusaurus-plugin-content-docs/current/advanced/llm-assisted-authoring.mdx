@@ -6,11 +6,15 @@ import Snippet from '@site/src/components/Snippet';
 
 # Autoria de Agente com LLM
 
-`invowk agent cmd` e `invowk agent mod` ajudam agentes LLM a criar e alterar comandos personalizados e módulos locais válidos sem adivinhar o contrato CUE atual.
+`invowk agent` oferece orientação para agentes de código (`invowk agent guide`, `invowk agent schema`, `invowk agent audit prompt`) além da autoria headless de comandos e módulos locais (`invowk agent cmd` e `invowk agent mod`).
+
+## Orientação para Agentes e Schemas Brutos
+
+Comece com `invowk agent guide` quando um agente de código externo (como Claude Code, Codex CLI ou Gemini CLI) precisa do modelo mental do Invowk, invariantes rígidos, árvore dinâmica da CLI e fluxo de verificação sem adivinhação. Passe um tópico opcional (`runtimes`, `modules`, `config`, `security` ou `cli`) ou `--format json` para saída estruturada, inspecione literalmente os schemas CUE embutidos com `invowk agent schema [invowkfile|invowkmod|config]` e inspecione o prompt/schema do `invowk audit --llm` com `invowk agent audit prompt`.
 
 ## Prompt para Agentes Externos
 
-Use `prompt` quando outro agente ou ferramenta fará a edição. A saída é um system prompt por operação com os schemas completos e atuais de `invowkfile.cue` e `invowkmod.cue`, além de orientação específica do Invowk sobre runtimes, dependências, visibilidade de comandos, limites de módulos e defaults seguros.
+Use `invowk agent cmd prompt` ou `invowk agent mod prompt` quando uma ferramenta externa precisar dos contratos de geração em JSON (`command_cue`, `invowkmod_cue`/`invowkfile_cue`), regras por operação e schemas embutidos. Prompts de operação única são autossuficientes; a saída de catálogo multi-operação deduplica os schemas em uma única seção compartilhada (`## Schemas` em texto e `schemas` no topo em JSON).
 
 <Snippet id="agent/authoring-prompt" />
 
@@ -47,4 +51,4 @@ Operações de remoção são determinísticas: `agent cmd remove <name>` edita 
 
 ## Códigos de Saída
 
-`invowk agent` segue o [contrato geral de códigos de saída](../reference/cli#exit-codes). Um erro detectado apenas pela linha de comando, antes de ler qualquer arquivo ou chamar qualquer LLM, sai com `2`: um nome de comando ou ID de módulo inválido, flags mutuamente exclusivas, uma descrição ausente, um valor inválido de `--llm-provider`, `--llm-url`, `--llm-model` ou `--llm-concurrency`, ou um formato ou operação de prompt desconhecido. Todas as outras falhas saem com `1`, incluindo um comando ou módulo que já existe ou não existe, `agent mod remove` sem `--force`, saída inválida do LLM e erros que dependem do arquivo de configuração ou de um LLM.
+`invowk agent` segue o [contrato geral de códigos de saída](../reference/cli#exit-codes). Um erro detectado apenas pela linha de comando, antes de ler qualquer arquivo ou chamar qualquer LLM, sai com `2`: um nome de comando ou ID de módulo inválido, flags mutuamente exclusivas, `--verify` combinado com `--ivk-no-cwd`/`INVOWK_NO_CWD` ou `--file` diferente do padrão, uma descrição ausente, um valor inválido de `--llm-provider`, `--llm-url`, `--llm-model` ou `--llm-concurrency`, ou um tópico de guia, alvo de schema, formato ou operação de prompt desconhecido. Todas as outras falhas saem com `1`, incluindo um comando ou módulo que já existe ou não existe, `agent mod remove` sem `--force`, saída inválida do LLM e erros que dependem do arquivo de configuração ou de um LLM.

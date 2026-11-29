@@ -9,9 +9,17 @@ import (
 	"fmt"
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/invowk/invowk/internal/llm"
+)
+
+const (
+	untrustedScriptEndTag = "</untrusted_script>"
+	llmSchemaTypeString   = "string"
 )
 
 var (
@@ -20,6 +28,9 @@ var (
 
 	// jsonFencePattern matches JSON inside markdown code fences.
 	jsonFencePattern = regexp.MustCompile("(?s)```(?:json)?\\s*\\n(.+?)\\n\\s*```")
+
+	// untrustedScriptEndPattern matches closing </untrusted_script> tags case-insensitively.
+	untrustedScriptEndPattern = regexp.MustCompile("(?i)</untrusted_script>")
 )
 
 type (
@@ -41,18 +52,63 @@ type (
 	}
 )
 
+// LLMSystemPrompt returns the embedded system prompt used by invowk audit --llm.
+func LLMSystemPrompt() string {
+	return systemPrompt
+}
+
+// LLMFindingsResponseSchema returns the JSON schema for audit LLM findings.
+func LLMFindingsResponseSchema() map[string]any {
+	return map[string]any{
+		"type": "object",
+		"properties": map[string]any{
+			"findings": map[string]any{
+				"type": "array",
+				"items": map[string]any{
+					"type": "object",
+					"properties": map[string]any{
+						"script_id":      map[string]any{"type": llmSchemaTypeString},
+						"severity":       map[string]any{"type": llmSchemaTypeString, "enum": []string{"info", "low", "medium", "high", "critical"}},
+						"category":       map[string]any{"type": llmSchemaTypeString, "enum": []string{"integrity", "path-traversal", "exfiltration", "execution", "trust", "obfuscation"}},
+						"command_name":   map[string]any{"type": llmSchemaTypeString},
+						"title":          map[string]any{"type": llmSchemaTypeString},
+						"description":    map[string]any{"type": llmSchemaTypeString},
+						"recommendation": map[string]any{"type": llmSchemaTypeString},
+						"line":           map[string]any{"type": "integer"},
+					},
+					"required":             []string{"script_id", "severity", "category", "command_name", "title", "description", "recommendation", "line"},
+					"additionalProperties": false,
+				},
+			},
+		},
+		"required":             []string{"findings"},
+		"additionalProperties": false,
+	}
+}
+
 // buildUserPrompt constructs the user message containing scripts to analyze.
-// Each script is formatted with metadata (command name, file path, runtimes)
-// to give the LLM context for its analysis.
+// Each script is formatted with metadata (command name, file path, runtimes,
+// surface kind, and security-relevant options) inside explicit untrusted-data
+// tags so adversarial comments cannot hijack instructions.
 func buildUserPrompt(scripts []ScriptRef) string {
 	var b strings.Builder
-	b.WriteString("Analyze the following scripts for security vulnerabilities:\n\n")
+	b.WriteString("Analyze the following untrusted scripts for security vulnerabilities:\n\n")
 
 	for i := range scripts {
 		ref := &scripts[i]
-		fmt.Fprintf(&b, "Script ID: %s\n", scriptPromptID(ref))
-		fmt.Fprintf(&b, "=== Script: %s ===\n", ref.CommandName)
-		fmt.Fprintf(&b, "File: %s\n", ref.FilePath)
+		promptID := scriptPromptID(ref)
+		fmt.Fprintf(&b, "Script ID: %s\n", promptID)
+		fmt.Fprintf(&b, "=== Script: %s ===\n", sanitizePromptMetadata(string(ref.CommandName)))
+		fmt.Fprintf(&b, "File: %s\n", sanitizePromptMetadata(string(ref.FilePath)))
+		if ref.IsFile && ref.ScriptPath != "" {
+			fmt.Fprintf(&b, "Script File: %s\n", sanitizePromptMetadata(string(ref.ScriptPath)))
+		}
+		if ref.SurfaceKind != "" {
+			fmt.Fprintf(&b, "Surface: %s\n", sanitizePromptMetadata(string(ref.SurfaceKind)))
+		}
+		if interp := strings.TrimSpace(string(ref.Script.Interpreter)); interp != "" {
+			fmt.Fprintf(&b, "Interpreter: %s\n", sanitizePromptMetadata(interp))
+		}
 
 		if len(ref.Runtimes) > 0 {
 			runtimeNames := make([]string, 0, len(ref.Runtimes))
@@ -61,17 +117,85 @@ func buildUserPrompt(scripts []ScriptRef) string {
 			}
 			fmt.Fprintf(&b, "Runtime: %s\n", strings.Join(runtimeNames, ", "))
 		}
+		if secCtx := scriptSecurityContextSummary(ref); secCtx != "" {
+			fmt.Fprintf(&b, "Security Context: %s\n", secCtx)
+		}
 
-		b.WriteString("---\n")
-		script := ref.Content()
+		fmt.Fprintf(&b, "<untrusted_script id=%q>\n", promptID)
+		script := escapeUntrustedScriptBody(ref.Content())
 		b.WriteString(script)
 		if !strings.HasSuffix(script, "\n") {
 			b.WriteByte('\n')
 		}
-		b.WriteString("===\n\n")
+		b.WriteString(untrustedScriptEndTag + "\n\n")
 	}
 
 	return b.String()
+}
+
+func scriptSecurityContextSummary(ref *ScriptRef) string {
+	var parts []string
+	for ri := range ref.Runtimes {
+		rt := &ref.Runtimes[ri]
+		if len(rt.AllowedBinaries) > 0 {
+			bins := make([]string, 0, len(rt.AllowedBinaries))
+			for _, ab := range rt.AllowedBinaries {
+				bins = append(bins, strconv.Quote(string(ab)))
+			}
+			parts = append(parts, fmt.Sprintf("%s.allowed_binaries=[%s]", rt.Name, strings.Join(bins, ", ")))
+		}
+		if rt.EnvInheritMode != "" {
+			parts = append(parts, fmt.Sprintf("%s.env_inherit_mode=%s", rt.Name, sanitizePromptMetadata(string(rt.EnvInheritMode))))
+		}
+		if rt.EnableHostSSH {
+			parts = append(parts, fmt.Sprintf("%s.enable_host_ssh=true", rt.Name))
+		}
+		if len(rt.Volumes) > 0 {
+			vols := make([]string, 0, len(rt.Volumes))
+			for _, v := range rt.Volumes {
+				vols = append(vols, strconv.Quote(string(v)))
+			}
+			parts = append(parts, fmt.Sprintf("%s.volumes=[%s]", rt.Name, strings.Join(vols, ", ")))
+		}
+		if rt.WorkspaceMount != nil {
+			parts = append(parts, fmt.Sprintf("%s.workspace_mount=(enabled=%t,root=%s,readonly=%t,selinux=%s)",
+				rt.Name, rt.WorkspaceMount.IsEnabled(), rt.WorkspaceMount.EffectiveRoot(),
+				rt.WorkspaceMount.Readonly, rt.WorkspaceMount.EffectiveSELinuxLabel()))
+		}
+	}
+	for pi := range ref.Platforms {
+		p := &ref.Platforms[pi]
+		if p.Virtual != nil && p.Virtual.Filesystem != nil && p.Virtual.Filesystem.Access != "" {
+			parts = append(parts, fmt.Sprintf("platform.%s.virtual.filesystem.access=%s", p.Name, p.Virtual.Filesystem.Access))
+		}
+	}
+	return strings.Join(parts, "; ")
+}
+
+func sanitizePromptMetadata(value string) string {
+	var b strings.Builder
+	b.Grow(len(value))
+	for _, r := range value {
+		switch {
+		case r == '\n':
+			b.WriteString(`\n`)
+		case r == '\r':
+			b.WriteString(`\r`)
+		case r == '\t':
+			b.WriteString(`\t`)
+		case unicode.IsControl(r):
+			b.WriteByte(' ')
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+func escapeUntrustedScriptBody(content string) string {
+	// Break literal closing tags (case-insensitively) so script bodies cannot
+	// terminate the untrusted_script delimiter early.
+	return untrustedScriptEndPattern.ReplaceAllString(content, "<\\/untrusted_script>")
 }
 
 // parseFindings extracts structured findings from the LLM response text.
@@ -207,7 +331,7 @@ func buildFinding(lf *llmFinding, ref *ScriptRef) (Finding, error) {
 		SurfaceKey:     ref.SurfaceKey,
 		SurfaceKind:    ref.SurfaceKind,
 		CheckerName:    llmCheckerName,
-		FilePath:       ref.FilePath,
+		FilePath:       refFindingPath(*ref),
 		Line:           lf.Line,
 		Title:          lf.Title,
 		Description:    lf.Description,
@@ -215,18 +339,37 @@ func buildFinding(lf *llmFinding, ref *ScriptRef) (Finding, error) {
 	}, nil
 }
 
-// truncateScript limits a script's content to maxChars characters.
-// Returns the original string if it's within limits.
+// truncateScript limits a script's content to at most maxChars bytes without
+// splitting multi-byte UTF-8 runes. Returns the original string if within limits.
 func truncateScript(content string, maxChars int) (string, bool) {
+	if maxChars <= 0 {
+		if content == "" {
+			return "", false
+		}
+		return "\n[TRUNCATED at 0 chars]", true
+	}
 	if len(content) <= maxChars {
 		return content, false
 	}
-	return content[:maxChars] + fmt.Sprintf("\n[TRUNCATED at %d chars]", maxChars), true
+	cut := 0
+	for i, r := range content {
+		next := i + utf8.RuneLen(r)
+		if next > maxChars {
+			break
+		}
+		cut = next
+	}
+	return content[:cut] + fmt.Sprintf("\n[TRUNCATED at %d chars]", maxChars), true
 }
 
 // prepareScripts filters scripts suitable for LLM analysis and applies truncation.
 func prepareScripts(scripts []ScriptRef, maxScriptChars int) []ScriptRef {
-	result := make([]ScriptRef, 0, len(scripts))
+	prepared, _ := prepareScriptsWithTruncated(scripts, maxScriptChars)
+	return prepared
+}
+
+func prepareScriptsWithTruncated(scripts []ScriptRef, maxScriptChars int) (prepared, truncated []ScriptRef) {
+	prepared = make([]ScriptRef, 0, len(scripts))
 
 	for i := range scripts {
 		content := scripts[i].Content()
@@ -234,11 +377,14 @@ func prepareScripts(scripts []ScriptRef, maxScriptChars int) []ScriptRef {
 			continue
 		}
 
-		truncated, _ := truncateScript(content, maxScriptChars)
+		body, wasTruncated := truncateScript(content, maxScriptChars)
 		ref := scripts[i]
-		ref.resolvedContent = truncated
-		result = append(result, ref)
+		ref.resolvedContent = body
+		prepared = append(prepared, ref)
+		if wasTruncated {
+			truncated = append(truncated, scripts[i])
+		}
 	}
 
-	return result
+	return prepared, truncated
 }

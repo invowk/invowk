@@ -4,13 +4,17 @@ package agentcmd
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 
 	"cuelang.org/go/cue/ast"
 	"cuelang.org/go/cue/format"
+	"cuelang.org/go/cue/literal"
 	"cuelang.org/go/cue/parser"
 
 	"github.com/invowk/invowk/pkg/invowkfile"
+	"github.com/invowk/invowk/pkg/invowkmod"
+	"github.com/invowk/invowk/pkg/types"
 )
 
 const (
@@ -39,7 +43,7 @@ func PatchInvowkfile(existing string, exists bool, commandCUE string, name invow
 		return "", fmt.Errorf("parse generated command: %w", err)
 	}
 
-	if insertErr := insertCommand(file, expr, name, replace); insertErr != nil {
+	if insertErr := insertCommand(file, expr, name, replace, targetPath); insertErr != nil {
 		return "", insertErr
 	}
 
@@ -82,7 +86,7 @@ func BuildUnifiedDiff(path, oldContent, newContent string, existed bool) string 
 	return b.String()
 }
 
-func insertCommand(file *ast.File, command ast.Expr, name invowkfile.CommandName, replace bool) error {
+func insertCommand(file *ast.File, command ast.Expr, name invowkfile.CommandName, replace bool, targetPath string) error {
 	for i := range file.Decls {
 		field, ok := file.Decls[i].(*ast.Field)
 		if !ok {
@@ -96,7 +100,7 @@ func insertCommand(file *ast.File, command ast.Expr, name invowkfile.CommandName
 		if !ok {
 			return fmt.Errorf("%s must be a list", cmdsFieldName)
 		}
-		return insertIntoCommandList(list, command, name, replace)
+		return insertIntoCommandList(list, command, name, replace, targetPath)
 	}
 
 	file.Decls = append(file.Decls, &ast.Field{
@@ -106,9 +110,9 @@ func insertCommand(file *ast.File, command ast.Expr, name invowkfile.CommandName
 	return nil
 }
 
-func insertIntoCommandList(list *ast.ListLit, command ast.Expr, name invowkfile.CommandName, replace bool) error {
+func insertIntoCommandList(list *ast.ListLit, command ast.Expr, name invowkfile.CommandName, replace bool, targetPath string) error {
 	for i := range list.Elts {
-		existingName, ok := commandNameFromExpr(list.Elts[i])
+		existingName, ok := commandNameFromExpr(list.Elts[i], targetPath)
 		if !ok || existingName != name {
 			continue
 		}
@@ -139,7 +143,7 @@ func FindCommandCUE(existing, targetPath string, name invowkfile.CommandName) (c
 		return "", false, err
 	}
 	for i := range list.Elts {
-		existingName, ok := commandNameFromExpr(list.Elts[i])
+		existingName, ok := commandNameFromExpr(list.Elts[i], targetPath)
 		if !ok || existingName != name {
 			continue
 		}
@@ -172,7 +176,7 @@ func RemoveCommandFromInvowkfile(existing string, name invowkfile.CommandName, t
 	}
 
 	for i := range list.Elts {
-		existingName, ok := commandNameFromExpr(list.Elts[i])
+		existingName, ok := commandNameFromExpr(list.Elts[i], targetPath)
 		if !ok || existingName != name {
 			continue
 		}
@@ -247,12 +251,30 @@ func commandList(file *ast.File) (*ast.ListLit, bool, error) {
 	return nil, false, nil
 }
 
-func commandNameFromExpr(expr ast.Expr) (invowkfile.CommandName, bool) {
+func commandNameFromExpr(expr ast.Expr, targetPath string) (invowkfile.CommandName, bool) {
+	if structLit, ok := expr.(*ast.StructLit); ok {
+		for _, decl := range structLit.Elts {
+			field, isField := decl.(*ast.Field)
+			if !isField {
+				continue
+			}
+			label, _, labelErr := ast.LabelName(field.Label)
+			if labelErr != nil || label != "name" {
+				continue
+			}
+			if lit, isLit := field.Value.(*ast.BasicLit); isLit {
+				if name, unquoteErr := literal.Unquote(lit.Value); unquoteErr == nil {
+					return invowkfile.CommandName(name), true
+				}
+			}
+		}
+	}
+
 	data, err := format.Node(expr)
 	if err != nil {
 		return "", false
 	}
-	inv, err := invowkfile.ParseBytes([]byte(wrapCommandObject(string(data))), generatedCommandPath)
+	inv, err := parseInvowkfileForTarget(wrapCommandObject(string(data)), targetPath)
 	if err != nil || len(inv.Commands) != 1 {
 		return "", false
 	}
@@ -276,8 +298,50 @@ func wrapCommandObject(commandCUE string) string {
 	return "cmds: [\n" + commandCUE + "\n]\n"
 }
 
+func detectModuleDirForInvowkfile(targetPath string) types.FilesystemPath {
+	absPath, err := filepath.Abs(targetPath)
+	if err != nil {
+		return ""
+	}
+	dir := filepath.Dir(absPath)
+	modPath := types.FilesystemPath(dir)
+	if validateErr := modPath.Validate(); validateErr != nil {
+		return ""
+	}
+	if !invowkmod.IsModule(modPath) {
+		return ""
+	}
+	return modPath
+}
+
+func parseInvowkfileForTarget(content, targetPath string) (*invowkfile.Invowkfile, error) {
+	if modDir := detectModuleDirForInvowkfile(targetPath); modDir != "" {
+		return invowkfile.ParseBytesInModule([]byte(content), targetPath, modDir)
+	}
+	return invowkfile.ParseBytes([]byte(content), targetPath)
+}
+
+func validateInvowkfileCommandTree(inv *invowkfile.Invowkfile) error {
+	if inv == nil {
+		return nil
+	}
+	entries := make([]invowkfile.CommandTreeEntry, 0, len(inv.Commands))
+	for i := range inv.Commands {
+		entries = append(entries, invowkfile.CommandTreeEntry{
+			Name:     inv.Commands[i].Name,
+			Command:  &inv.Commands[i],
+			FilePath: inv.FilePath,
+		})
+	}
+	return invowkfile.ValidateCommandTree(entries)
+}
+
 func validatePatchedContent(content, targetPath string) error {
-	if _, err := invowkfile.ParseBytes([]byte(content), targetPath); err != nil {
+	inv, err := parseInvowkfileForTarget(content, targetPath)
+	if err != nil {
+		return fmt.Errorf("validate patched invowkfile: %w", err)
+	}
+	if err := validateInvowkfileCommandTree(inv); err != nil {
 		return fmt.Errorf("validate patched invowkfile: %w", err)
 	}
 	return nil

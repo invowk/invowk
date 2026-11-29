@@ -178,7 +178,7 @@ When wrapping an existing CLI tool, declaring every downstream flag in `invowkfi
 ### CLI Boundary Rules
 
 - **Pre-command `--ivk-*` flags belong to Invowk**: place `--ivk-runtime`, `--ivk-from`, `--ivk-workdir`, `--ivk-env-var`, `--ivk-env-file`, `--ivk-env-inherit-*`, `--ivk-dry-run`, `--ivk-watch`, and root `--ivk-*` flags **before** the command path.
-- **Post-command tokens go verbatim**: every token **after** the command path—including `--help`, `-h`, unknown flags, `--`, and nested `--ivk-*` flags—is forwarded verbatim via `$@` / `$1..$n` (POSIX/container/`virtual-sh`), `$args` (PowerShell), `...` / `invowk.args` (`virtual-lua`), and `ARG1..ARGn` / `ARGC`. This applies identically across direct invocation, `@source`, `--ivk-from`, and module-qualified `<source> <cmd>`.
+- **Post-command tokens go verbatim**: every token **after** the command path—including `--help`, `-h`, unknown flags, `--`, and nested `--ivk-*` flags—is forwarded verbatim via `$@` / `$1..$n` (POSIX/container/`virtual-sh`), `$args` (PowerShell), `...` / global `arg` (`virtual-lua`), and `ARG1..ARGn` / `ARGC`. This applies identically across direct invocation, `@source`, `--ivk-from`, and module-qualified `<source> <cmd>`.
 - **Mutual exclusivity**: `passthrough: true` cannot be combined with `flags`, `args`, or child subcommands.
 
 :::warning `--help` Execution Semantics & Windows `cmd.exe`

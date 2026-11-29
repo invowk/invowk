@@ -1,0 +1,46 @@
+# Test: invowk agent schema
+# Verifies schema index and verbatim CUE schemas across text and json formats.
+
+cd $WORK
+
+exec invowk agent schema
+stdout 'invowkfile'
+stdout 'invowkmod'
+stdout 'config'
+
+exec invowk agent schema --format json
+stdout '"schemas"'
+stdout '"invowkfile\.cue"'
+stdout '"invowkmod\.cue"'
+stdout '"config\.cue"'
+
+exec invowk agent schema invowkfile
+stdout '#Invowkfile'
+! stdout '"command_cue"'
+
+exec invowk agent schema invowkfile --format json
+stdout '"name": "invowkfile"'
+stdout '"filename": "invowkfile\.cue"'
+
+exec invowk agent schema invowkmod
+stdout '#Invowkmod'
+
+exec invowk agent schema invowkmod --format json
+stdout '"name": "invowkmod"'
+stdout '"filename": "invowkmod\.cue"'
+
+exec invowk agent schema config
+stdout '#Config'
+
+exec invowk agent schema config --format json
+stdout '"name": "config"'
+stdout '"filename": "config\.cue"'
+stdout '"schema":'
+
+exitcode 2 invowk agent schema bogus
+! stdout .
+stderr '(?i)unknown schema target'
+
+exitcode 2 invowk agent schema invowkfile --format yaml
+! stdout .
+stderr '(?i)unknown schema format'

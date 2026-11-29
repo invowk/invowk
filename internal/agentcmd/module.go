@@ -25,7 +25,7 @@ import (
 )
 
 const (
-	defaultInvowkfileContent             = "cmds: []\n"
+	defaultInvowkfileContent             = ""
 	generatedModuleName                  = "generated-module"
 	invowkfileFileName                   = "invowkfile.cue"
 	invowkmodFileName                    = "invowkmod.cue"
@@ -46,6 +46,8 @@ type (
 		// RepairAttempts is the number of validation-feedback retries after the
 		// initial generation attempt. Zero uses the default bounded retry count.
 		RepairAttempts int
+		// EditLocks serializes module creation against concurrent project edits when set.
+		EditLocks modulesync.EditLocks
 	}
 
 	// ModuleChangeOptions configures LLM-assisted module changes.
@@ -67,9 +69,10 @@ type (
 
 	// ModuleRemoveOptions configures deterministic module removal.
 	ModuleRemoveOptions struct {
-		Target string
-		DryRun bool
-		Force  bool
+		Target    string
+		DryRun    bool
+		Force     bool
+		EditLocks modulesync.EditLocks
 	}
 
 	// ModuleResult contains a generated module file bundle and resulting plan.
@@ -86,15 +89,16 @@ type (
 	}
 
 	moduleGenerationOptions struct {
-		Operation      AuthoringOperation
-		ModuleID       invowkmod.ModuleID
-		Description    string
-		ModulePath     string
-		InvowkmodCUE   string
-		InvowkfileCUE  string
-		PrintOnly      bool
-		Completer      llm.Completer
-		RepairAttempts int
+		Operation        AuthoringOperation
+		ModuleID         invowkmod.ModuleID
+		Description      string
+		ModulePath       string
+		InvowkmodCUE     string
+		InvowkfileCUE    string
+		CreateScriptsDir bool
+		PrintOnly        bool
+		Completer        llm.Completer
+		RepairAttempts   int
 	}
 
 	moduleGenerationResponse struct {
@@ -133,13 +137,14 @@ func CreateModule(ctx context.Context, opts ModuleCreateOptions) (*ModuleResult,
 	}
 
 	result, err := moduleGenerationOptions{
-		Operation:      OperationCreate,
-		ModuleID:       opts.ModuleID,
-		Description:    description,
-		ModulePath:     modulePath,
-		Completer:      opts.Completer,
-		PrintOnly:      opts.PrintOnly,
-		RepairAttempts: opts.RepairAttempts,
+		Operation:        OperationCreate,
+		ModuleID:         opts.ModuleID,
+		Description:      description,
+		ModulePath:       modulePath,
+		CreateScriptsDir: opts.CreateScriptsDir,
+		Completer:        opts.Completer,
+		PrintOnly:        opts.PrintOnly,
+		RepairAttempts:   opts.RepairAttempts,
 	}.generateValidModule(ctx)
 	if err != nil {
 		return nil, err
@@ -149,10 +154,10 @@ func CreateModule(ctx context.Context, opts ModuleCreateOptions) (*ModuleResult,
 		return result, nil
 	}
 	if opts.DryRun {
-		result.Diff = buildModuleDiff(modulePath, "", result.InvowkmodCUE, "", result.InvowkfileCUE, false)
+		result.Diff = buildModuleDiff(modulePath, "", result.InvowkmodCUE, "", result.InvowkfileCUE, false, opts.CreateScriptsDir)
 		return result, nil
 	}
-	if err := writeModuleBundle(modulePath, result.InvowkmodCUE, result.InvowkfileCUE, opts.CreateScriptsDir); err != nil {
+	if err := writeModuleBundle(ctx, opts.EditLocks, opts.ModuleID, modulePath, result.InvowkmodCUE, result.InvowkfileCUE, opts.CreateScriptsDir); err != nil {
 		return nil, err
 	}
 	result.Changed = true
@@ -200,7 +205,7 @@ func ChangeModule(ctx context.Context, opts ModuleChangeOptions) (*ModuleResult,
 		return result, nil
 	}
 	if opts.DryRun {
-		result.Diff = buildModuleDiff(current.Path, current.InvowkmodCUE, result.InvowkmodCUE, current.InvowkfileCUE, result.InvowkfileCUE, true)
+		result.Diff = buildModuleDiff(current.Path, current.InvowkmodCUE, result.InvowkmodCUE, current.InvowkfileCUE, result.InvowkfileCUE, true, false)
 		return result, nil
 	}
 	if err := writeChangedModuleFiles(ctx, opts.EditLocks, current, result.InvowkmodCUE, result.InvowkfileCUE); err != nil {
@@ -246,8 +251,8 @@ func RemoveModule(ctx context.Context, opts ModuleRemoveOptions) (*ModuleResult,
 	if opts.DryRun {
 		return result, nil
 	}
-	if err := os.RemoveAll(current.Path); err != nil {
-		return nil, fmt.Errorf("remove module %s: %w", current.Path, err)
+	if err := removeValidatedModuleDir(ctx, opts.EditLocks, current.Path); err != nil {
+		return nil, err
 	}
 	return result, nil
 }
@@ -313,12 +318,13 @@ func (result ModuleResult) PrintJSON() (string, error) {
 func (opts moduleGenerationOptions) generateValidModule(ctx context.Context) (*ModuleResult, error) {
 	systemPrompt := BuildModuleSystemPrompt(opts.Operation)
 	promptOpts := ModuleUserPromptOptions{
-		Operation:     opts.Operation,
-		ModuleID:      opts.ModuleID,
-		Description:   opts.Description,
-		ModulePath:    opts.ModulePath,
-		InvowkmodCUE:  opts.InvowkmodCUE,
-		InvowkfileCUE: opts.InvowkfileCUE,
+		Operation:        opts.Operation,
+		ModuleID:         opts.ModuleID,
+		Description:      opts.Description,
+		ModulePath:       opts.ModulePath,
+		InvowkmodCUE:     opts.InvowkmodCUE,
+		InvowkfileCUE:    opts.InvowkfileCUE,
+		CreateScriptsDir: opts.CreateScriptsDir,
 	}
 	userPrompt := BuildModuleUserPrompt(promptOpts)
 	attempts := opts.maxGenerationAttempts()
@@ -439,8 +445,13 @@ func ValidateModuleBundle(moduleID invowkmod.ModuleID, modulePath, invowkmodCUE,
 	if meta.Module != moduleID {
 		return "", "", fmt.Errorf("generated module ID %q does not match requested module ID %q", meta.Module, moduleID)
 	}
-	if _, err := invowkfile.ParseBytes([]byte(formattedFile), filepath.Join(modulePath, invowkfileFileName)); err != nil {
+	invowkfilePath := filepath.Join(modulePath, invowkfileFileName)
+	inv, err := invowkfile.ParseBytesInModule([]byte(formattedFile), invowkfilePath, types.FilesystemPath(modulePath))
+	if err != nil {
 		return "", "", fmt.Errorf("validate generated invowkfile.cue: %w", err)
+	}
+	if treeErr := validateInvowkfileCommandTree(inv); treeErr != nil {
+		return "", "", fmt.Errorf("validate generated invowkfile.cue command tree: %w", treeErr)
 	}
 	if err := validateModuleBundleInTemp(moduleID, formattedMod, formattedFile); err != nil {
 		return "", "", err
@@ -665,9 +676,32 @@ func validateModuleBundleInTemp(moduleID invowkmod.ModuleID, invowkmodCUE, invow
 	return verifyModule(modulePath)
 }
 
-func writeModuleBundle(modulePath, invowkmodCUE, invowkfileCUE string, createScriptsDir bool) error {
-	if err := os.MkdirAll(modulePath, 0o755); err != nil {
-		return fmt.Errorf("create module directory: %w", err)
+func writeModuleBundle(
+	ctx context.Context,
+	locks modulesync.EditLocks,
+	moduleID invowkmod.ModuleID,
+	modulePath, invowkmodCUE, invowkfileCUE string,
+	createScriptsDir bool,
+) (err error) {
+	parentDir := filepath.Dir(modulePath)
+	if mkdirErr := os.MkdirAll(parentDir, 0o755); mkdirErr != nil {
+		return fmt.Errorf("create module parent directory: %w", mkdirErr)
+	}
+	unlock, lockErr := lockTargetProjectIfConfigured(ctx, locks, filepath.Join(parentDir, invowkmodFileName))
+	if lockErr != nil {
+		return lockErr
+	}
+	defer func() {
+		if unlockErr := unlock(); unlockErr != nil {
+			err = errors.Join(err, unlockErr)
+		}
+	}()
+
+	if mkdirErr := os.Mkdir(modulePath, 0o755); mkdirErr != nil {
+		if errors.Is(mkdirErr, os.ErrExist) {
+			return fmt.Errorf("module %q already exists at %s; use `invowk agent mod change %s` to modify it", moduleID, modulePath, moduleID)
+		}
+		return fmt.Errorf("create module directory: %w", mkdirErr)
 	}
 	if err := writeModuleFiles(modulePath, invowkmodCUE, invowkfileCUE); err != nil {
 		_ = os.RemoveAll(modulePath)
@@ -681,7 +715,7 @@ func writeModuleBundle(modulePath, invowkmodCUE, invowkfileCUE string, createScr
 		_ = os.RemoveAll(modulePath)
 		return fmt.Errorf("create scripts directory: %w", err)
 	}
-	if err := os.WriteFile(filepath.Join(scriptsDir, ".gitkeep"), nil, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(scriptsDir, ".gitkeep"), nil, moduleFilePerm); err != nil {
 		_ = os.RemoveAll(modulePath)
 		return fmt.Errorf("create scripts .gitkeep: %w", err)
 	}
@@ -727,20 +761,76 @@ func verifyModule(modulePath string) error {
 	if err != nil {
 		return fmt.Errorf("validate module %s: %w", modulePath, err)
 	}
-	if result.Valid {
+	if !result.Valid {
+		messages := make([]string, 0, len(result.Issues))
+		for _, issue := range result.Issues {
+			messages = append(messages, issue.Error())
+		}
+		return fmt.Errorf("validate module %s: %s", modulePath, strings.Join(messages, "; "))
+	}
+
+	invowkfilePath := filepath.Join(modulePath, invowkfileFileName)
+	target, inspectErr := fspath.InspectWritableTarget(invowkfilePath)
+	if inspectErr != nil {
+		return fmt.Errorf("validate module %s: %w", modulePath, inspectErr)
+	}
+	if !target.Exists {
 		return nil
 	}
-	messages := make([]string, 0, len(result.Issues))
-	for _, issue := range result.Issues {
-		messages = append(messages, issue.Error())
+	data, readErr := os.ReadFile(target.Path)
+	if readErr != nil {
+		return fmt.Errorf("validate module %s: %w", modulePath, readErr)
 	}
-	return fmt.Errorf("validate module %s: %s", modulePath, strings.Join(messages, "; "))
+	inv, parseErr := invowkfile.ParseBytesInModule(data, invowkfilePath, types.FilesystemPath(modulePath))
+	if parseErr != nil {
+		return fmt.Errorf("validate module %s invowkfile.cue: %w", modulePath, parseErr)
+	}
+	if treeErr := validateInvowkfileCommandTree(inv); treeErr != nil {
+		return fmt.Errorf("validate module %s command tree: %w", modulePath, treeErr)
+	}
+	return nil
 }
 
-func buildModuleDiff(modulePath, oldMod, newMod, oldFile, newFile string, existed bool) string {
+func removeValidatedModuleDir(ctx context.Context, locks modulesync.EditLocks, modulePath string) (err error) {
+	if locks.Locker != nil {
+		resolver, resErr := modulesync.NewResolver(types.FilesystemPath(modulePath), "", modulesync.WithEditLocks(locks)) //goplint:ignore -- validated module path.
+		if resErr != nil {
+			return fmt.Errorf("prepare the project lock of %s: %w", modulePath, resErr)
+		}
+		unlock, lockErr := resolver.LockProject(ctx)
+		if lockErr != nil {
+			return fmt.Errorf("take the project lock of %s: %w", modulePath, lockErr)
+		}
+		defer func() {
+			if unlockErr := unlock(); unlockErr != nil {
+				err = errors.Join(err, fmt.Errorf("release the project lock of %s: %w", modulePath, unlockErr))
+			}
+		}()
+	}
+
+	info, lstatErr := os.Lstat(modulePath)
+	if lstatErr != nil {
+		return fmt.Errorf("check module path %s: %w", modulePath, lstatErr)
+	}
+	if info.Mode()&os.ModeSymlink != 0 {
+		return fmt.Errorf("module path %s is a symlink; symlinked modules cannot be changed or removed", modulePath)
+	}
+	if !info.IsDir() {
+		return fmt.Errorf("module path %s is not a directory", modulePath)
+	}
+	if removeErr := os.RemoveAll(modulePath); removeErr != nil {
+		return fmt.Errorf("remove module %s: %w", modulePath, removeErr)
+	}
+	return nil
+}
+
+func buildModuleDiff(modulePath, oldMod, newMod, oldFile, newFile string, existed, createScriptsDir bool) string {
 	var b strings.Builder
 	b.WriteString(BuildUnifiedDiff(filepath.Join(modulePath, invowkmodFileName), oldMod, newMod, existed))
 	b.WriteString(BuildUnifiedDiff(filepath.Join(modulePath, invowkfileFileName), oldFile, newFile, existed))
+	if createScriptsDir {
+		b.WriteString(BuildUnifiedDiff(filepath.Join(modulePath, "scripts", ".gitkeep"), "", "", false))
+	}
 	return b.String()
 }
 

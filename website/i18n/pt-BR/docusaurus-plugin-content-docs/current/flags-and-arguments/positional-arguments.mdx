@@ -178,7 +178,7 @@ Ao encapsular uma ferramenta CLI existente, declarar cada flag da ferramenta no 
 ### Regras de Fronteira da CLI
 
 - **Flags `--ivk-*` pré-comando pertencem ao Invowk**: posicione `--ivk-runtime`, `--ivk-from`, `--ivk-workdir`, `--ivk-env-var`, `--ivk-env-file`, `--ivk-env-inherit-*`, `--ivk-dry-run`, `--ivk-watch` e flags raiz `--ivk-*` **antes** do caminho do comando.
-- **Tokens pós-comando vão literalmente**: cada token **após** o caminho do comando—incluindo `--help`, `-h`, flags desconhecidas, `--` e flags `--ivk-*` aninhadas—é repassado literalmente via `$@` / `$1..$n` (POSIX/container/`virtual-sh`), `$args` (PowerShell), `...` / `invowk.args` (`virtual-lua`) e `ARG1..ARGn` / `ARGC`. Isso vale igualmente para invocação direta, `@source`, `--ivk-from` e `<source> <cmd>` qualificado por módulo.
+- **Tokens pós-comando vão literalmente**: cada token **após** o caminho do comando—incluindo `--help`, `-h`, flags desconhecidas, `--` e flags `--ivk-*` aninhadas—é repassado literalmente via `$@` / `$1..$n` (POSIX/container/`virtual-sh`), `$args` (PowerShell), `...` / `arg` global (`virtual-lua`) e `ARG1..ARGn` / `ARGC`. Isso vale igualmente para invocação direta, `@source`, `--ivk-from` e `<source> <cmd>` qualificado por módulo.
 - **Exclusividade mútua**: `passthrough: true` não pode ser combinado com `flags`, `args` ou subcomandos filhos.
 
 :::warning Semântica de Execução de `--help` e Ressalva de `cmd.exe` no Windows

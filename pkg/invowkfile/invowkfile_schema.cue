@@ -290,7 +290,7 @@ import "strings"
 // Implementation represents an implementation with platform and runtime constraints
 #Implementation: close({
 	// script selects the executable script source (required).
-	// Use content for inline shell commands and file for script-file references.
+	// Use content for inline scripts (shell, Lua, or custom interpreter) and file for module script-file references.
 	script: #ImplementationScript
 
 	// runtimes specifies which runtimes can execute this implementation (required, at least one)
@@ -310,7 +310,7 @@ import "strings"
 
 	// workdir specifies this implementation's working directory (optional).
 	// Effective precedence is CLI override > implementation > command > root > default.
-	// Applies across native, virtual-sh, and container execution. Relative paths resolve
+	// Applies across native, virtual-sh, virtual-lua, and container execution. Relative paths resolve
 	// from the invowkfile directory or module root; Go/runtime code owns final resolution
 	// and execution-time directory validation.
 	workdir?: #NonWhitespaceString & strings.MaxRunes(4096)
@@ -626,7 +626,7 @@ import "strings"
 
 	// passthrough forwards all tokens after the command path verbatim to the script (optional)
 	// When true, Cobra flag parsing is disabled after the command path so --help, -h,
-	// unknown flags, and -- reach the script verbatim via $@, ARGn/ARGC, and invowk.args.
+	// unknown flags, and -- reach the script verbatim via $@, ARGn/ARGC, and Lua arg / ....
 	// Mutually exclusive with flags, args, and child subcommands.
 	// Default: false
 	passthrough: *false | bool

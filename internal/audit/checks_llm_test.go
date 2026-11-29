@@ -26,7 +26,26 @@ type (
 	mockCompleterFunc struct {
 		fn func(ctx context.Context, systemPrompt, userPrompt string) (string, error)
 	}
+
+	mockStructuredCompleter struct {
+		structuredResp string
+		structuredErr  error
+		fallbackResp   string
+		fallbackErr    error
+		structuredSeen int
+		fallbackSeen   int
+	}
 )
+
+func (m *mockStructuredCompleter) Complete(_ context.Context, _, _ string) (string, error) {
+	m.fallbackSeen++
+	return m.fallbackResp, m.fallbackErr
+}
+
+func (m *mockStructuredCompleter) CompleteJSONSchema(_ context.Context, _, _ string, _ llm.JSONSchemaFormat) (string, error) {
+	m.structuredSeen++
+	return m.structuredResp, m.structuredErr
+}
 
 func (m *mockCompleter) Complete(_ context.Context, _, _ string) (string, error) {
 	m.calls++
@@ -370,4 +389,77 @@ func TestNewLLMChecker_DefaultConcurrency(t *testing.T) {
 	if checker.concurrency != defaultLLMConcurrency {
 		t.Errorf("concurrency = %d, want %d", checker.concurrency, defaultLLMConcurrency)
 	}
+}
+
+func TestLLMChecker_StructuredCompleterAndFallbackAndScriptFilePath(t *testing.T) {
+	t.Parallel()
+
+	t.Run("uses structured completer and records script file path", func(t *testing.T) {
+		t.Parallel()
+
+		ref := ScriptRef{
+			SurfaceID:       "module:io.example.deploy",
+			CommandName:     "deploy",
+			FilePath:        "/workspace/project/mod/invowkfile.cue",
+			ScriptPath:      "/workspace/project/mod/scripts/deploy.sh",
+			IsFile:          true,
+			resolvedContent: strings.Repeat("a", maxScriptChars+25),
+			Runtimes:        []invowkfile.RuntimeConfig{{Name: invowkfile.RuntimeVirtualSh}},
+		}
+		mc := &mockStructuredCompleter{
+			structuredResp: fmt.Sprintf(`{"findings":[{"severity":"high","category":"execution","script_id":%q,"command_name":"deploy","title":"Shell injection","description":"Unsanitized input reaches eval","recommendation":"Quote variables","line":2}]}`, scriptPromptID(&ref)),
+		}
+		sc := &ScanContext{
+			rootPath: "/workspace/project",
+			scripts:  []ScriptRef{ref},
+		}
+
+		findings, err := NewLLMChecker(mc, 1).Check(t.Context(), sc)
+		if err != nil {
+			t.Fatalf("Check() error = %v", err)
+		}
+		if mc.structuredSeen != 1 || mc.fallbackSeen != 0 {
+			t.Fatalf("calls structured=%d fallback=%d, want 1/0", mc.structuredSeen, mc.fallbackSeen)
+		}
+		if len(findings) != 2 {
+			t.Fatalf("len(findings) = %d, want 2 (1 LLM finding + 1 truncation notice)", len(findings))
+		}
+		var sawScriptPath, sawTruncated bool
+		for _, f := range findings {
+			if f.Title == "Shell injection" && f.FilePath == "/workspace/project/mod/scripts/deploy.sh" {
+				sawScriptPath = true
+			}
+			if f.Code == codeLLMTruncatedScript {
+				sawTruncated = true
+			}
+		}
+		if !sawScriptPath || !sawTruncated {
+			t.Fatalf("unexpected findings: %+v", findings)
+		}
+	})
+
+	t.Run("falls back to plain Complete when structured output unsupported", func(t *testing.T) {
+		t.Parallel()
+
+		mc := &mockStructuredCompleter{
+			structuredErr: llm.ErrStructuredOutputUnsupported,
+			fallbackResp:  `{"findings":[]}`,
+		}
+		sc := buildTestScanContext([]ScriptRef{{
+			CommandName: "ok",
+			FilePath:    "invowkfile.cue",
+			Script:      invowkfile.ImplementationScript{Content: "echo ok"},
+		}})
+
+		findings, err := NewLLMChecker(mc, 1).Check(t.Context(), sc)
+		if err != nil {
+			t.Fatalf("Check() error = %v", err)
+		}
+		if mc.structuredSeen != 1 || mc.fallbackSeen != 1 {
+			t.Fatalf("calls structured=%d fallback=%d, want 1/1", mc.structuredSeen, mc.fallbackSeen)
+		}
+		if len(findings) != 0 {
+			t.Fatalf("len(findings) = %d, want 0", len(findings))
+		}
+	})
 }
