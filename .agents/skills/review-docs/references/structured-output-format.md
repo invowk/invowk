@@ -63,6 +63,7 @@ Active surfaces are fixed and ordered:
 | S9 | Security Audit Docs |
 | S10 | LLM-Assisted Agent Authoring |
 | S11 | Agent Workflow Docs |
+| S12 | LLM-Facing CLI Outputs and Prompts |
 
 ## Status Contract
 
@@ -155,7 +156,7 @@ incomplete; exit code 2 means the input contract is invalid.
 
 ## Merge Contract
 
-1. Validate all 11 result artifacts before merging anything.
+1. Validate all 12 result artifacts before merging anything.
 2. Require the context and every result to use the current workspace snapshot.
 3. Reject incomplete findings instead of silently downgrading them.
 4. Deduplicate by normalized target path, locator, current content, and expected content so two

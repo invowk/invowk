@@ -20,6 +20,7 @@ BLOCKED, not a passing review. Any BLOCKED result makes the final audit INCOMPLE
 - [9. Container Image Policy Check](#9-container-image-policy-check)
 - [10. CUE Snippet Schema Spot-Check](#10-cue-snippet-schema-spot-check)
 - [11. Dual-Prefix Config Snippet Check](#11-dual-prefix-config-snippet-check)
+- [11a. LLM-Facing CLI Output Spot-Check](#11a-llm-facing-cli-output-spot-check)
 - [12. Programmatic Results and Context Artifact](#12-programmatic-results-and-context-artifact)
 - [Execution Order](#execution-order)
 
@@ -255,6 +256,27 @@ grep -n "'reference/config/" website/src/components/Snippet/data/config.ts
 exists with equivalent content (adapted for its page context). Common drift: one prefix
 gets updated after a config change but the other is forgotten.
 
+## 11a. LLM-Facing CLI Output Spot-Check
+
+Used by SA-12 (`§S12: LLM-Facing CLI Outputs and Prompts`) alongside reading source code:
+
+```bash
+# Inspect live LLM-facing CLI outputs directly
+go run . agent guide
+for t in runtimes modules config security cli; do go run . agent guide "$t"; done
+go run . agent guide --format json | jq '{topic, size: (.content | length), commands: (.commands | length)}'
+go run . agent schema
+go run . agent audit prompt --format json | jq 'keys'
+go run . agent cmd prompt --format json | jq '{target, schemas: (.schemas | keys), ops: [.operations[].operation]}'
+go run . agent mod prompt --format json | jq '{target, schemas: (.schemas | keys), ops: [.operations[].operation]}'
+
+# Run targeted prompt, guide, schema, and Cobra-tree sync tests
+go test -race ./internal/agentcmd/... ./internal/audit/... ./cmd/invowk/... \
+  -run 'Test(RenderGuide|RenderSchema|RenderAuditPrompt|PromptCatalog|AgentGuide|SystemPrompt|BuildUserPrompt)'
+```
+
+**What to check**: Every field, enum, default, runtime detail (`virtual-lua` `arg`/`...`, no `invowk.args`), non-sandbox invariant, Linux-only `debian:stable-slim` rule, command tree entry, and exit code emitted by live commands matches the current CUE schemas and runtime code.
+
 ## 12. Programmatic Results and Context Artifact
 
 Write the nine gate results to an external JSON file. Use `FAIL` when the command ran and found a
@@ -289,6 +311,6 @@ repository are rejected so the tool cannot invalidate its own snapshot.
 
 ## Execution Order
 
-Commands and their order: `SKILL.md` Step 1, after the §0 setup. Additionally run the §10 and
-§11 manual checks while the website build runs; the build runs last because it is slowest and
+Commands and their order: `SKILL.md` Step 1, after the §0 setup. Additionally run the §10, §11, and
+§11a manual/spot checks while the website build runs (or during SA-3/SA-7/SA-12); the build runs last because it is slowest and
 also catches issues from earlier steps. Finish with the §12 checks JSON and `prepare`.
