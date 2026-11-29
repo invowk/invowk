@@ -52,7 +52,7 @@ Current major groups are expected to include:
 | `invowk module` | Module management; subcommands live in `cmd/invowk/module*.go` |
 | `invowk validate` | Unified validation (workspace, invowkfile, or module) |
 | `invowk audit` | Module supply-chain/security audit |
-| `invowk agent` | LLM-assisted invowk authoring helpers |
+| `invowk agent` | LLM orientation guide, CUE schemas, and AI-assisted authoring |
 | `invowk config` | Configuration management |
 | `invowk init` | Initialize new invowkfiles |
 | `invowk tui` | Interactive terminal UI components (gum-like) |

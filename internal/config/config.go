@@ -71,6 +71,11 @@ type (
 	configCUEFilename string
 )
 
+// SchemaCUE returns the embedded config.cue schema used for validation.
+func SchemaCUE() string {
+	return configSchema
+}
+
 func (e *FileNotFoundError) Error() string {
 	return fmt.Sprintf("config file not found: %s", e.Path)
 }

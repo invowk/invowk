@@ -347,7 +347,7 @@ func isHelpInvocation(args []string) bool {
 			return true
 		}
 	case 2:
-		if positionals[0] == "agent" && (positionals[1] == "cmd" || positionals[1] == "mod") {
+		if positionals[0] == "agent" && (positionals[1] == "cmd" || positionals[1] == "mod" || positionals[1] == "audit") {
 			return true
 		}
 	}

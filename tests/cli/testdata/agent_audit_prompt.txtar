@@ -1,0 +1,26 @@
+# Test: invowk agent audit prompt
+# Verifies security-audit LLM prompt and JSON findings schema output.
+
+cd $WORK
+
+exec invowk agent audit
+stdout 'invowk agent audit \[command\]'
+stdout 'prompt \[--flags\]'
+
+exec invowk agent audit prompt
+stdout 'untrusted_script'
+stdout 'OSC7577_TOKEN'
+stdout 'virtual-lua'
+
+exec invowk agent audit prompt --format json
+stdout '"target": "audit"'
+stdout '"system_prompt"'
+stdout '"response_schema"'
+
+exitcode 2 invowk agent audit prompt --format yaml
+! stdout .
+stderr '(?i)unknown audit prompt format'
+
+exitcode 2 invowk agent audit bogus
+! stdout .
+stderr '(?i)unknown command "bogus" for "invowk agent audit"'

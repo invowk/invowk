@@ -242,6 +242,36 @@ func TestEnvChecker_DefaultEnvInheritModeVirtual(t *testing.T) {
 	if !hasDefaultInherit {
 		t.Error("expected Info finding for implicit env_inherit_mode on virtual runtime")
 	}
+
+	luaInv := &invowkfile.Invowkfile{
+		Commands: []invowkfile.Command{{
+			Name: "lua-cmd",
+			Implementations: []invowkfile.Implementation{{
+				Script: invowkfile.ImplementationScript{Content: "print('hi')"},
+				Runtimes: []invowkfile.RuntimeConfig{{
+					Name: invowkfile.RuntimeVirtualLua,
+				}},
+			}},
+		}},
+	}
+	luaSC := newTestScanContext(t, []*ScannedInvowkfile{{
+		Path:       "test.cue",
+		SurfaceID:  "test",
+		Invowkfile: luaInv,
+	}}, nil)
+	luaFindings, err := checker.Check(t.Context(), luaSC)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hasLuaInherit := false
+	for _, f := range luaFindings {
+		if f.Severity == SeverityInfo && f.Title == "Command uses default env inheritance (all host variables)" {
+			hasLuaInherit = true
+		}
+	}
+	if !hasLuaInherit {
+		t.Error("expected Info finding for implicit env_inherit_mode on virtual-lua runtime")
+	}
 }
 
 func TestEnvChecker_InheritAll(t *testing.T) {

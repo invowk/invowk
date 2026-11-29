@@ -592,6 +592,42 @@ Escanear riscos de segurança em invowkfiles, módulos e scripts. Veja o guia de
 
 ---
 
+### invowk agent guide
+
+Imprimir um guia compacto de orientação para agentes de código cobrindo o modelo mental do Invowk, invariantes rígidos, árvore dinâmica de comandos da CLI, fluxo de verificação e tópicos aprofundados (`runtimes`, `modules`, `config`, `security`, `cli`).
+
+<Snippet id="reference/cli/agent-guide-syntax" />
+
+**Flags:**
+
+| Flag | Padrão | Descrição |
+|------|--------|-----------|
+| `--format` | `text` | Formato de saída: `text`, `json` |
+
+### invowk agent schema
+
+Imprimir um índice dos schemas CUE embutidos (`invowkfile`, `invowkmod`, `config`) ou imprimir literalmente um schema sem envelopes de prompt de geração.
+
+<Snippet id="reference/cli/agent-schema-syntax" />
+
+**Flags:**
+
+| Flag | Padrão | Descrição |
+|------|--------|-----------|
+| `--format` | `text` | Formato de saída: `text`, `json` |
+
+### invowk agent audit prompt
+
+Imprimir o system prompt embutido de auditoria de segurança para LLM e (com `--format json`) o JSON schema estruturado de achados usado por `invowk audit --llm`.
+
+<Snippet id="reference/cli/agent-audit-prompt-syntax" />
+
+**Flags:**
+
+| Flag | Padrão | Descrição |
+|------|--------|-----------|
+| `--format` | `text` | Formato de saída: `text`, `json` |
+
 ### invowk agent cmd prompt
 
 Imprimir system prompts por operação que agentes LLM devem usar ao criar comandos personalizados do Invowk.
@@ -708,7 +744,7 @@ Remover um diretório de módulo local validado sem editar dependências ou lock
 | `--dry-run` | `false` | Imprimir o plano de exclusão sem remover o módulo |
 | `--force` | `false` | Excluir o diretório de módulo validado |
 
-Forneça argumentos de descrição ou `--from-file`; eles são mutuamente exclusivos. `--llm` e `--llm-provider` são mutuamente exclusivos. `--dry-run` e `--print` são mutuamente exclusivos. `--verify` exige escrever o invowkfile e não pode ser combinado com `--dry-run` ou `--print`. A verificação atualmente só aceita o alvo do diretório atual (`./invowkfile.cue`); combinar `--verify` com `--file` para outro caminho falha antes de resolver o plano de execução dry-run.
+Forneça argumentos de descrição ou `--from-file`; eles são mutuamente exclusivos. `--llm` e `--llm-provider` são mutuamente exclusivos. `--dry-run` e `--print` são mutuamente exclusivos. `--verify` exige escrever o invowkfile e não pode ser combinado com `--dry-run` ou `--print`. Para `invowk agent cmd`, `--verify` atualmente só aceita o alvo do diretório atual (`./invowkfile.cue`); combinar `--verify` com `--file` para outro caminho falha com código de saída `2` antes de chamar uma LLM. Para `invowk agent mod`, `--verify` valida diretamente o diretório do módulo escrito.
 
 **Exemplos:**
 
@@ -773,9 +809,9 @@ O status `2` cobre:
 - um nome de comando sob `invowk cmd` não encontrado ou ambíguo entre fontes, uma fonte `@source` ou `--ivk-from` desconhecida, um nome de fonte malformado, como um caminho (`@./m.invowkmod`; use o nome do módulo, `m`), e um filtro de fonte sem nome de comando;
 - argumentos ou flags declarados que falham na validação;
 - um valor inválido de uma flag reservada `--ivk-*`, como um valor inválido de `--ivk-color` (`auto`, `always`, `never`), um `--ivk-runtime` desconhecido ou um runtime não permitido pelo comando, um `--ivk-env-inherit-mode` desconhecido, um nome inválido em `--ivk-env-inherit-allow`/`--ivk-env-inherit-deny`, um `--ivk-workdir` só com espaços, um `--ivk-env-file` vazio, um `--ivk-container-name` inválido ou um valor de `--ivk-env-var` sem `KEY=`;
-- um erro de `invowk agent` detectado apenas pela linha de comando, como um nome inválido, flags mutuamente exclusivas, uma descrição ausente, um valor `--llm-*` inválido ou um formato ou operação de prompt desconhecido;
+- um erro de `invowk agent` detectado apenas pela linha de comando, como um nome inválido, flags mutuamente exclusivas, uma descrição ausente, um valor `--llm-*` inválido ou um tópico de guia, alvo de schema, formato ou operação de prompt desconhecido;
 - um valor inválido de `--alias` ou `--prefix` em `invowk completion` (incluindo `--prefix` sem `--alias`, caracteres NUL/quebras de linha ou aspas não fechadas);
-- um conflito decidido apenas por flags e variáveis de ambiente: um valor inválido de `INVOWK_NO_CWD`, `--ivk-watch` junto com `--ivk-dry-run`, `invowk config set` enquanto `--ivk-config` ou `INVOWK_CONFIG` está ativo, e `invowk agent cmd create`/`change --verify` sob `--ivk-no-cwd` ou `INVOWK_NO_CWD`.
+- um conflito decidido apenas por flags e variáveis de ambiente: um valor inválido de `INVOWK_NO_CWD`, `--ivk-watch` junto com `--ivk-dry-run`, `invowk config set` enquanto `--ivk-config` ou `INVOWK_CONFIG` está ativo, e `invowk agent cmd create`/`change --verify` sob `--ivk-no-cwd`, `INVOWK_NO_CWD` ou um `--file` diferente do padrão.
 
 O status `1` cobre todo o resto: erros de configuração que abortam o comando, incluindo um arquivo de configuração indicado por `--ivk-config` ou `INVOWK_CONFIG` ausente ou inválido, ou um `INVOWK_CONFIG` relativo; erros de descoberta; falhas de fontes no diretório atual (a menos que `--ivk-no-cwd` ou `INVOWK_NO_CWD` esteja ativo), onde um `./invowkfile.cue` ou `./*.invowkmod` que falha na análise, schema ou validação de `invowk_version` aborta o `invowk cmd` imediatamente com seu erro real em vez de recorrer a fontes de menor precedência; invowkfiles ou árvores de comandos inválidas, incluindo um comando não encontrado quando um invowkfile ou módulo fora do diretório atual foi ignorado por falhar ao ser interpretado ou carregado (o comando pode estar definido nele; o erro cita cada fonte ignorada e o seu código de diagnóstico, e um comando ausente dentro de uma fonte `@source` ou `--ivk-from` que carregou continua saindo com `2`); verificações de `depends_on` não satisfeitas; uma plataforma de host não suportada; um engine de contêiner ou runtime indisponível; timeouts (`timeout`) e cancelamentos sem sinal; e falhas de `invowk agent` que dependem de arquivos, da configuração ou de um LLM.
 

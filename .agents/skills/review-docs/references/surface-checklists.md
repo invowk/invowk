@@ -309,14 +309,16 @@ with an implementation block but lack required fields.
 
 **Source of truth**:
 - `cmd/invowk/agent.go`
+- `cmd/invowk/agent_guide.go`
 - `cmd/invowk/llm_flags.go`
 - `internal/agentcmd/`
+- `internal/audit/llm_prompt.go`
 - `internal/app/llmconfig/`
 - `internal/llm/`
 
 | ID | Check | Source of Truth | Severity | Finding Type |
 |---|---|---|---|---|
-| S10-C01 | `invowk agent cmd prompt` and `invowk agent mod prompt` syntax, operation arguments, flags, and output-format values match implementation | `cmd/invowk/agent.go`, `internal/agentcmd/prompt.go` | ERROR | cli-contract-drift |
+| S10-C01 | `invowk agent guide`, `invowk agent schema`, `invowk agent audit prompt`, `invowk agent cmd prompt`, and `invowk agent mod prompt` syntax, arguments, flags, and output-format values match implementation | `cmd/invowk/agent.go`, `cmd/invowk/agent_guide.go`, `internal/agentcmd/prompt.go`, `internal/agentcmd/guide.go` | ERROR | cli-contract-drift |
 | S10-C02 | `invowk agent cmd create/change/remove` and `invowk agent mod create/change/remove` syntax, flags, force gates, and mutually exclusive mode rules match implementation | `cmd/invowk/agent.go` | ERROR | cli-contract-drift |
 | S10-C03 | Shared LLM flags and defaults match `bindLLMFlags` and resolver defaults | `cmd/invowk/llm_flags.go`, `internal/app/llmconfig/`, `internal/auditllm/` | ERROR | cli-contract-drift |
 | S10-C04 | Docs correctly distinguish configured-default behavior for LLM-backed `agent cmd`/`agent mod` create/change from audit opt-in behavior | `cmd/invowk/agent.go`, `cmd/invowk/audit.go`, `internal/app/llmconfig/` | ERROR | source-drift |

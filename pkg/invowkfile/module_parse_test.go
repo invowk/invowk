@@ -152,6 +152,40 @@ func TestParseLoadedModuleInvowkfileRejectsLibraryOnlyBeforeRead(t *testing.T) {
 	}
 }
 
+func TestParseBytesInModule_AllowsScriptFile(t *testing.T) {
+	t.Parallel()
+
+	moduleDir := filepath.Join(t.TempDir(), "io.example.scriptfile.invowkmod")
+	scriptsDir := filepath.Join(moduleDir, "scripts")
+	if err := os.MkdirAll(scriptsDir, 0o755); err != nil {
+		t.Fatalf("mkdir scripts: %v", err)
+	}
+	scriptPath := filepath.Join(scriptsDir, "build.sh")
+	writeParseModuleFile(t, scriptPath, "#!/bin/sh\necho hi\n")
+	invowkfilePath := filepath.Join(moduleDir, "invowkfile.cue")
+	data := []byte(`cmds: [{
+	name: "build"
+	implementations: [{
+		script: {file: "scripts/build.sh"}
+		runtimes: [{name: "virtual-sh"}]
+		platforms: [{name: "linux"}]
+	}]
+}]
+`)
+
+	inv, err := ParseBytesInModule(data, invowkfilePath, FilesystemPath(moduleDir))
+	if err != nil {
+		t.Fatalf("ParseBytesInModule() error = %v", err)
+	}
+	if inv.ModulePath != FilesystemPath(moduleDir) {
+		t.Fatalf("Invowkfile.ModulePath = %q, want %q", inv.ModulePath, moduleDir)
+	}
+
+	if _, standaloneErr := ParseBytes(data, invowkfilePath); standaloneErr == nil {
+		t.Fatal("ParseBytes() without module context accepted script.file, want error")
+	}
+}
+
 func writeParseModuleFile(t *testing.T, path, content string) {
 	t.Helper()
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {

@@ -4,7 +4,7 @@
   "documents": [
     {"path": "website/docs/advanced/interactive-mode.mdx", "surface": "S2", "check_id": "S2-C26", "sources": ["internal/runtime/runtime.go", "internal/app/commandadapters/interactive*.go", "internal/tui"]},
     {"path": "website/docs/advanced/interpreters.mdx", "surface": "S2", "check_id": "S2-C25", "sources": ["pkg/invowkfile/interpreter_spec.go", "internal/runtime/script_resolver.go", "internal/runtime/native.go"]},
-    {"path": "website/docs/advanced/llm-assisted-authoring.mdx", "surface": "S10", "check_id": "S10-C01", "sources": ["cmd/invowk/agent.go", "internal/agentcmd", "internal/app/llmconfig"]},
+    {"path": "website/docs/advanced/llm-assisted-authoring.mdx", "surface": "S10", "check_id": "S10-C01", "sources": ["cmd/invowk/agent.go", "cmd/invowk/agent_guide.go", "internal/agentcmd", "internal/app/llmconfig"]},
     {"path": "website/docs/advanced/platform-specific.mdx", "surface": "S2", "check_id": "S2-C27", "sources": ["pkg/invowkfile/invowkfile_schema.cue", "pkg/invowkfile/runtime.go", "pkg/platform"]},
     {"path": "website/docs/advanced/workdir.mdx", "surface": "S2", "check_id": "S2-C28", "sources": ["pkg/invowkfile/workdir.go", "internal/runtime/runtime.go", "internal/runtime/native.go"]},
     {"path": "website/docs/architecture/c4-component-container.mdx", "surface": "S5", "check_id": "S5-C12", "sources": ["docs/architecture/c4-component-container.md", "docs/diagrams/c4/component-container.d2", "internal/container"]},

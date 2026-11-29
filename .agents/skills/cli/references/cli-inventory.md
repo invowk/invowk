@@ -122,6 +122,7 @@ Paths are under `cmd/invowk/` unless stated.
 | `service_error.go` | `ServiceError` type and `renderServiceError()` |
 | `cmd_render.go` | Styled error rendering (argument validation, deps, runtime, host support, ambiguity) |
 | `validate.go` | Unified `invowk validate` (workspace, invowkfile, module auto-detection) |
+| `agent.go`, `agent_guide.go` | Agent onboarding (`agent guide`, `agent schema`, `agent audit prompt`) and LLM-assisted command/module authoring (`agent cmd`, `agent mod`) |
 | `module*.go` | Module commands (see Module Commands) |
 | `tui*.go` | TUI component wrappers |
 | `styles.go` | Unified styling system |

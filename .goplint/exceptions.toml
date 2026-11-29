@@ -3611,6 +3611,46 @@ pattern = "audit.parseFindings.raw"
 reason = "LLM boundary parser accepts raw provider text"
 
 [[exceptions]]
+pattern = "audit.prepareScriptsWithTruncated.maxScriptChars"
+reason = "character limit for LLM script truncation"
+
+[[exceptions]]
+pattern = "audit.LLMSystemPrompt.return.*"
+reason = "raw embedded security-audit prompt text returned directly to callers"
+
+[[exceptions]]
+pattern = "audit.LLMFindingsResponseSchema.return.*"
+reason = "JSON Schema map[string]any for structured LLM audit responses"
+
+[[exceptions]]
+pattern = "audit.scriptSecurityContextSummary.return.*"
+reason = "formatted security context summary rendered into LLM audit prompts"
+
+[[exceptions]]
+pattern = "audit.escapeUntrustedScriptBody.*"
+reason = "prompt-injection delimiter escaping operates on raw untrusted script text"
+
+[[exceptions]]
+pattern = "audit.escapeUntrustedScriptBody.return.*"
+reason = "prompt-injection delimiter escaping operates on raw untrusted script text"
+
+[[exceptions]]
+pattern = "audit.sanitizePromptMetadata.*"
+reason = "prompt metadata sanitizer escapes raw header text for untrusted prompts"
+
+[[exceptions]]
+pattern = "audit.sanitizePromptMetadata.return.*"
+reason = "prompt metadata sanitizer escapes raw header text for untrusted prompts"
+
+[[exceptions]]
+pattern = "audit.LLMChecker.completeBatch.*"
+reason = "raw LLM prompt and completion response boundary"
+
+[[exceptions]]
+pattern = "audit.LLMChecker.completeBatch.return.*"
+reason = "raw LLM prompt and completion response boundary"
+
+[[exceptions]]
 pattern = "audit.buildUserPrompt.return.*"
 reason = "LLM prompt rendering output"
 
@@ -3676,6 +3716,10 @@ reason = "raw embedded CUE schema text for documentation and agent prompts"
 
 [[exceptions]]
 pattern = "invowkmod.SchemaCUE.return.*"
+reason = "raw embedded CUE schema text for documentation and agent prompts"
+
+[[exceptions]]
+pattern = "config.SchemaCUE.return.*"
 reason = "raw embedded CUE schema text for documentation and agent prompts"
 
 [[exceptions]]

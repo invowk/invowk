@@ -394,7 +394,13 @@ invowk validate ./my-project/`,
 
   'agent/authoring-prompt': {
     language: 'bash',
-    code: `# Print operation-aware command prompts for an external agent
+    code: `# Start here if you are an external coding agent unfamiliar with Invowk
+invowk agent guide
+invowk agent guide runtimes
+invowk agent schema invowkfile
+invowk agent audit prompt
+
+# Print operation-aware command prompts for headless generators
 invowk agent cmd prompt
 invowk agent cmd prompt change --format json
 
@@ -429,6 +435,21 @@ invowk agent cmd create checklist --llm-provider claude --print 'add a release c
 invowk agent mod create io.example.tools --llm-provider codex 'create portable project tools'
 invowk agent mod change io.example.tools --llm-provider codex 'add a formatting command'
 invowk agent mod remove io.example.tools --dry-run`,
+  },
+
+  'reference/cli/agent-guide-syntax': {
+    language: 'bash',
+    code: `invowk agent guide [topic] [flags]`,
+  },
+
+  'reference/cli/agent-schema-syntax': {
+    language: 'bash',
+    code: `invowk agent schema [invowkfile|invowkmod|config] [flags]`,
+  },
+
+  'reference/cli/agent-audit-prompt-syntax': {
+    language: 'bash',
+    code: `invowk agent audit prompt [flags]`,
   },
 
   'reference/cli/agent-prompt-syntax': {
@@ -473,7 +494,14 @@ invowk agent mod remove io.example.tools --dry-run`,
 
   'reference/cli/agent-examples': {
     language: 'bash',
-    code: `# Print the command-authoring system prompt
+    code: `# Coding-agent onboarding and raw schema inspection
+invowk agent guide
+invowk agent guide --format json
+invowk agent guide security
+invowk agent schema invowkfile
+invowk agent audit prompt --format json
+
+# Print the command-authoring system prompt
 invowk agent cmd prompt
 
 # Generate and add a command with provider auto-detection

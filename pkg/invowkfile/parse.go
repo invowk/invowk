@@ -66,6 +66,14 @@ func ParseBytes(data []byte, path string) (*Invowkfile, error) {
 	return parseBytes(data, path, "", nil)
 }
 
+// ParseBytesInModule parses invowkfile content from bytes within a module
+// boundary so module-scoped features such as script.file validate cleanly.
+//
+//goplint:ignore -- public CUE parser boundary matches ParseBytes filename string while requiring typed FilesystemPath module boundary.
+func ParseBytesInModule(data []byte, path string, modulePath FilesystemPath) (*Invowkfile, error) {
+	return parseBytes(data, path, modulePath, nil)
+}
+
 //goplint:ignore -- internal CUE parser boundary reuses public ParseBytes raw bytes and filename.
 func parseBytes(data []byte, path string, modulePath FilesystemPath, metadata *ModuleMetadata) (*Invowkfile, error) {
 	if err := invowkmod.CheckInvowkVersionCUE(data, path); err != nil {

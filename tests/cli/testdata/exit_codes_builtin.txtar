@@ -54,6 +54,11 @@ exitcode 2 invowk agent bogus
 ! stdout .
 stderr '(?i)unknown command "bogus" for "invowk agent"'
 
+exitcode 2 invowk agent guide bogus
+! stdout .
+exitcode 2 invowk agent schema bogus
+! stdout .
+
 # Test 4: built-in argument arity and valid-args errors exit 2
 exitcode 2 invowk init a b c
 ! stdout .

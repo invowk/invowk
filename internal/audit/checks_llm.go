@@ -69,7 +69,7 @@ func (c *LLMChecker) Category() Category { return CategoryExecution }
 // Scripts are batched by character count and script count limits, then
 // dispatched concurrently up to the configured concurrency level.
 func (c *LLMChecker) Check(ctx context.Context, sc *ScanContext) ([]Finding, error) {
-	prepared := prepareScripts(sc.AllScripts(), maxScriptChars)
+	prepared, truncatedRefs := prepareScriptsWithTruncated(sc.AllScripts(), maxScriptChars)
 	if len(prepared) == 0 {
 		return nil, nil
 	}
@@ -114,19 +114,40 @@ func (c *LLMChecker) Check(ctx context.Context, sc *ScanContext) ([]Finding, err
 
 	wg.Wait()
 
-	var allFindings []Finding
-	var errs []error
+	allFindings := make([]Finding, 0, len(truncatedRefs))
+	for i := range truncatedRefs {
+		ref := &truncatedRefs[i]
+		allFindings = append(allFindings, Finding{
+			Code:           codeLLMTruncatedScript,
+			Severity:       SeverityInfo,
+			Category:       CategoryIntegrity,
+			SurfaceID:      ref.SurfaceID,
+			SurfaceKey:     ref.SurfaceKey,
+			SurfaceKind:    ref.SurfaceKind,
+			CheckerName:    llmCheckerName,
+			FilePath:       refFindingPath(*ref),
+			Title:          "Script truncated before LLM security analysis",
+			Description:    fmt.Sprintf("Command %q script exceeded %d bytes and was truncated before LLM analysis; code beyond the truncation boundary was not inspected by the LLM checker.", ref.CommandName, maxScriptChars),
+			Recommendation: "Inspect the remainder of the script manually or split oversized scripts into smaller audited units",
+		})
+	}
+	var (
+		errs              []error
+		anyBatchSucceeded bool
+	)
 
 	for _, r := range results {
 		if r.err != nil {
 			errs = append(errs, r.err)
+		} else {
+			anyBatchSucceeded = true
 		}
 		allFindings = append(allFindings, r.findings...)
 	}
 
 	if len(errs) > 0 {
 		joined := errors.Join(errs...)
-		if len(allFindings) == 0 {
+		if !anyBatchSucceeded {
 			return nil, fmt.Errorf("all LLM analysis batches failed: %w", joined)
 		}
 		return allFindings, fmt.Errorf("some LLM analysis batches failed: %w", joined)
@@ -139,7 +160,7 @@ func (c *LLMChecker) Check(ctx context.Context, sc *ScanContext) ([]Finding, err
 func (c *LLMChecker) analyzeBatch(ctx context.Context, batch []ScriptRef) ([]Finding, error) {
 	userPrompt := buildUserPrompt(batch)
 
-	raw, err := c.completer.Complete(ctx, systemPrompt, userPrompt)
+	raw, err := c.completeBatch(ctx, userPrompt)
 	if err != nil {
 		return nil, fmt.Errorf("LLM completion failed: %w", err)
 	}
@@ -150,6 +171,24 @@ func (c *LLMChecker) analyzeBatch(ctx context.Context, batch []ScriptRef) ([]Fin
 	}
 
 	return convertBatchFindings(parsed, batch)
+}
+
+func (c *LLMChecker) completeBatch(ctx context.Context, userPrompt string) (string, error) {
+	if structured, ok := c.completer.(llm.StructuredCompleter); ok {
+		raw, err := structured.CompleteJSONSchema(ctx, systemPrompt, userPrompt, llm.JSONSchemaFormat{
+			Name:        "invowk_audit_findings",
+			Description: "Structured security findings for analyzed Invowk scripts.",
+			Schema:      LLMFindingsResponseSchema(),
+			Strict:      true,
+		})
+		if err == nil {
+			return raw, nil
+		}
+		if !errors.Is(err, llm.ErrStructuredOutputUnsupported) {
+			return "", err
+		}
+	}
+	return c.completer.Complete(ctx, systemPrompt, userPrompt)
 }
 
 // batchScripts groups prepared scripts into batches respecting character and

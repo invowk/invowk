@@ -4,7 +4,7 @@
 Defines the explicit agent authoring command tree for creating, changing, and removing invowkfile commands and local invowk modules, including caller-supplied identity, deterministic replacement and removal, safe authoring modes, and the prompts that cover each operation. Module removal is limited to guarded deletion of local modules. It does not govern how authored commands are discovered or executed, nor remote or vendored module management.
 ## Requirements
 ### Requirement: Explicit agent authoring command tree
-Invowk SHALL expose explicit command and module authoring operations under `invowk agent cmd` and `invowk agent mod`.
+Invowk SHALL expose explicit command and module authoring operations under `invowk agent cmd` and `invowk agent mod`, alongside coding-agent orientation (`invowk agent guide`), raw embedded schema inspection (`invowk agent schema`), and security-audit LLM prompt inspection (`invowk agent audit prompt`).
 
 #### Scenario: Command authoring verbs are available
 - **WHEN** a user runs `invowk agent cmd --help`
@@ -14,9 +14,34 @@ Invowk SHALL expose explicit command and module authoring operations under `invo
 - **WHEN** a user runs `invowk agent mod --help`
 - **THEN** the help output SHALL list `create`, `change`, `remove`, and `prompt`
 
+#### Scenario: Orientation and schema inspection verbs are available
+- **WHEN** a user runs `invowk agent --help`
+- **THEN** the help output SHALL list `guide`, `schema`, `audit`, `cmd`, and `mod`
+
 #### Scenario: CRUD is not coalesced into one public command
 - **WHEN** this change is implemented
 - **THEN** Invowk SHALL NOT expose a single public `agent cmd crud`, `agent cmd apply`, `agent mod crud`, or `agent mod apply` command as the primary user-facing interface for these operations
+
+### Requirement: Agent orientation guide and schema inspection
+Invowk SHALL provide `invowk agent guide [topic]` (`--format text|json`) for compact coding-agent onboarding and `invowk agent schema [invowkfile|invowkmod|config]` (`--format text|json`) for direct inspection of embedded CUE schemas without generation-prompt wrappers, plus `invowk agent audit prompt` (`--format text|json`) for inspecting the `invowk audit --llm` prompt and response schema.
+
+#### Scenario: Guide overview stays compact and dynamically reflects CLI tree
+- **WHEN** an agent runs `invowk agent guide` or `invowk agent guide --format json`
+- **THEN** Invowk SHALL print a compact overview covering hard invariants, the edit-validate-audit-dry-run workflow, dynamically collected top-level CLI commands, exit codes, and drill-down topics without including full CUE schemas or JSON-generation instructions
+
+#### Scenario: Guide topic selection and validation
+- **WHEN** an agent passes a topic in `{runtimes, modules, config, security, cli}`
+- **THEN** Invowk SHALL render the corresponding deep-dive section accurately (including `virtual-lua` `arg`/`...` and non-sandbox invariants)
+- **AND** unknown topics or formats SHALL fail with usage exit code `2`
+
+#### Scenario: Schema subcommand prints index or verbatim embedded CUE schema
+- **WHEN** an agent runs `invowk agent schema` without arguments
+- **THEN** Invowk SHALL print an index of `invowkfile`, `invowkmod`, and `config`
+- **AND** when given one target (`invowkfile`, `invowkmod`, or `config`), Invowk SHALL output the verbatim embedded `.cue` schema (or JSON `SchemaDocument` with `--format json`)
+
+#### Scenario: Audit prompt subcommand prints security audit prompt and findings schema
+- **WHEN** an agent runs `invowk agent audit prompt` or `invowk agent audit prompt --format json`
+- **THEN** Invowk SHALL output the embedded `invowk audit --llm` system prompt and, in JSON mode, its structured findings JSON schema
 
 ### Requirement: Command create requires caller supplied identity
 Invowk SHALL require `invowk agent cmd create <name> [description...]` and SHALL use `<name>` as the generated command's durable identity.
@@ -247,9 +272,10 @@ Invowk SHALL render module-authoring prompts and schemas that describe create, c
 - **WHEN** a user runs `invowk agent mod prompt`
 - **THEN** Invowk SHALL print module-authoring prompt guidance that describes the supported create, change, and remove operation contracts
 
-#### Scenario: Module prompt JSON includes module schemas
-- **WHEN** a user runs `invowk agent mod prompt create --format json`
-- **THEN** Invowk SHALL print JSON containing the operation name, system prompt text, `invowkmod.cue` schema, `invowkfile.cue` schema, and the expected response schema when the operation uses an LLM response
+#### Scenario: Module prompt JSON includes deduplicated module schemas
+- **WHEN** a user runs `invowk agent mod prompt --format json`
+- **THEN** Invowk SHALL print a `PromptCatalog` containing shared `schemas` once at the top level and per-operation `operations` without duplicating full schema strings per operation
+- **AND** single-operation `invowk agent mod prompt create --format json` SHALL return one self-contained `PromptDocument` containing `invowkmod.cue` and `invowkfile.cue` schemas and the expected `response_schema`
 
 ### Requirement: Documentation and tests reflect clean break
 Invowk SHALL update user documentation, agent-facing review references, diagrams, and automated tests to match the new authoring contract.

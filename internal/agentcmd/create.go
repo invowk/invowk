@@ -12,8 +12,14 @@ import (
 	"regexp"
 	"strings"
 
+	"cuelang.org/go/cue/ast"
+	"cuelang.org/go/cue/parser"
+
+	"github.com/invowk/invowk/internal/app/modulesync"
 	"github.com/invowk/invowk/internal/llm"
+	"github.com/invowk/invowk/pkg/fspath"
 	"github.com/invowk/invowk/pkg/invowkfile"
+	"github.com/invowk/invowk/pkg/types"
 )
 
 const (
@@ -37,6 +43,8 @@ type (
 		// RepairAttempts is the number of validation-feedback retries after the
 		// initial generation attempt. Zero uses the default bounded retry count.
 		RepairAttempts int
+		// EditLocks serializes writes against concurrent module/agent edits when set.
+		EditLocks modulesync.EditLocks
 	}
 
 	// ChangeOptions configures LLM-assisted command changes.
@@ -51,6 +59,8 @@ type (
 		// RepairAttempts is the number of validation-feedback retries after the
 		// initial generation attempt. Zero uses the default bounded retry count.
 		RepairAttempts int
+		// EditLocks serializes writes against concurrent module/agent edits when set.
+		EditLocks modulesync.EditLocks
 	}
 
 	// RemoveOptions configures deterministic command removal.
@@ -58,6 +68,7 @@ type (
 		Name       invowkfile.CommandName
 		TargetPath string
 		DryRun     bool
+		EditLocks  modulesync.EditLocks
 	}
 
 	// CommandResult contains the validated command and resulting file content.
@@ -120,6 +131,11 @@ func CreateCommand(ctx context.Context, opts CreateOptions) (*CreateResult, erro
 	if err != nil {
 		return nil, err
 	}
+	if exists && strings.TrimSpace(existing) != "" {
+		if _, parseErr := parseInvowkfileForTarget(existing, targetPath); parseErr != nil {
+			return nil, fmt.Errorf("validate existing %s: %w", targetPath, parseErr)
+		}
+	}
 
 	if _, found, findErr := FindCommandCUE(existing, targetPath, opts.Name); findErr != nil {
 		return nil, findErr
@@ -149,13 +165,8 @@ func CreateCommand(ctx context.Context, opts CreateOptions) (*CreateResult, erro
 		result.Diff = BuildUnifiedDiff(targetPath, existing, result.Content, exists)
 		return result, nil
 	}
-	if targetDir := filepath.Dir(targetPath); targetDir != "." {
-		if err := os.MkdirAll(targetDir, 0o755); err != nil {
-			return nil, fmt.Errorf("create target directory: %w", err)
-		}
-	}
-	if err := os.WriteFile(targetPath, []byte(result.Content), 0o644); err != nil {
-		return nil, fmt.Errorf("write %s: %w", targetPath, err)
+	if err := writeInvowkfileSafe(ctx, opts.EditLocks, targetPath, existing, exists, result.Content); err != nil {
+		return nil, err
 	}
 
 	return result, nil
@@ -183,6 +194,11 @@ func ChangeCommand(ctx context.Context, opts ChangeOptions) (*ChangeResult, erro
 	}
 	if !exists {
 		return nil, fmt.Errorf("command %q does not exist in %s; use `invowk agent cmd create %s` to add it", opts.Name, targetPath, opts.Name)
+	}
+	if strings.TrimSpace(existing) != "" {
+		if _, parseErr := parseInvowkfileForTarget(existing, targetPath); parseErr != nil {
+			return nil, fmt.Errorf("validate existing %s: %w", targetPath, parseErr)
+		}
 	}
 
 	existingCommand, found, err := FindCommandCUE(existing, targetPath, opts.Name)
@@ -216,8 +232,8 @@ func ChangeCommand(ctx context.Context, opts ChangeOptions) (*ChangeResult, erro
 		result.Diff = BuildUnifiedDiff(targetPath, existing, result.Content, exists)
 		return result, nil
 	}
-	if err := os.WriteFile(targetPath, []byte(result.Content), 0o644); err != nil {
-		return nil, fmt.Errorf("write %s: %w", targetPath, err)
+	if err := writeInvowkfileSafe(ctx, opts.EditLocks, targetPath, existing, exists, result.Content); err != nil {
+		return nil, err
 	}
 
 	return result, nil
@@ -262,12 +278,8 @@ func RemoveCommand(ctx context.Context, opts RemoveOptions) (*RemoveResult, erro
 		result.Diff = BuildUnifiedDiff(targetPath, existing, content, exists)
 		return result, nil
 	}
-	if content == "" {
-		if err := os.Remove(targetPath); err != nil && !os.IsNotExist(err) {
-			return nil, fmt.Errorf("remove empty %s: %w", targetPath, err)
-		}
-	} else if err := os.WriteFile(targetPath, []byte(content), 0o644); err != nil {
-		return nil, fmt.Errorf("write %s: %w", targetPath, err)
+	if err := applyInvowkfileRemovalSafe(ctx, opts.EditLocks, targetPath, existing, content); err != nil {
+		return nil, err
 	}
 	return result, nil
 }
@@ -400,7 +412,7 @@ func (opts commandGenerationOptions) resultFromResponse(raw string) (*CommandRes
 		return nil, err
 	}
 
-	command, commandCUE, err := ValidateCommandCUE(resp.CommandCUE)
+	command, commandCUE, err := ValidateCommandCUEInModule(resp.CommandCUE, detectModuleDirForInvowkfile(opts.TargetPath))
 	if err != nil {
 		return nil, err
 	}
@@ -465,13 +477,24 @@ func ParseGenerationResponse(raw string) (generationResponse, error) {
 	return generationResponse{}, errors.New("could not extract generated command JSON")
 }
 
-// ValidateCommandCUE validates that commandCUE is exactly one command object.
+// ValidateCommandCUE validates that commandCUE is exactly one standalone command object.
 func ValidateCommandCUE(commandCUE string) (invowkfile.Command, string, error) {
+	return ValidateCommandCUEInModule(commandCUE, "")
+}
+
+// ValidateCommandCUEInModule validates that commandCUE is exactly one command
+// object, passing modulePath so module-scoped script.file commands validate.
+func ValidateCommandCUEInModule(commandCUE string, modulePath types.FilesystemPath) (invowkfile.Command, string, error) {
 	commandCUE = strings.TrimSpace(commandCUE)
 	if commandCUE == "" {
 		return invowkfile.Command{}, "", errors.New("command_cue is empty")
 	}
-	if strings.Contains(commandCUE, "cmds:") {
+
+	expr, err := parser.ParseExpr(generatedCommandPath, commandCUE)
+	if err != nil {
+		return invowkfile.Command{}, "", fmt.Errorf("parse generated command: %w", err)
+	}
+	if hasTopLevelCmdsField(expr) {
 		return invowkfile.Command{}, "", errors.New("command_cue must be one command object, not a cmds list")
 	}
 
@@ -481,7 +504,12 @@ func ValidateCommandCUE(commandCUE string) (invowkfile.Command, string, error) {
 	}
 
 	wrapped := wrapCommandObject(formatted)
-	inv, err := invowkfile.ParseBytes([]byte(wrapped), generatedCommandPath)
+	var inv *invowkfile.Invowkfile
+	if modulePath != "" {
+		inv, err = invowkfile.ParseBytesInModule([]byte(wrapped), generatedCommandPath, modulePath)
+	} else {
+		inv, err = invowkfile.ParseBytes([]byte(wrapped), generatedCommandPath)
+	}
 	if err != nil {
 		return invowkfile.Command{}, "", fmt.Errorf("validate generated command: %w", err)
 	}
@@ -489,6 +517,133 @@ func ValidateCommandCUE(commandCUE string) (invowkfile.Command, string, error) {
 		return invowkfile.Command{}, "", fmt.Errorf("generated %d commands; expected exactly 1", len(inv.Commands))
 	}
 	return inv.Commands[0], formatted, nil
+}
+
+func hasTopLevelCmdsField(expr ast.Expr) bool {
+	structLit, ok := expr.(*ast.StructLit)
+	if !ok {
+		return false
+	}
+	for _, decl := range structLit.Elts {
+		field, isField := decl.(*ast.Field)
+		if !isField {
+			continue
+		}
+		label, _, err := ast.LabelName(field.Label)
+		if err == nil && label == cmdsFieldName {
+			return true
+		}
+	}
+	return false
+}
+
+func writeInvowkfileSafe(ctx context.Context, locks modulesync.EditLocks, targetPath, expected string, expectedExists bool, content string) (err error) {
+	unlock, err := lockTargetProjectIfConfigured(ctx, locks, targetPath)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if unlockErr := unlock(); unlockErr != nil {
+			err = errors.Join(err, unlockErr)
+		}
+	}()
+
+	return writeInvowkfileSafeLocked(locks, targetPath, expected, expectedExists, content)
+}
+
+func writeInvowkfileSafeLocked(locks modulesync.EditLocks, targetPath, expected string, expectedExists bool, content string) error {
+	if targetDir := filepath.Dir(targetPath); targetDir != "." {
+		if err := os.MkdirAll(targetDir, 0o755); err != nil {
+			return fmt.Errorf("create target directory: %w", err)
+		}
+	}
+	target, err := fspath.InspectWritableTarget(targetPath)
+	if err != nil {
+		return fmt.Errorf("write %s: %w", targetPath, err)
+	}
+	if err := verifyExpectedInvowkfileLocked(locks, targetPath, expected, expectedExists); err != nil {
+		return err
+	}
+	perm := moduleFilePerm
+	if target.Exists {
+		perm = target.Perm
+	}
+	if err := fspath.AtomicWriteFile(target.Path, []byte(content), perm); err != nil {
+		return fmt.Errorf("write %s: %w", targetPath, err)
+	}
+	return nil
+}
+
+func applyInvowkfileRemovalSafe(ctx context.Context, locks modulesync.EditLocks, targetPath, expected, content string) (err error) {
+	unlock, err := lockTargetProjectIfConfigured(ctx, locks, targetPath)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if unlockErr := unlock(); unlockErr != nil {
+			err = errors.Join(err, unlockErr)
+		}
+	}()
+
+	if content != "" {
+		return writeInvowkfileSafeLocked(locks, targetPath, expected, true, content)
+	}
+	target, err := fspath.InspectWritableTarget(targetPath)
+	if err != nil {
+		return fmt.Errorf("remove empty %s: %w", targetPath, err)
+	}
+	if target.WasSymlink {
+		return fmt.Errorf("refusing to remove symlinked invowkfile %s", targetPath)
+	}
+	if err := verifyExpectedInvowkfileLocked(locks, targetPath, expected, true); err != nil {
+		return err
+	}
+	if err := os.Remove(targetPath); err != nil && !os.IsNotExist(err) {
+		return fmt.Errorf("remove empty %s: %w", targetPath, err)
+	}
+	return nil
+}
+
+func verifyExpectedInvowkfileLocked(locks modulesync.EditLocks, targetPath, expected string, expectedExists bool) error {
+	if locks.Locker == nil {
+		return nil
+	}
+	current, exists, readErr := readTarget(targetPath)
+	if readErr != nil {
+		return readErr
+	}
+	if exists != expectedExists || current != expected {
+		return fmt.Errorf("%s changed concurrently while the operation ran; nothing was written; run the command again", targetPath)
+	}
+	return nil
+}
+
+func lockTargetProjectIfConfigured(ctx context.Context, locks modulesync.EditLocks, targetPath string) (func() error, error) {
+	if locks.Locker == nil {
+		return func() error { return nil }, nil
+	}
+	absTarget, err := filepath.Abs(targetPath)
+	if err != nil {
+		return nil, fmt.Errorf("resolve %s for project lock: %w", targetPath, err)
+	}
+	projectDir := filepath.Dir(absTarget)
+	if mkdirErr := os.MkdirAll(projectDir, 0o755); mkdirErr != nil {
+		return nil, fmt.Errorf("create project directory %s for lock: %w", projectDir, mkdirErr)
+	}
+	resolver, err := modulesync.NewResolver(types.FilesystemPath(projectDir), "", modulesync.WithEditLocks(locks)) //goplint:ignore -- project directory resolved from targetPath.
+	if err != nil {
+		return nil, fmt.Errorf("prepare the project lock of %s: %w", projectDir, err)
+	}
+	unlock, err := resolver.LockProject(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("take the project lock of %s: %w", projectDir, err)
+	}
+	return func() error {
+		if unlockErr := unlock(); unlockErr != nil {
+			return fmt.Errorf("release the project lock of %s: %w", projectDir, unlockErr)
+		}
+		return nil
+	}, nil
 }
 
 func validateGenerationResponse(resp generationResponse) (generationResponse, error) {
@@ -499,12 +654,16 @@ func validateGenerationResponse(resp generationResponse) (generationResponse, er
 }
 
 func readTarget(path string) (content string, exists bool, err error) {
-	data, err := os.ReadFile(path)
-	if err == nil {
-		return string(data), true, nil
+	target, err := fspath.InspectWritableTarget(path)
+	if err != nil {
+		return "", false, fmt.Errorf("read %s: %w", path, err)
 	}
-	if os.IsNotExist(err) {
+	if !target.Exists {
 		return "", false, nil
 	}
-	return "", false, fmt.Errorf("read %s: %w", path, err)
+	data, err := os.ReadFile(target.Path)
+	if err != nil {
+		return "", false, fmt.Errorf("read %s: %w", path, err)
+	}
+	return string(data), true, nil
 }
