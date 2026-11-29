@@ -15,14 +15,14 @@ Dependências de caminho de arquivo verificam se arquivos ou diretórios necess�
 Se o arquivo não existir:
 
 ```
-✗ Dependencies not satisfied
+✗ Dependencies not satisfied!
 
-Command 'build' has unmet dependencies:
+Cannot run command 'build' because some dependencies are missing.
 
-Missing Files:
-  • go.mod - file not found
+Missing or Inaccessible Files:
+  • go.mod: path does not exist
 
-Ensure the required files exist and try again.
+Fix the missing dependencies and try again, or update your invowkfile to remove unnecessary ones.
 ```
 
 ## Alternativas (Semântica OU)
@@ -112,19 +112,17 @@ Use múltiplas implementações para caminhos específicos de plataforma:
 Mensagens de erro claras para arquivos faltando:
 
 ```
-✗ Dependencies not satisfied
+✗ Dependencies not satisfied!
 
-Command 'build' has unmet dependencies:
+Cannot run command 'build' because some dependencies are missing.
 
-Missing Files:
-  • go.mod - file not found
-  • node_modules - directory not found
+Missing or Inaccessible Files:
+  • go.mod: path does not exist
+  • node_modules: path does not exist
+  • ./scripts/deploy.sh: missing permissions: execute
+  • ./output: missing permissions: write
 
-Permission Issues:
-  • ./scripts/deploy.sh - not executable
-  • ./output - not writable
-
-Ensure the required files exist with proper permissions and try again.
+Fix the missing dependencies and try again, or update your invowkfile to remove unnecessary ones.
 ```
 
 ## Melhores Práticas

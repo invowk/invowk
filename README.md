@@ -837,8 +837,8 @@ depends_on: {
 | Property | Required | Description |
 |----------|----------|-------------|
 | `name` | Yes | Identifier for error messages |
-| `script.content` | Yes | Inline script content to execute for validation |
-| `script.file` | Module only | Script file contained in the source invowkmod |
+| `script.content` | One of `content`/`file` | Inline script content to execute for validation (mutually exclusive with `script.file`) |
+| `script.file` | Module only (exclusive) | Script file contained in the source invowkmod (mutually exclusive with `script.content`) |
 | `expected_code` | No | Expected exit code (default: 0) |
 | `expected_output` | No | Regex pattern to match against script output |
 
@@ -1266,7 +1266,7 @@ Arguments:
 
 USAGE
 
-  invowk cmd deploy <env> ... [replicas] [services] [--flags]
+  invowk cmd deploy <env> [replicas] [services]... [--flags]
 ```
 
 ### Environment Variable Naming
@@ -2686,6 +2686,8 @@ container: {
   // TUI server bind for interactive container runs: "restricted" (default) or
   // "all-interfaces" (pre-v0.17.0 wide bind, with a warning at every run)
   tui_server_bind: "restricted"
+  // SELinux volume labeling for container mounts: "enabled" (default) or "disabled"
+  selinux_labeling: "enabled"
 }
 
 // UI options
@@ -2904,7 +2906,7 @@ Invowk uses four exit-code classes, so wrappers, CI jobs and service managers ca
 | `0` | Success. A bare command group (`invowk module`, `invowk cmd test`) prints its help and exits `0`. |
 | `N` | A user command ran and exited with its own non-zero status `N`, forwarded unchanged for every runtime. |
 | `128 + signal` | On Unix, Invowk terminated after receiving a trapped termination signal (`129` `SIGHUP`, `130` `SIGINT`, `143` `SIGTERM`), after bounded cleanup of child process groups, temp scripts, and ephemeral containers. |
-| `2` | Invowk rejected the command line before running any user command code: an unknown flag or command (including a typo under a command group, whose subcommands are listed on stderr), a bad flag value, a missing required flag or a wrong argument count, an unknown or ambiguous command name or source, a malformed source name such as a path (`@./m.invowkmod`), failed declared-argument or flag validation, an invalid reserved `--ivk-*` value (for example `--ivk-color=bogus` or `--ivk-env-var` without `KEY=`), an invalid `invowk completion` `--alias`/`--prefix` (or `--prefix` without `--alias`), an `invowk agent` error detected from the command line alone, or a conflict decided by flags and environment variables alone (an invalid `INVOWK_NO_CWD`, `--ivk-watch` with `--ivk-dry-run`, `config set` while an explicit config source is active, `agent cmd ... --verify` under `--ivk-no-cwd` or a non-default `--file`, or `agent mod ... --verify` under `--ivk-no-cwd`). |
+| `2` | Invowk rejected the command line before running any user command code: an unknown flag or command (including a typo under a command group, whose subcommands are listed on stderr), a bad flag value, a missing required flag or a wrong argument count, an unknown or ambiguous command name or source, a malformed source name such as a path (`@./m.invowkmod`), failed declared-argument or flag validation, an invalid reserved `--ivk-*` value (for example `--ivk-color=bogus` or `--ivk-env-var` without `KEY=`), an invalid `invowk completion` `--alias`/`--prefix` (or `--prefix` without `--alias`), an `invowk agent` error detected from the command line alone, or a conflict decided by flags and environment variables alone (an invalid `INVOWK_NO_CWD`, `--ivk-watch` with `--ivk-dry-run`, `config set` while an explicit config source is active, or `agent cmd ... --verify` under `--ivk-no-cwd` or a non-default `--file`). |
 | `1` | Invowk itself failed for any other reason, including a missing or invalid config file named by `--ivk-config` or `INVOWK_CONFIG`, discovery and invowkfile errors (including a current-directory `./invowkfile.cue` or `./*.invowkmod` that fails parse, schema, or `invowk_version` validation while `--ivk-no-cwd` is off — which aborts `invowk cmd` immediately with its real error — and a command that is not found while a non-current-directory invowkfile or module was skipped; the error names the skipped sources, and a miss inside an `@source` that loaded still exits `2`), unsatisfied `depends_on` checks, an unavailable container engine, explicit command timeouts (`timeout`) and non-signal cancellations, and `invowk agent` failures that need files, the config or an LLM. |
 
 Per-command exceptions: `invowk audit` exits `0` clean, `1` for findings and `2` for scan, configuration or command-line errors ([details](#exit-codes-1)); `invowk tui confirm` exits `1` when the user declines; `invowk tui spin` exits with the wrapped command's code, and `1` when cancelled with Ctrl+C, when a signal ended the command, or when it was still running 15 seconds after it was stopped; `invowk validate` exits `1` when validation finds errors.
@@ -3209,7 +3211,7 @@ The audit scanner runs 9 built-in security checkers concurrently:
 | **Script** | execution, path-traversal, obfuscation | Remote code execution (`curl \| bash`), path traversal (`../`), base64 obfuscation, eval patterns, hex sequences |
 | **Lua** | execution, exfiltration, path-traversal | Disabled virtual-lua API references, sensitive environment reads, wildcard or network-capable host binary allowances, broad virtual filesystem exposure |
 | **Network** | execution, exfiltration | Reverse shells, DNS exfiltration, encoded URLs, suspicious network commands |
-| **Environment** | exfiltration | Risky `env_inherit_mode: "all"`, unset native/virtual-sh `env_inherit_mode` defaults that inherit all host variables, sensitive variable access (AWS keys, tokens, passwords), credential extraction patterns |
+| **Environment** | exfiltration | Risky `env_inherit_mode: "all"`, unset native/virtual-sh/virtual-lua `env_inherit_mode` defaults that inherit all host variables, sensitive variable access (AWS keys, tokens, passwords), credential extraction patterns |
 | **Lock File** | integrity | Hash mismatches, orphaned/missing entries, ambiguous entries, lock-file version format issues, tamper detection |
 | **Symlink** | path-traversal | Any symlink in a module directory, symlinks pointing outside module boundaries, symlink chains, dangling or unreadable symlinks, incomplete directory walks |
 | **Module Metadata** | trust | Typosquatting detection (Levenshtein distance), excessive fan-out, missing version pins, undeclared transitive dependencies, vendored modules missing from `requires`, module invowkfile parse failures, global module trust |

@@ -15,14 +15,14 @@ Verificações personalizadas permitem que você escreva scripts de validação 
 Se a verificação falhar:
 
 ```
-✗ Dependencies not satisfied
+✗ Dependencies not satisfied!
 
-Command 'build' has unmet dependencies:
+Cannot run command 'build' because some dependencies are missing.
 
 Failed Custom Checks:
-  • go-version - check script returned non-zero exit code
+  • go-version - check script returned exit code 1, expected 0
 
-Ensure all requirements are met and try again.
+Fix the missing dependencies and try again, or update your invowkfile to remove unnecessary ones.
 ```
 
 ## Propriedades da Verificação
@@ -30,8 +30,8 @@ Ensure all requirements are met and try again.
 | Propriedade | Obrigatória | Descrição |
 |-------------|-------------|-----------|
 | `name` | Sim | Identificador para mensagens de erro |
-| `script.content` | Sim | Conteúdo inline do script a executar para a verificação |
-| `script.file` | Somente módulo | Arquivo de script contido no invowkmod de origem |
+| `script.content` | Um de `content`/`file` | Conteúdo inline do script a executar para a verificação (mutuamente exclusivo com `script.file`) |
+| `script.file` | Somente módulo (exclusivo) | Arquivo de script contido no invowkmod de origem (mutuamente exclusivo com `script.content`) |
 | `script.interpreter` | Não | Interpretador para o conteúdo resolvido do script; por padrão usa detecção por shebang e depois o shell mvdan/sh embutido para verificações no host |
 | `expected_code` | Não | Código de saída esperado (padrão: 0) |
 | `expected_output` | Não | Padrão regex para corresponder à saída |

@@ -179,14 +179,14 @@ export const dependenciesSnippets = {
     language: 'text',
     code: `$ invowk cmd build
 
-✗ Dependencies not satisfied
+✗ Dependencies not satisfied!
 
-Command 'build' has unmet dependencies:
+Cannot run command 'build' because some dependencies are missing.
 
 Missing Tools:
   • go - not found in PATH
 
-Install the missing tools and try again.`,
+Fix the missing dependencies and try again, or update your invowkfile to remove unnecessary ones.`,
   },
 
   'dependencies/basic-syntax': {
@@ -329,21 +329,21 @@ cmds: [
 
   'dependencies/error-output': {
     language: 'text',
-    code: `✗ Dependencies not satisfied
+    code: `✗ Dependencies not satisfied!
 
-Command 'deploy' has unmet dependencies:
+Cannot run command 'deploy' because some dependencies are missing.
 
 Missing Tools:
   • docker - not found in PATH
   • kubectl - not found in PATH
 
-Missing Files:
-  • Dockerfile - file not found
+Missing or Inaccessible Files:
+  • Dockerfile: path does not exist
 
-Missing Environment Variables:
+Missing or Invalid Environment Variables:
   • AWS_ACCESS_KEY_ID - not set in environment
 
-Install the missing tools and try again.`,
+Fix the missing dependencies and try again, or update your invowkfile to remove unnecessary ones.`,
   },
 
   'dependencies/overview-runtime-aware': {
