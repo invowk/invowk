@@ -122,12 +122,6 @@ REQUIRED_ESCAPED_RERUNS = 2
 RERUN_STATUSES = ("killed", "escaped", "skipped", "errored")
 RERUN_REQUIRED_KEYS = {"id", "status", "timestamp", "digest"}
 
-# A gofmt'd top-level function declaration: optional receiver (named or not,
-# pointer or not, generic or not), the name, optional type parameters, then `(`.
-# Shared with the correspondence check's receiver test.
-FUNC_DECL_RE = formal.FUNC_DECL_RE
-
-
 class PlanError(Exception):
     """A fail-closed plan, pre-flight, or triage condition."""
 
@@ -175,20 +169,23 @@ def model_rows(models: list[formal.Model], root: Path) -> list[Row]:
     ]
 
 
+def _decls_from_info(info: dict, label: str) -> list[FuncDecl]:
+    if info.get("error"):
+        raise PlanError(info["error"])
+    return [
+        FuncDecl(f["receiver"], f["name"], f["start_line"], f["end_line"])
+        for f in info.get("functions", ())
+    ]
+
+
 def function_decls(source: str) -> list[FuncDecl]:
-    """Every top-level function declaration with its line range: from the
-    `func` line to the next line that is exactly `}` (gofmt'd sources)."""
-    lines = source.splitlines()
-    decls = []
-    for match in FUNC_DECL_RE.finditer(source):
-        start = source.count("\n", 0, match.start()) + 1
-        end = next((i + 1 for i in range(start - 1, len(lines)) if lines[i] == "}"), None)
-        if lines[start - 1].rstrip().endswith("}"):
-            end = start  # a one-line function
-        if end is None:
-            raise PlanError(f"function {match['name']} at line {start} has no closing brace at column 0")
-        decls.append(FuncDecl(match["recv"] or "", match["name"], start, end))
-    return decls
+    """Every top-level function declaration with its line range from Go's AST
+    parser (tools/formalast)."""
+    try:
+        files = formal.extract_go_ast(sources={"<source>.go": source})
+    except formal.FormalError as err:
+        raise PlanError(str(err)) from err
+    return _decls_from_info(files["<source>.go"], "<source>.go")
 
 
 def split_symbol(symbol: str) -> tuple[str, str]:
@@ -302,9 +299,32 @@ def classify_rows(
 ) -> Classified:
     """`read` returns a repository-relative Go file's text (default: from
     `root`); triage --check passes a reader of the base commit."""
-    read = read or (lambda file: (root / file).read_text())
     noted = formal.characterisation_tests(rows)
     decls_by_file: dict[str, list[FuncDecl]] = {}
+    unique_files = sorted({row.file for row in rows if row.symbol not in {"", "-"}})
+    if unique_files:
+        if read is None:
+            try:
+                extracted = formal.extract_go_ast(paths=[root / file for file in unique_files])
+            except formal.FormalError as err:
+                raise PlanError(str(err)) from err
+            for file in unique_files:
+                decls_by_file[file] = _decls_from_info(extracted[str(root / file)], file)
+        else:
+            sources: dict[str, str] = {}
+            for file in unique_files:
+                text = read(file)
+                if not text.strip():
+                    decls_by_file[file] = []
+                else:
+                    sources[file] = text
+            if sources:
+                try:
+                    extracted = formal.extract_go_ast(sources=sources)
+                except formal.FormalError as err:
+                    raise PlanError(str(err)) from err
+                for file in sources:
+                    decls_by_file[file] = _decls_from_info(extracted[file], file)
     functions: dict[tuple[str, str], dict] = {}
     unbound = []
     problems = []
@@ -318,8 +338,6 @@ def classify_rows(
         if row.symbol in {"", "-"}:
             skip(row, REASON_NO_SYMBOL)
             continue
-        if row.file not in decls_by_file:
-            decls_by_file[row.file] = function_decls(read(row.file))
         try:
             decl = find_function(decls_by_file[row.file], row.symbol)
         except PlanError as err:
@@ -917,11 +935,33 @@ def anchor_problem(survivor: dict, mutator: str | None, source: Callable[[str], 
     return None
 
 
-def source_reader(root: Path) -> Callable[[str], ParsedSource | None]:
+def source_reader(root: Path, preload_files: Iterable[str] = ()) -> Callable[[str], ParsedSource | None]:
     """The current tree's parsed file, read and parsed once per file; None
     when it is missing. A file that cannot be read or that function_decls
     rejects raises PlanError on every call; its message is cached too."""
     cache: dict[str, ParsedSource | str | None] = {}
+    to_batch = sorted({f for f in preload_files if f})
+    if to_batch:
+        texts: dict[str, str] = {}
+        for file in to_batch:
+            try:
+                texts[file] = (root / file).read_text()
+            except FileNotFoundError:
+                cache[file] = None
+            except (OSError, UnicodeDecodeError) as err:
+                cache[file] = f"cannot read {file}: {err}"
+        if texts:
+            try:
+                extracted = formal.extract_go_ast(sources=texts)
+            except formal.FormalError as err:
+                for file in texts:
+                    cache[file] = f"cannot parse {file}: {err}"
+            else:
+                for file, text in texts.items():
+                    try:
+                        cache[file] = ParsedSource(text.splitlines(), _decls_from_info(extracted[file], file))
+                    except PlanError as err:
+                        cache[file] = f"cannot parse {file}: {err}"
 
     def parse(file: str) -> ParsedSource | str | None:
         try:
@@ -1314,7 +1354,10 @@ def check_triage(
     mutators = {m["id"]: m["mutator"] for m in baseline["mutants"]}
     orphan_ids = set(triage.get("orphaned_survivors", []))
     stale_ids = set(triage.get("stale_survivors", []))
-    source = source_reader(root)
+    source = source_reader(
+        root,
+        preload_files=(s.get("file", "") for s in survivors if s.get("id", "?") not in orphan_ids and s.get("file")),
+    )
     problems = {} if problems is None else problems
     for survivor in survivors:
         mutant = survivor.get("id", "?")
@@ -1986,7 +2029,10 @@ def refresh(
     # Read before anything is written: a malformed reruns file refuses here.
     reruns = read_reruns(paths.reruns)
     mutators = {m["id"]: m["mutator"] for m in baseline["mutants"]}
-    source = source_reader(root)
+    source = source_reader(
+        root,
+        preload_files=(s.get("file", "") for s in survivors if s.get("id", "?") not in orphans and s.get("file")),
+    )
 
     # Choice (design D3). Orphans are never chosen and never owned: the plan
     # does not target their row, and they carry no anchor.
@@ -2620,6 +2666,9 @@ def main(argv: list[str] | None = None) -> int:
             base = resolve_base(args.base)
             with formal.MANIFEST.open("rb") as handle:
                 head = tomllib.load(handle)
+            head_unresolved = head.get("correspondence", {}).get("unresolved_elements", [])
+            for pair in head_unresolved:
+                failures.append(f"[correspondence] unresolved_elements: must be empty; remove {pair!r}")
             rows = model_rows(models, REPO_ROOT)
             why = departure_reasons(rows, ledger.get("survivor", []), REPO_ROOT, problems,
                                     head.get("triage", {}).get("orphaned_survivors", []))
@@ -2629,7 +2678,7 @@ def main(argv: list[str] | None = None) -> int:
             base_table, base_classified = base_rows(at_base, git_reader(base))
             demoted, departed = check_base_rows(
                 rows, classify_rows(rows, REPO_ROOT, {}), base_table, base_classified,
-                head.get("correspondence", {}).get("unresolved_elements", []), base, seeds_lists(at_base))
+                head_unresolved, base, seeds_lists(at_base))
             failures += demoted
             notices += departed
             for notice in notices:

@@ -14,6 +14,7 @@ import sys
 import tempfile
 import tomllib
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from typing import NamedTuple
 from unittest import mock
@@ -120,8 +121,18 @@ class LineRangeTests(unittest.TestCase):
         self.assertEqual(decls, {"Decide": (4, 9), "Server.Stop": (11, 13), "Server.Validate": (15, 15), "Map": (17, 19)})
 
     def test_unclosed_function_fails(self) -> None:
-        with self.assertRaisesRegex(PlanError, "no closing brace"):
+        with self.assertRaisesRegex(PlanError, "expected '}'"):
             fm.function_decls("package a\n\nfunc Open() {\n\treturn\n")
+
+    def test_unformatted_nested_closures_and_multiline_signatures(self) -> None:
+        src = (
+            "//go:build linux\n\npackage a\n\ntype Box[T any] struct{}\n\n"
+            "func (b *Box[T]) Multi(\n\tx int,\n) int {\n"
+            "\tfn := func() int {\n\t\treturn x\n\t}\n"
+            "  return fn()\n  }\n"
+        )
+        decls = {d.symbol: (d.start, d.end) for d in fm.function_decls(src)}
+        self.assertEqual(decls, {"Box.Multi": (7, 14)})
 
     def test_bare_symbol_names_a_unique_method(self) -> None:
         decls = fm.function_decls(CODE)
@@ -849,7 +860,7 @@ class AnchorTests(Fixture):
             problems = [fm.anchor_problem(e, "m", source) for e in (first, second)]
         self.assertEqual(len(parsed), 1)
         for problem in problems:
-            self.assertIn("symbol unresolved: cannot parse a/a.go: function Broken", problem or "")
+            self.assertIn("symbol unresolved: cannot parse a/a.go: parse ", problem or "")
         self.write(ANCHORED)
         path = self.root / "a" / "a.go"
         path.chmod(0)
@@ -945,18 +956,37 @@ class AnchorTests(Fixture):
         self.assertEqual(self.check([good], baseline={**baseline, "digest": ""})[0], [])
 
     def test_staleness_check_is_static(self) -> None:
-        # Spec "Staleness check is static": no go toolchain, no git history,
-        # under --base too (the base manifest comes from a fake reader).
+        # Spec "Staleness check is static": no go list, no go test, no mutation,
+        # no git history, under --base too (the base manifest comes from a fake reader).
         stale = self.entry("\tif x > 0 {\n", "\tif x <= 0 {\n")
         self.write(ANCHORED.replace("if x > 0 {", "if x > 1 {"))
         calls: list = []
+        real_run = fm.subprocess.run
+        real_popen = fm.subprocess.Popen
+
+        def is_formalast(cmd: list) -> bool:
+            return len(cmd) >= 3 and cmd[1] == "run" and cmd[2] == "./tools/formalast"
+
+        def record_run(*args, **kwargs):
+            cmd = list(args[0] if args else kwargs.get("args") or ())
+            if is_formalast(cmd):
+                return real_run(*args, **kwargs)
+            calls.append(cmd)
+            raise AssertionError(f"subprocess called: {calls[-1]}")
+
+        def record_popen(*args, **kwargs):
+            cmd = list(args[0] if args else kwargs.get("args") or ())
+            if is_formalast(cmd):
+                return real_popen(*args, **kwargs)
+            calls.append(cmd)
+            raise AssertionError(f"subprocess called: {calls[-1]}")
 
         def record(*args, **kwargs):
             calls.append(args[0] if args else kwargs.get("args"))
             raise AssertionError(f"subprocess called: {calls[-1]}")
 
-        with mock.patch.object(fm.subprocess, "run", record), mock.patch.object(fm.subprocess, "check_output", record), \
-                mock.patch.object(fm.subprocess, "Popen", record), mock.patch.object(fm, "git", record):
+        with mock.patch.object(fm.subprocess, "run", record_run), mock.patch.object(fm.subprocess, "check_output", record), \
+                mock.patch.object(fm.subprocess, "Popen", record_popen), mock.patch.object(fm, "git", record):
             failures, _ = self.check([stale])
             base = fm.base_manifest("deadbeef", read=lambda _path: b"[triage]\nbinding_gaps = []\n"
                                                                    b"orphaned_survivors = []\nstale_survivors = []\n"
@@ -965,56 +995,6 @@ class AnchorTests(Fixture):
         self.assertEqual(calls, [])
         self.assertEqual(growth, [])
         self.assertIn("mutated code gone", failures[0])
-
-
-# The orphaned survivors [triage] was seeded with (design D13): Auth 8,
-# unpackRejectsEscape 12.
-SEEDED_ORPHANS = frozenset({
-    "0087737c1ae08d3106d06a71d0eaab0d",
-    "055592d8fb48880e3cec2f0f21679428",
-    "0d72f8e69406dac5a30eb88c7a955e26",
-    "1f1be72781b132d18a6f35b6a077ca53",
-    "2de0ff368b4ec4304fb411c5ecd36cdb",
-    "3112938aeab6d1eb0a0a4b90093ff80c",
-    "31687863358bee2bcacc7fd033e1ea8a",
-    "3400d9b396a91b8413668bbf8b19a187",
-    "6e8e1d2b4a92cf5fbf66a526e76ec5d9",
-    "6eaf43027e4018d328f1944f43e6c97f",
-    "818a97aa16a5f2c663ff0af7e73dd31c",
-    "a868872863e2850ee3eca2c336357194",
-    "b5880e7045570180d24594779fc7068b",
-    "b9ecd73a79f914165b1d166d467b28ae",
-    "c57132fb392fb58cb0ef6ce95419fe90",
-    "d16e0f309258355c0702e36be46da2eb",
-    "dec0a3c2cc8cce45245ea6f8a700a4ef",
-    "e5c9979e40913a5114cd855ff51ae787",
-    "e6063b43d56b74bd35d1775902931352",
-    "f2e95d83a50df58bb02a21dcabf4f400",
-})
-
-
-# The binding gaps [triage] was seeded with (design D13, decision 15): 19.
-SEEDED_BINDING_GAPS = frozenset({
-    ('AtomicWrite', 'caller', 'LockFile.Save'),
-    ('ConcurrentModuleEdits', 'Restore', 'fileSnapshot.restore'),
-    ('ConcurrentModuleEdits', 'SyncProg', 'SyncModule'),
-    ('ConcurrentModuleEdits', 'TidyProg', 'TidyModule'),
-    ('ConcurrentModuleEdits', 'UpdateProg', 'UpdateModule'),
-    ('ConcurrentModuleEdits', 'VendorRemove, VendorCopy', 'VendorModules'),
-    ('ConcurrentModuleEdits', 'WriteMod add', 'AddRequirement'),
-    ('ConcurrentModuleEdits', 'WriteMod remove', 'RemoveRequirement'),
-    ('DependencyClosure', 'Mod.key', 'ModuleRef.Key'),
-    ('DependencyClosure', 'resolved', 'Resolver.resolveAll'),
-    ('HostCallbackToken', 'Auth', 'Server.ValidateToken'),
-    ('HostCallbackToken', 'End paths', 'ContainerRuntime.prepareContainerExecution'),
-    ('LockIdentity', 'v2Parse', 'parseLockFile'),
-    ('ModulePathContainment', 'ValidateScriptPath', 'ValidateScriptPath'),
-    ('ModulePathContainment', 'checkSymlinkSafety', 'checkSymlinkSafety'),
-    ('ModulePathContainment', 'unpackRejectsEscape', 'validateDestinationPath'),
-    ('ScopeConstruction', 'modUnlessExplicit', 'CheckModuleCollisions'),
-    ('ScopeConstruction', 'moduleSourcesHaveIDs', 'moduleIdentityFor'),
-    ('ScopeConstruction', 'srcUnique', 'CheckModuleCollisions'),
-})
 
 
 class UnplannedTests(Fixture):
@@ -1360,34 +1340,27 @@ class RepositoryTests(unittest.TestCase):
         # base comparison is the formal lane's `Triage lists` step.
         self.assertEqual(fm.main(["triage", "--check", "--base", "HEAD"]), 0)
 
-    def test_triage_lists_only_shrink(self) -> None:
-        # Seeded on 2026-11-14 with 19 binding gaps and 20 orphans (design
-        # D13); a committed list may lose entries but never gain one.
+    def test_triage_lists_and_unresolved_elements_are_empty(self) -> None:
         triage = formal.load_triage()
-        self.assertLessEqual({(r["model"], r["element"], r["symbol"]) for r in triage["binding_gaps"]}, SEEDED_BINDING_GAPS)
-        self.assertEqual(len(SEEDED_BINDING_GAPS), 19)
-        self.assertEqual(len(SEEDED_ORPHANS), 20)
-        self.assertLessEqual(set(triage["orphaned_survivors"]), SEEDED_ORPHANS)
-        # Seeded empty on 2026-11-19 (refresh-anchors-mutation-ledger D5): the
-        # fresh run anchored every survivor outside the refresh and the orphans.
+        self.assertEqual(triage["binding_gaps"], [])
+        self.assertEqual(triage["orphaned_survivors"], [])
         self.assertEqual(triage["stale_survivors"], [])
+        self.assertEqual(formal.load_unresolved_elements(), [])
 
-    def test_removing_a_listed_entry_fails(self) -> None:
-        _tools, models = formal.load_manifest()
-        triage = formal.load_triage()
-        with fm.LEDGER.open("rb") as handle:
-            ledger = fm.tomllib.load(handle)
-        baseline = fm.read_baseline(fm.BASELINE)
-        reruns = fm.read_reruns(fm.RERUNS)
-        for part in ("binding_gaps", "orphaned_survivors"):
-            with self.subTest(part=part):
-                shrunk = {**triage, part: triage[part][1:]}
-                failures = fm.check_triage(baseline, ledger, reruns, models, triage=shrunk)
-                # An orphan that leaves the list loses its anchor exemption too.
-                self.assertEqual(len(failures), 2 if part == "orphaned_survivors" else 1, failures)
-                self.assertIn("is not listed", failures[0])
-                if part == "orphaned_survivors":
-                    self.assertIn("unanchored: removed and added are required", failures[1])
+    def test_non_empty_unresolved_elements_fails_triage_cli(self) -> None:
+        manifest_text = formal.MANIFEST.read_text().replace(
+            'unresolved_elements = []',
+            'unresolved_elements = ["DependencyClosure: missingEl"]',
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            fake_manifest = Path(tmpdir) / "manifest.toml"
+            fake_manifest.write_text(manifest_text)
+            buf = io.StringIO()
+            with mock.patch.object(formal, "MANIFEST", fake_manifest), redirect_stdout(buf):
+                code = fm.main(["triage", "--check", "--base", "HEAD"])
+            self.assertEqual(code, 1)
+            self.assertIn("[correspondence] unresolved_elements: must be empty; remove 'DependencyClosure: missingEl'",
+                          buf.getvalue())
 
     def test_repository_plan_generates(self) -> None:
         _tools, models = formal.load_manifest()

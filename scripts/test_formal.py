@@ -561,7 +561,21 @@ class ToolAndCorrespondenceTests(CorrespondenceFixture):
 
     def test_completeness_ignores_other_test_files(self) -> None:
         (self.root / "plain_test.go").write_text("package x\n\nfunc TestUnrelated(t *testing.T) {}\n")
+        (self.root / "native_prop_test.go").write_text(
+            "package x\n\nimport \"pgregory.net/rapid\"\n\nfunc TestPropUnrelated(t *testing.T) { _ = rapid.Bool }\n"
+        )
         self.assertEqual(self.check("// | e | `RealSymbol` | `code.go` | TestBinding | - |\n"), [])
+
+    def test_correspondence_handles_build_tags_multiline_generics_and_parse_errors(self) -> None:
+        (self.root / "tagged.go").write_text(
+            "//go:build windows\n\npackage x\n\ntype Box[T any] struct{}\n\n"
+            "func (\n\tb *Box[T],\n) Check(\n\ta int,\n) bool {\n\tfn := func() bool { return a > 0 }\n\treturn fn()\n}\n"
+        )
+        self.assertEqual(self.check("// | e | `Box.Check` | `tagged.go` | TestBinding | - |\n"), [])
+        (self.root / "broken.go").write_text("package x\n\nfunc Broken() {\n")
+        failures = self.check("// | e | `Broken` | `broken.go` | TestBinding | - |\n")
+        self.assertEqual(len(failures), 1)
+        self.assertIn("cannot parse broken.go", failures[0])
 
     def test_completeness_rejects_a_harness_outside_a_trace_suite(self) -> None:
         (self.root / "pkg").mkdir()
@@ -618,16 +632,17 @@ class ElementCheckTests(CorrespondenceFixture):
         # A whole word only: `e` does not resolve against `pre`.
         self.assertTrue(self.elements("// | e | `RealSymbol` | `code.go` | TestBinding | - |\n", "pred pre {}\n"))
 
-    def test_listed_row_is_reported_not_failed(self) -> None:
+    def test_any_unresolved_entry_fails_even_when_listed(self) -> None:
         rows = "// | gone | `RealSymbol` | `code.go` | TestBinding | - |\n" * 2
-        self.assertEqual(self.elements(rows, "pred e {}\n", ["M: gone"]), [])
+        failures = self.elements(rows, "pred e {}\n", ["M: gone"])
+        self.assertIn("[correspondence] unresolved_elements: must be empty; remove 'M: gone' and fix the row", failures)
 
     def test_stale_and_dangling_entries_fail(self) -> None:
         row = "// | e | `RealSymbol` | `code.go` | TestBinding | - |\n"
         self.assertEqual(self.elements(row, "pred e {}\n", ["M: e"]),
-                         ["[correspondence] unresolved_elements: stale entry 'M: e' now resolves; remove it"])
+                         ["[correspondence] unresolved_elements: must be empty; stale entry 'M: e' now resolves; remove it"])
         self.assertEqual(self.elements(row, "pred e {}\n", ["M: nothing"]),
-                         ["[correspondence] unresolved_elements: stale entry 'M: nothing' names no correspondence row"])
+                         ["[correspondence] unresolved_elements: must be empty; stale entry 'M: nothing' names no correspondence row"])
 
     def test_unknown_correspondence_key_and_malformed_list(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -643,24 +658,6 @@ class ElementCheckTests(CorrespondenceFixture):
             path.write_text(MANIFEST_HEAD + '[correspondence]\nunresolved_elements = ["M: x", "M: x"]\n')
             with self.assertRaisesRegex(FormalError, "duplicate entries"):
                 formal.load_unresolved_elements(path)
-
-
-# The pairs listed when the element check was introduced (2026-11-14). The
-# list only shrinks: a pair outside this set must never be added.
-SEEDED_UNRESOLVED_ELEMENTS = frozenset({
-    "LockIdentity: evaluation", "Serverbase: State", "AtomicWrite: steps", "AtomicWrite: cleanup",
-    "AtomicWrite: caller", "HostCallbackToken: Generate", "HostCallbackToken: Revoke", "Watch: fire goroutine",
-    "Watch: backend", "ModulePathContainment: readOp", "ModulePathContainment: workdirCwd",
-    "ModulePathContainment: copySkipsInnerLinks", "ModulePathContainment: hashSkipsLinks",
-    "ModulePathContainment: unpackRejectsEscape", "ModulePathContainment: ValidateScriptPath",
-    "ModulePathContainment: checkSymlinkSafety", "ModulePathContainment: findingF13",
-    "ModulePathContainment: findingF17", "ModulePathContainment: probeF16", "VirtualPathHarness: normalize",
-    "VirtualPathHarness: pathWithin", "VirtualPathHarness: allowedRoots", "VirtualPathHarness: anchors",
-    "VirtualPathHarness: validate", "VirtualPathHarness: findingF14", "VirtualPathHarness: findingF15",
-    "ConcurrentModuleEdits: AddProg (add_add_same)", "ConcurrentModuleEdits: AddProg (sync_add)",
-    "ConcurrentModuleEdits: RemoveProg", "ConcurrentModuleEdits: SyncProg", "ConcurrentModuleEdits: UpdateProg",
-    "ConcurrentModuleEdits: TidyProg", "ConcurrentModuleEdits: AddProg (fetch_v1_v2)", "ConcurrentModuleEdits: VendorProg",
-})
 
 
 class CharacterisationTests(unittest.TestCase):
@@ -1043,8 +1040,8 @@ class RepositoryManifestTests(unittest.TestCase):
                     formal.check_tlc_config_text(f"{model.name}.{cmd.name}", formal.tlc_config(model, cmd))
             self.assertTrue(model.calibration, f"{model.name} is uncalibrated")
         self.assertEqual(formal.check_correspondence(models), [])
-        # Shrink-only: no pair outside the seeded set may enter the list.
-        self.assertLessEqual(set(formal.load_unresolved_elements()), SEEDED_UNRESOLVED_ELEMENTS)
+        # Ledger closed: [correspondence] unresolved_elements must stay empty.
+        self.assertEqual(formal.load_unresolved_elements(), [])
         formal.check_tla_sources()
         by_name = {m.name: m for m in models}
         for suite in formal.load_trace_suites():

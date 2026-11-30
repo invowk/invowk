@@ -15,13 +15,13 @@
 //
 // | model element | Go symbol | file | binding | abstraction |
 // |---|---|---|---|---|
-// | allowedImpl | buildCommandScope | internal/app/deps/deps.go | TestScopeConstructionGoldenVectors, TestScopeConstruction_MatchesIntent | caller is always a module command (root callers get no scope) |
-// | allowedImpl | commandScopeDecision | internal/app/deps/deps.go | TestScopeConstructionGoldenVectors, TestScopeConstruction_MatchesIntent | - |
-// | allowedImpl | CommandScope.CanCallTarget | pkg/invowkmod/command_scope.go | TestScopeConstructionGoldenVectors, TestScopeConstruction_MatchesIntent | target.Validate() assumed to pass: atoms map to valid IDs |
-// | declaredLocked | IsDeclaredLockedCommandSource | pkg/invowkmod/vendored_policy.go | TestScopeConstructionGoldenVectors, TestScopeConstruction_MatchesIntent | lock identity uses explicit module_id and command_source_id |
-// | srcUnique | CheckModuleCollisions | internal/discovery/discovery.go | - | discovery fact, not re-checked here |
-// | modUnlessExplicit | CheckModuleCollisions | internal/discovery/discovery.go | - | discovery fact, not re-checked here |
-// | moduleSourcesHaveIDs | moduleIdentityFor | internal/discovery/discovery.go | - | discovery fact: module-backed sources always get a SourceID |
+// | allowedImpl | buildCommandScope | internal/app/deps/deps.go | TestScopeConstructionGoldenVectors, TestScopeConstruction_MatchesIntent | caller is always a module command (root callers get no scope); discovery-id override, module-path fallback, and per-candidate memoization cache are outside the model |
+// | allowedImpl | commandScopeDecision | internal/app/deps/deps.go | TestScopeConstructionGoldenVectors, TestScopeConstruction_MatchesIntent | TargetCommand, TargetSource, TargetModuleID, and Reason metadata fields are diagnostic payloads outside the model |
+// | allowedImpl | CommandScope.CanCallTarget | pkg/invowkmod/command_scope.go | TestScopeConstructionGoldenVectors, TestScopeConstruction_MatchesIntent | target.Validate() assumed to pass: atoms map to valid IDs; diagnostic TargetCommand/Reason fields and invalid-target/unqualified-local defense guards are outside the model |
+// | declaredLocked | IsDeclaredLockedCommandSource | pkg/invowkmod/vendored_policy.go | TestScopeConstructionGoldenVectors, TestScopeConstruction_MatchesIntent | lock identity uses explicit module_id and command_source_id; defensive nil-lock and empty-ID guards are outside the model |
+// | srcUnique | CheckModuleCollisions | internal/discovery/discovery.go | TestCheckModuleCollisions, TestCheckModuleCollisionsMutationContracts, TestCheckModuleCollisions_AnnotatesVendored | discovery fact, not re-checked here; error wrapping and vendored collision diagnostics are outside the model |
+// | modUnlessExplicit | CheckModuleCollisions | internal/discovery/discovery.go | TestCheckModuleCollisions, TestCheckModuleCollisionsMutationContracts, TestCheckModuleCollisions_AnnotatesVendored | discovery fact, not re-checked here; namespace validation and collision diagnostics are outside the model |
+// | moduleSourcesHaveIDs | moduleIdentityFor | internal/discovery/discovery.go | TestModuleIdentityMutationContracts | discovery fact: module-backed sources always get a SourceID; fallback file metadata construction is outside the model |
 // | globalChildren | IsGlobalModule | internal/discovery/discovery_files.go | - | vendored children of global modules inherit the global flag |
 // | RootSrc | SourceID | internal/discovery/discovery_commands.go | - | the cwd invowkfile publishes SourceID "invowkfile" without a ModuleID |
 

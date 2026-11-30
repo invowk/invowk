@@ -305,6 +305,12 @@ func TestLockFileSaveIfChangedMkdirErrorIsNotAWrite(t *testing.T) {
 	if written {
 		t.Fatal("SaveIfChanged() written = true on a failed save")
 	}
+	if !strings.Contains(err.Error(), "failed to create directory") {
+		t.Errorf("SaveIfChanged() error = %q, want 'failed to create directory' context", err)
+	}
+	if _, ok := errors.AsType[*os.PathError](err); !ok {
+		t.Errorf("SaveIfChanged() error = %T (%v), want wrapped *os.PathError", err, err)
+	}
 }
 
 func TestLockFileSaveIfChangedAtomicWriteErrorIsNotAWrite(t *testing.T) {

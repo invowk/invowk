@@ -30,6 +30,88 @@ type (
 	}
 )
 
+// TestHostCallbackToken_AdmitConnSequential deterministically exercises every
+// sequential branch of Server.admitConn: admitting multiple connections on one
+// valid token, binding token/commandID metadata so Close() forgets the
+// connection, rejecting already-closed connections, rejecting unknown/revoked
+// tokens, and dropping expired tokens without closing existing connections.
+func TestHostCallbackToken_AdmitConnSequential(t *testing.T) {
+	t.Parallel()
+
+	clock := testutil.NewFakeClock(time.Date(2026, 9, 24, 12, 0, 0, 0, time.UTC))
+	cfg := DefaultConfig()
+	srv, err := NewWithClock(cfg, clock)
+	if err != nil {
+		t.Fatalf("NewWithClock() error = %v", err)
+	}
+
+	const cmdID = CommandID("exec-seq")
+	issued, err := srv.GenerateToken(cmdID)
+	if err != nil {
+		t.Fatalf("GenerateToken() error = %v", err)
+	}
+
+	raw1 := &recordingConn{}
+	conn1 := &tokenConn{Conn: raw1, server: srv}
+	gotTok1, ok := srv.admitConn(issued.Value, conn1)
+	if !ok || gotTok1 == nil {
+		t.Fatalf("admitConn(first) = (%v, %v), want non-nil token and true", gotTok1, ok)
+	}
+	if gotTok1.Value != issued.Value || gotTok1.CommandID != cmdID {
+		t.Fatalf("admitConn(first) token = %+v, want Value=%q CommandID=%q", gotTok1, issued.Value, cmdID)
+	}
+	if conn1.token != issued.Value || conn1.commandID != cmdID {
+		t.Fatalf("conn1 metadata = (%q, %q), want (%q, %q)", conn1.token, conn1.commandID, issued.Value, cmdID)
+	}
+
+	raw2 := &recordingConn{}
+	conn2 := &tokenConn{Conn: raw2, server: srv}
+	gotTok2, ok := srv.admitConn(issued.Value, conn2)
+	if !ok || gotTok2 == nil || gotTok2.Value != issued.Value {
+		t.Fatalf("admitConn(second) = (%v, %v), want valid token", gotTok2, ok)
+	}
+	srv.tokenMu.RLock()
+	tracked := len(srv.conns[issued.Value])
+	srv.tokenMu.RUnlock()
+	if tracked != 2 {
+		t.Fatalf("srv.conns[token] len = %d, want 2", tracked)
+	}
+
+	if closeErr := conn1.Close(); closeErr != nil {
+		t.Fatalf("conn1.Close() error = %v", closeErr)
+	}
+	srv.tokenMu.RLock()
+	trackedAfterClose := len(srv.conns[issued.Value])
+	srv.tokenMu.RUnlock()
+	if trackedAfterClose != 1 {
+		t.Fatalf("srv.conns[token] len after conn1.Close() = %d, want 1", trackedAfterClose)
+	}
+
+	closedConn := &tokenConn{Conn: &recordingConn{}, server: srv, closed: true}
+	if tok, admitted := srv.admitConn(issued.Value, closedConn); admitted || tok != nil {
+		t.Fatalf("admitConn(closed conn) = (%v, %v), want (nil, false)", tok, admitted)
+	}
+
+	unknownConn := &tokenConn{Conn: &recordingConn{}, server: srv}
+	if tok, admitted := srv.admitConn(TokenValue("0000000000000000000000000000000000000000000000000000000000000000"), unknownConn); admitted || tok != nil {
+		t.Fatalf("admitConn(unknown token) = (%v, %v), want (nil, false)", tok, admitted)
+	}
+
+	clock.Advance(cfg.TokenTTL + time.Second)
+	expiredConn := &tokenConn{Conn: &recordingConn{}, server: srv}
+	if tok, admitted := srv.admitConn(issued.Value, expiredConn); admitted || tok != nil {
+		t.Fatalf("admitConn(expired token) = (%v, %v), want (nil, false)", tok, admitted)
+	}
+	if raw2.closed.Load() {
+		t.Fatal("admitConn(expired) closed already-admitted conn2; only revocation may")
+	}
+
+	srv.RevokeToken(issued.Value)
+	if !raw2.closed.Load() {
+		t.Fatal("RevokeToken() did not close conn2")
+	}
+}
+
 // TestHostCallbackToken_LifecycleMatchesModel binds formal/tla/HostCallbackToken.tla
 // to the real token API: random sequences of generate, login, revoke, session
 // end, and clock advances past the TTL must agree with the model's token

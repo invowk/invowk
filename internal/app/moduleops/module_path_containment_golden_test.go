@@ -400,9 +400,36 @@ func assertCopyHashNoEscape(report *mpctree.Reporter, i int, c mpctree.Case, b *
 		report.Errorf("instance %d: provision.CopyDir copied content from outside the module", i)
 	}
 	assertCopyMatchesSource(report, i, "provision.CopyDir", src, dst, err)
-	if _, err := invowkmod.ComputeModuleHash(src); err != nil {
-		report.Errorf("instance %d: ComputeModuleHash error: %v", i, err)
+	const emptyTreeHash = invowkmod.ContentHash("sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+	hashSrc, hashErr := invowkmod.ComputeModuleHash(src)
+	if hashErr != nil {
+		report.Errorf("instance %d: ComputeModuleHash error: %v", i, hashErr)
+	} else if err == nil {
+		if hashDst, dstErr := invowkmod.ComputeModuleHash(dst); dstErr == nil && hashSrc != hashDst {
+			report.Errorf("instance %d: ComputeModuleHash(src)=%s != ComputeModuleHash(copied)=%s", i, hashSrc, hashDst)
+		}
+		if hasRegularFile(dst) && hashSrc == emptyTreeHash {
+			report.Errorf("instance %d: ComputeModuleHash(src) returned empty hash despite regular files", i)
+		}
 	}
+}
+
+func hasRegularFile(dir string) bool {
+	found := false
+	_ = filepath.WalkDir(dir, func(_ string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			return nil
+		}
+		if d.Type().IsRegular() {
+			found = true
+			return filepath.SkipAll
+		}
+		return nil
+	})
+	return found
 }
 
 // outsideFileContents collects the content tags of file nodes that lie outside

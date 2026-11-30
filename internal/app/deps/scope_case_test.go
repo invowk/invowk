@@ -93,7 +93,31 @@ func (c scopeCase) realDecisions(t *testing.T) []bool {
 	}
 	decisions := make([]bool, len(infos))
 	for i, info := range infos {
-		decisions[i] = commandScopeDecision(scope, info).Allowed
+		d := commandScopeDecision(scope, info)
+		if string(d.TargetCommand) != string(info.Name) {
+			t.Fatalf("commandScopeDecision(%d).TargetCommand = %q, want %q", i, d.TargetCommand, info.Name)
+		}
+		wantSource := invowkmod.ModuleSourceID(info.SourceID)
+		if wantSource == "" && info.ModuleID != nil {
+			wantSource = invowkmod.ModuleSourceID(*info.ModuleID)
+		}
+		if d.TargetSource != wantSource {
+			t.Fatalf("commandScopeDecision(%d).TargetSource = %q, want %q", i, d.TargetSource, wantSource)
+		}
+		var wantMod invowkmod.ModuleID
+		if info.ModuleID != nil {
+			wantMod = *info.ModuleID
+		}
+		if d.TargetModuleID != wantMod {
+			t.Fatalf("commandScopeDecision(%d).TargetModuleID = %q, want %q", i, d.TargetModuleID, wantMod)
+		}
+		if d.Allowed && d.Reason != "" {
+			t.Fatalf("commandScopeDecision(%d) allowed decision has Reason = %q, want empty", i, d.Reason)
+		}
+		if !d.Allowed && d.Reason != invowkmod.CommandScopeDenyInaccessible {
+			t.Fatalf("commandScopeDecision(%d) denied decision has Reason = %q, want %q", i, d.Reason, invowkmod.CommandScopeDenyInaccessible)
+		}
+		decisions[i] = d.Allowed
 	}
 	return decisions
 }
