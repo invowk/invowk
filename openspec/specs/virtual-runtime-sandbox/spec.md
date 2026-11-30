@@ -66,7 +66,7 @@ All `virtual-*` runtimes SHALL enforce shared path sanitization for VM-controlle
 - **THEN** Invowk SHALL ensure the built-in uses path-validated filesystem operations
 
 ### Requirement: Host binary execution is denied by default
-All `virtual-*` runtimes SHALL deny host binary execution unless the selected runtime configuration explicitly allows it through `allowed_binaries`.
+All `virtual-*` runtimes SHALL deny host binary execution unless the selected runtime configuration explicitly allows it through `allowed_binaries`, and SHALL reject non-executable files and path-qualified basename bypasses.
 
 #### Scenario: Empty allowed binaries denies host binary
 - **WHEN** a virtual runtime omits `allowed_binaries` or sets `allowed_binaries: []`
@@ -74,8 +74,16 @@ All `virtual-*` runtimes SHALL deny host binary execution unless the selected ru
 
 #### Scenario: Named allowed binary may execute
 - **WHEN** a virtual runtime declares `allowed_binaries: ["git"]`
-- **THEN** Invowk SHALL allow `git` to be resolved according to `binary_lookup_mode`
+- **THEN** Invowk SHALL allow bare `git` to be resolved according to `binary_lookup_mode`
 - **THEN** Invowk SHALL continue to deny non-listed host binaries
+
+#### Scenario: Path-qualified call does not bypass bare allowlist name
+- **WHEN** a virtual runtime declares `allowed_binaries: ["git"]` (without `"*"` or that exact path) and a script invokes `./git` or `/tmp/evil/git` outside the mode's allowed lookup directories
+- **THEN** Invowk SHALL deny the invocation as a disallowed host binary
+
+#### Scenario: Non-executable path is rejected on Unix
+- **WHEN** a virtual script invokes a path-qualified non-executable file (`0o644`) on Unix whose basename matches `allowed_binaries`
+- **THEN** Invowk SHALL deny execution rather than treating the non-executable file as a valid binary
 
 #### Scenario: Wildcard explicitly allows all host binaries
 - **WHEN** a virtual runtime declares `allowed_binaries: ["*"]`
@@ -89,7 +97,7 @@ All `virtual-*` runtimes SHALL deny host binary execution unless the selected ru
 
 #### Scenario: Absolute executable path is exact
 - **WHEN** `allowed_binaries` contains an absolute executable path
-- **THEN** Invowk SHALL allow only that exact executable path
+- **THEN** Invowk SHALL allow only an executable whose physically resolved path matches that resolved allowlisted path
 - **THEN** `binary_lookup_mode` SHALL NOT search alternate directories for that entry
 
 ### Requirement: Binary lookup mode controls allowed binary resolution
@@ -104,6 +112,10 @@ Invowk SHALL support `binary_lookup_mode` for virtual runtimes with allowed valu
 - **WHEN** a virtual runtime declares `binary_lookup_mode: "strict"`
 - **THEN** Invowk SHALL resolve bare allowed binary names only from hardcoded platform system paths
 - **THEN** Invowk SHALL NOT use user-writable PATH entries such as home-bin directories or Windows AppData shims
+
+#### Scenario: Strict lookup mode blocks path-qualified binaries outside system paths
+- **WHEN** a virtual runtime declares `binary_lookup_mode: "strict"` and `allowed_binaries: ["git"]` (or `["*"]`) and a script invokes `./git` or `/tmp/evil/git`
+- **THEN** Invowk SHALL deny the invocation unless the physically resolved executable lies directly inside a hardcoded strict platform directory or is explicitly listed by absolute path
 
 #### Scenario: Invalid lookup mode is rejected by schema or validation
 - **WHEN** a virtual runtime declares `binary_lookup_mode: "custom"`

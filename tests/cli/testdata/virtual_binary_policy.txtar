@@ -1,0 +1,325 @@
+# Test: virtual-sh and virtual-lua deny path-qualified host-binary bypasses
+# (virtual-runtime-sandbox):
+#   - bare allowed_binaries entries deny ./tool and outside paths when their
+#     resolved directory is not in lookupDirs() (PATH in host, strict dirs in strict);
+#   - binary_lookup_mode: "strict" denies path-qualified calls outside strict
+#     system directories even with allowed_binaries: ["*"];
+#   - non-executable 0o644 files are denied on Unix even when matching basename;
+#   - path-qualified calls whose resolved directory is in PATH succeed in host mode.
+#
+# Virtual-runtime-only policy controls (allowed_binaries, binary_lookup_mode),
+# so this file is exempted in tests/cli/runtime_mirror_exemptions.json.
+
+cd $WORK/proj
+[!windows] chmod 0755 tool
+[!windows] chmod 0644 nonexec/tool
+[!windows] chmod 0755 $WORK/evil/tool
+[!windows] chmod 0755 $WORK/pathbin/tool
+
+env PATH=$WORK/pathbin${:}$PATH
+[!windows] env LOCAL_TOOL=./tool
+[windows] env LOCAL_TOOL=.\tool.bat
+[!windows] env EVIL_TOOL=$WORK/evil/tool
+[windows] env EVIL_TOOL=$WORK\evil\tool.bat
+[!windows] env PATHBIN_TOOL=$WORK/pathbin/tool
+[windows] env PATHBIN_TOOL=$WORK\pathbin\tool.bat
+
+# virtual-sh: host mode with bare allowlist denies ./tool and evil path outside PATH
+! exec invowk cmd sh-host-local
+stderr 'virtual host binary denied'
+! exec invowk cmd sh-host-evil
+stderr 'virtual host binary denied'
+
+# virtual-sh: host mode with bare allowlist allows path-qualified binary inside PATH
+exec invowk cmd sh-host-pathbin
+stdout '^from-pathbin\r?$'
+
+# virtual-sh: strict mode denies ./tool, evil path, and PATH dir even with wildcard
+! exec invowk cmd sh-strict-local
+stderr 'virtual host binary denied'
+! exec invowk cmd sh-strict-pathbin
+stderr 'virtual host binary denied'
+! exec invowk cmd sh-strict-wildcard
+stderr 'virtual host binary denied'
+
+# virtual-sh: host mode with wildcard allows ./tool
+exec invowk cmd sh-host-wildcard
+stdout '^from-local\r?$'
+
+# virtual-sh: non-executable 0644 file is rejected on Unix
+[!windows] ! exec invowk cmd sh-nonexec
+[!windows] stderr 'virtual host binary denied'
+
+# virtual-lua: host mode with bare allowlist denies ./tool and evil path, allows PATH dir
+exec invowk cmd lua-host-local
+stdout '^code=126$'
+exec invowk cmd lua-host-evil
+stdout '^code=126$'
+exec invowk cmd lua-host-pathbin
+stdout '^from-pathbin:code=0$'
+
+# virtual-lua: strict mode denies ./tool and PATH dir (both bare and wildcard)
+exec invowk cmd lua-strict-local
+stdout '^code=126$'
+exec invowk cmd lua-strict-pathbin
+stdout '^code=126$'
+exec invowk cmd lua-strict-wildcard
+stdout '^code=126$'
+
+# virtual-lua: host mode with wildcard allows ./tool
+exec invowk cmd lua-host-wildcard
+stdout '^from-local:code=0$'
+
+# virtual-lua: non-executable 0644 file is rejected on Unix
+[!windows] exec invowk cmd lua-nonexec
+[!windows] stdout '^code=126$'
+
+-- proj/invowkfile.cue --
+cmds: [
+	{
+		name: "sh-host-local"
+		implementations: [{
+			script: {content: "\"$LOCAL_TOOL\""}
+			runtimes: [{
+				name:               "virtual-sh"
+				allowed_binaries:   ["tool", "tool.bat"]
+				binary_lookup_mode: "host"
+			}]
+			platforms: [{name: "linux"}, {name: "macos"}, {name: "windows"}]
+		}]
+	},
+	{
+		name: "sh-host-evil"
+		implementations: [{
+			script: {content: "\"$EVIL_TOOL\""}
+			runtimes: [{
+				name:               "virtual-sh"
+				allowed_binaries:   ["tool", "tool.bat"]
+				binary_lookup_mode: "host"
+			}]
+			platforms: [{name: "linux"}, {name: "macos"}, {name: "windows"}]
+		}]
+	},
+	{
+		name: "sh-host-pathbin"
+		implementations: [{
+			script: {content: "\"$PATHBIN_TOOL\""}
+			runtimes: [{
+				name:               "virtual-sh"
+				allowed_binaries:   ["tool", "tool.bat"]
+				binary_lookup_mode: "host"
+			}]
+			platforms: [{name: "linux"}, {name: "macos"}, {name: "windows"}]
+		}]
+	},
+	{
+		name: "sh-strict-local"
+		implementations: [{
+			script: {content: "\"$LOCAL_TOOL\""}
+			runtimes: [{
+				name:               "virtual-sh"
+				allowed_binaries:   ["tool", "tool.bat"]
+				binary_lookup_mode: "strict"
+			}]
+			platforms: [{name: "linux"}, {name: "macos"}, {name: "windows"}]
+		}]
+	},
+	{
+		name: "sh-strict-pathbin"
+		implementations: [{
+			script: {content: "\"$PATHBIN_TOOL\""}
+			runtimes: [{
+				name:               "virtual-sh"
+				allowed_binaries:   ["tool", "tool.bat"]
+				binary_lookup_mode: "strict"
+			}]
+			platforms: [{name: "linux"}, {name: "macos"}, {name: "windows"}]
+		}]
+	},
+	{
+		name: "sh-strict-wildcard"
+		implementations: [{
+			script: {content: "\"$LOCAL_TOOL\""}
+			runtimes: [{
+				name:               "virtual-sh"
+				allowed_binaries:   ["*"]
+				binary_lookup_mode: "strict"
+			}]
+			platforms: [{name: "linux"}, {name: "macos"}, {name: "windows"}]
+		}]
+	},
+	{
+		name: "sh-host-wildcard"
+		implementations: [{
+			script: {content: "\"$LOCAL_TOOL\""}
+			runtimes: [{
+				name:               "virtual-sh"
+				allowed_binaries:   ["*"]
+				binary_lookup_mode: "host"
+			}]
+			platforms: [{name: "linux"}, {name: "macos"}, {name: "windows"}]
+		}]
+	},
+	{
+		name: "sh-nonexec"
+		implementations: [{
+			script: {content: "./nonexec/tool"}
+			runtimes: [{
+				name:               "virtual-sh"
+				allowed_binaries:   ["tool", "*"]
+				binary_lookup_mode: "host"
+			}]
+			platforms: [{name: "linux"}, {name: "macos"}]
+		}]
+	},
+	{
+		name: "lua-host-local"
+		implementations: [{
+			script: {content: """
+				local _, _, code = invowk.capture(os.getenv("LOCAL_TOOL"))
+				print("code=" .. tostring(code))
+				"""}
+			runtimes: [{
+				name:               "virtual-lua"
+				allowed_binaries:   ["tool", "tool.bat"]
+				binary_lookup_mode: "host"
+			}]
+			platforms: [{name: "linux"}, {name: "macos"}, {name: "windows"}]
+		}]
+	},
+	{
+		name: "lua-host-evil"
+		implementations: [{
+			script: {content: """
+				local _, _, code = invowk.capture(os.getenv("EVIL_TOOL"))
+				print("code=" .. tostring(code))
+				"""}
+			runtimes: [{
+				name:               "virtual-lua"
+				allowed_binaries:   ["tool", "tool.bat"]
+				binary_lookup_mode: "host"
+			}]
+			platforms: [{name: "linux"}, {name: "macos"}, {name: "windows"}]
+		}]
+	},
+	{
+		name: "lua-host-pathbin"
+		implementations: [{
+			script: {content: """
+				local out, _, code = invowk.capture(os.getenv("PATHBIN_TOOL"))
+				out = string.gsub(out, "\\r?\\n", "")
+				print(out .. ":code=" .. tostring(code))
+				"""}
+			runtimes: [{
+				name:               "virtual-lua"
+				allowed_binaries:   ["tool", "tool.bat"]
+				binary_lookup_mode: "host"
+			}]
+			platforms: [{name: "linux"}, {name: "macos"}, {name: "windows"}]
+		}]
+	},
+	{
+		name: "lua-strict-local"
+		implementations: [{
+			script: {content: """
+				local _, _, code = invowk.capture(os.getenv("LOCAL_TOOL"))
+				print("code=" .. tostring(code))
+				"""}
+			runtimes: [{
+				name:               "virtual-lua"
+				allowed_binaries:   ["tool", "tool.bat"]
+				binary_lookup_mode: "strict"
+			}]
+			platforms: [{name: "linux"}, {name: "macos"}, {name: "windows"}]
+		}]
+	},
+	{
+		name: "lua-strict-pathbin"
+		implementations: [{
+			script: {content: """
+				local _, _, code = invowk.capture(os.getenv("PATHBIN_TOOL"))
+				print("code=" .. tostring(code))
+				"""}
+			runtimes: [{
+				name:               "virtual-lua"
+				allowed_binaries:   ["tool", "tool.bat"]
+				binary_lookup_mode: "strict"
+			}]
+			platforms: [{name: "linux"}, {name: "macos"}, {name: "windows"}]
+		}]
+	},
+	{
+		name: "lua-strict-wildcard"
+		implementations: [{
+			script: {content: """
+				local _, _, code = invowk.capture(os.getenv("LOCAL_TOOL"))
+				print("code=" .. tostring(code))
+				"""}
+			runtimes: [{
+				name:               "virtual-lua"
+				allowed_binaries:   ["*"]
+				binary_lookup_mode: "strict"
+			}]
+			platforms: [{name: "linux"}, {name: "macos"}, {name: "windows"}]
+		}]
+	},
+	{
+		name: "lua-host-wildcard"
+		implementations: [{
+			script: {content: """
+				local out, _, code = invowk.capture(os.getenv("LOCAL_TOOL"))
+				out = string.gsub(out, "\\r?\\n", "")
+				print(out .. ":code=" .. tostring(code))
+				"""}
+			runtimes: [{
+				name:               "virtual-lua"
+				allowed_binaries:   ["*"]
+				binary_lookup_mode: "host"
+			}]
+			platforms: [{name: "linux"}, {name: "macos"}, {name: "windows"}]
+		}]
+	},
+	{
+		name: "lua-nonexec"
+		implementations: [{
+			script: {content: """
+				local _, _, code = invowk.capture("./nonexec/tool")
+				print("code=" .. tostring(code))
+				"""}
+			runtimes: [{
+				name:               "virtual-lua"
+				allowed_binaries:   ["tool", "*"]
+				binary_lookup_mode: "host"
+			}]
+			platforms: [{name: "linux"}, {name: "macos"}]
+		}]
+	},
+]
+
+-- proj/tool --
+#!/bin/sh
+echo from-local
+
+-- proj/tool.bat --
+@echo off
+echo from-local
+
+-- proj/nonexec/tool --
+#!/bin/sh
+echo from-nonexec
+
+-- evil/tool --
+#!/bin/sh
+echo from-evil
+
+-- evil/tool.bat --
+@echo off
+echo from-evil
+
+-- pathbin/tool --
+#!/bin/sh
+echo from-pathbin
+
+-- pathbin/tool.bat --
+@echo off
+echo from-pathbin

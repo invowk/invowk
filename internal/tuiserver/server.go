@@ -16,6 +16,7 @@ import (
 	"net/netip"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/invowk/invowk/internal/core/serverbase"
@@ -27,8 +28,15 @@ const (
 	// at one shared port.
 	maxBindAttempts = 5
 
+	// shutdownTimeout bounds graceful HTTP shutdown waiting for active handlers.
+	shutdownTimeout = 5 * time.Second
+
 	// headerContentType is the HTTP Content-Type response header name.
 	headerContentType = "Content-Type"
+
+	// errMsgServerShuttingDown is the HTTP error body returned when a request
+	// arrives or is in flight during server shutdown.
+	errMsgServerShuttingDown = "server shutting down"
 )
 
 // errServerStoppedDuringStart is returned by Start when Stop ran before the
@@ -63,14 +71,26 @@ type (
 
 		// Immutable configuration (set at creation, never modified)
 		plan       BindPlan
-		listeners  []net.Listener
 		httpServer *http.Server
-		port       types.ListenPort
 		token      AuthToken
+
+		// Lifecycle synchronization (mirrors sshserver):
+		// - stopMu serializes Stop() and Start() failure teardown so every Stop()
+		//   returns only after shutdown and WaitForShutdown() have completed.
+		// - srvMu guards listeners, port, and tornDown across Start/publish,
+		//   Stop/teardown, ListenAddrs, Port, and URLWithHost.
+		stopMu      sync.Mutex
+		srvMu       sync.Mutex
+		listeners   []net.Listener
+		port        types.ListenPort
+		tornDown    bool
+		activeServe atomic.Int32
 
 		// Shutdown coordination (TUI-specific: used to signal HTTP handlers)
 		shutdownCh       chan struct{}
 		shutdownOnce     sync.Once
+		requestChMu      sync.RWMutex
+		requestChClosed  bool
 		requestCloseOnce sync.Once
 
 		// Request handling - mu protects concurrent access during TUI rendering.
@@ -144,39 +164,41 @@ func (s *Server) Start(ctx context.Context) error {
 	if err := s.base.TransitionToStarting(ctx); err != nil {
 		return err
 	}
+	if s.base.State().IsTerminal() {
+		return s.failStart(ctx, errServerStoppedDuringStart)
+	}
 
 	listeners, err := s.bindAll(ctx)
 	if err != nil {
-		return s.base.TransitionToFailed(err)
+		return s.failStart(ctx, err)
 	}
-	s.listeners = listeners
-	port, err := listenerPort(listeners[0])
-	if err != nil {
-		closeListeners(listeners)
-		return s.base.TransitionToFailed(err)
-	}
-	s.port = port
-	return s.serveListeners(listeners)
+	return s.serveListeners(ctx, listeners)
 }
 
-// Stop gracefully shuts down the server. Safe to call multiple times.
+// Stop gracefully shuts down the server. Safe to call multiple times and
+// concurrently; every caller waits until HTTP handlers and serve goroutines
+// have drained before returning.
 func (s *Server) Stop() error {
-	// Signal shutdown to handlers (do this before state transition)
-	s.shutdownOnce.Do(func() { close(s.shutdownCh) })
+	// Signal shutdown to handlers before taking stopMu so any in-flight
+	// handleTUI waiting on requestCh or responseCh unblocks immediately.
+	s.signalShutdown()
+
+	s.stopMu.Lock()
+	defer s.stopMu.Unlock()
 
 	if !s.base.TransitionToStopping() {
-		// Already stopped/stopping, or never started - clean up listeners
-		closeListeners(s.listeners)
+		// Already stopped, stopping, failed, or transitioned Created -> Stopped.
+		// Run idempotent teardown and wait for active goroutines before closing
+		// requestCh so concurrent Stop calls serialize completion.
+		err := s.teardown(context.Background())
+		s.base.WaitForShutdown()
 		s.closeRequestChannel()
-		return nil
+		return err
 	}
 
-	// Graceful shutdown with timeout
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	err := s.httpServer.Shutdown(shutdownCtx)
+	err := s.teardown(context.Background())
 
-	// Wait for serve goroutine to finish
+	// Wait for serve goroutines to exit before marking Stopped or closing requestCh.
 	s.base.WaitForShutdown()
 	s.base.TransitionToStopped()
 	s.closeRequestChannel()
@@ -185,10 +207,14 @@ func (s *Server) Stop() error {
 }
 
 // ListenAddrs returns the addresses the server is listening on, in plan
-// order. It is empty before Start.
+// order. It is empty before Start and after Stop.
 func (s *Server) ListenAddrs() []net.Addr {
-	addrs := make([]net.Addr, 0, len(s.listeners))
-	for _, listener := range s.listeners {
+	s.srvMu.Lock()
+	listeners := s.listeners
+	s.srvMu.Unlock()
+
+	addrs := make([]net.Addr, 0, len(listeners))
+	for _, listener := range listeners {
 		addrs = append(addrs, listener.Addr())
 	}
 	return addrs
@@ -196,7 +222,10 @@ func (s *Server) ListenAddrs() []net.Addr {
 
 // Port returns the port number the server is listening on.
 func (s *Server) Port() types.ListenPort {
-	return s.port
+	s.srvMu.Lock()
+	port := s.port
+	s.srvMu.Unlock()
+	return port
 }
 
 // URL returns the full server URL for localhost access (e.g., "http://127.0.0.1:54321").
@@ -211,7 +240,7 @@ func (s *Server) URLWithHost(host types.HostServiceAddress) URL {
 	if err := host.Validate(); err != nil {
 		return ""
 	}
-	return URL("http://" + net.JoinHostPort(host.String(), s.port.String()))
+	return URL("http://" + net.JoinHostPort(host.String(), s.Port().String()))
 }
 
 // Token returns the authentication token.
@@ -246,42 +275,128 @@ func (s *Server) Err() <-chan error {
 	return s.base.Err()
 }
 
-// serveListeners marks the server Running and starts one Serve goroutine per
-// listener. Every listener is already bound, so connections queue in the
-// backlog: the server is ready before any Serve goroutine runs. Transitioning
-// first means a Serve that fails at once, or a Stop that races Start, can
-// never leave the readiness channel open for a caller to block on.
-func (s *Server) serveListeners(listeners []net.Listener) error {
-	s.base.TransitionToRunning()
-	if !s.base.IsRunning() {
+// serveListeners publishes the bound listeners and port, registers every serve
+// goroutine before TransitionToRunning, and spawns one Serve goroutine per
+// listener. Holding srvMu around WaitGroup registration and readiness
+// guarantees Stop's teardown (which also acquires srvMu before WaitForShutdown)
+// never runs WaitForShutdown concurrently with AddGoroutine.
+func (s *Server) serveListeners(ctx context.Context, listeners []net.Listener) error {
+	port, err := listenerPort(listeners[0])
+	if err != nil {
 		closeListeners(listeners)
-		if lastErr := s.base.LastError(); lastErr != nil {
-			return lastErr
-		}
-		return errServerStoppedDuringStart
+		return s.failStart(ctx, err)
 	}
 
-	// One http.Server serves every listener. A Serve error on any listener
-	// fails the server and closes the others.
-	for _, listener := range listeners {
+	s.srvMu.Lock()
+	if s.tornDown {
+		s.srvMu.Unlock()
+		closeListeners(listeners)
+		return s.failStart(ctx, errServerStoppedDuringStart)
+	}
+
+	for range listeners {
 		s.base.AddGoroutine()
-		go func(l net.Listener) {
-			defer s.base.DoneGoroutine()
-			if serveErr := s.httpServer.Serve(l); !errors.Is(serveErr, http.ErrServerClosed) {
-				s.shutdownOnce.Do(func() { close(s.shutdownCh) })
-				s.closeRequestChannel()
-				if s.base.TransitionToFailed(fmt.Errorf("serve error: %w", serveErr)) != nil {
-					_ = s.httpServer.Close() // Stop the remaining listeners.
-				}
-			}
-		}(listener)
+	}
+	s.base.TransitionToRunning()
+	if !s.base.IsRunning() {
+		// Stop (or another terminal transition) won before TransitionToRunning.
+		// Undo WaitGroup registration before releasing srvMu so WaitForShutdown
+		// cannot observe a mismatched count or concurrent Add/Done.
+		for range listeners {
+			s.base.DoneGoroutine()
+		}
+		s.srvMu.Unlock()
+		closeListeners(listeners)
+		if lastErr := s.base.LastError(); lastErr != nil {
+			return s.failStart(ctx, lastErr)
+		}
+		return s.failStart(ctx, errServerStoppedDuringStart)
+	}
+
+	s.listeners = listeners
+	s.port = port
+	s.activeServe.Store(int32(len(listeners)))
+	s.srvMu.Unlock()
+
+	// One http.Server serves every listener. A Serve error on any listener
+	// signals shutdown, fails the server once, and drains the HTTP server.
+	for _, listener := range listeners {
+		go s.serveListener(ctx, listener)
 	}
 	return nil
 }
 
+func (s *Server) serveListener(ctx context.Context, l net.Listener) {
+	defer s.base.DoneGoroutine()
+	defer func() {
+		if s.activeServe.Add(-1) == 0 && s.base.State() == serverbase.StateFailed {
+			s.closeRequestChannel()
+		}
+	}()
+
+	if serveErr := s.httpServer.Serve(l); !errors.Is(serveErr, http.ErrServerClosed) {
+		s.signalShutdown()
+		if s.base.TransitionToFailed(fmt.Errorf("serve error: %w", serveErr)) != nil {
+			// Drain active HTTP handlers before activeServe can reach 0 and close requestCh.
+			shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownTimeout)
+			if err := s.httpServer.Shutdown(shutdownCtx); err != nil {
+				_ = s.httpServer.Close()
+			}
+			cancel()
+		}
+	}
+}
+
+func (s *Server) failStart(ctx context.Context, cause error) error {
+	s.stopMu.Lock()
+	defer s.stopMu.Unlock()
+
+	recorded := s.base.TransitionToFailed(cause)
+	if teardownErr := s.teardown(context.WithoutCancel(ctx)); teardownErr != nil && recorded == nil {
+		return errors.Join(cause, teardownErr)
+	}
+	s.base.WaitForShutdown()
+	s.closeRequestChannel()
+
+	if recorded != nil {
+		return recorded
+	}
+	return cause
+}
+
+func (s *Server) teardown(parent context.Context) error {
+	s.srvMu.Lock()
+	if s.tornDown {
+		s.srvMu.Unlock()
+		return nil
+	}
+	s.tornDown = true
+	listeners := s.listeners
+	s.listeners = nil
+	s.srvMu.Unlock()
+
+	// Shutdown before closing listeners directly so http.Server sets inShutdown
+	// before Serve observes closed listeners and returns ErrServerClosed cleanly.
+	shutdownCtx, cancel := context.WithTimeout(parent, shutdownTimeout)
+	defer cancel()
+	err := s.httpServer.Shutdown(shutdownCtx)
+	if err != nil {
+		_ = s.httpServer.Close()
+	}
+	closeListeners(listeners)
+	return err
+}
+
+func (s *Server) signalShutdown() {
+	s.shutdownOnce.Do(func() { close(s.shutdownCh) })
+}
+
 func (s *Server) closeRequestChannel() {
 	s.requestCloseOnce.Do(func() {
+		s.requestChMu.Lock()
+		s.requestChClosed = true
 		close(s.requestCh)
+		s.requestChMu.Unlock()
 	})
 }
 
@@ -352,14 +467,25 @@ func (s *Server) handleTUI(w http.ResponseWriter, r *http.Request) {
 		ResponseCh: responseCh,
 	}
 
-	// Send request or handle shutdown
+	// Send request or handle shutdown. Holding requestChMu.RLock across the send
+	// prevents any concurrent closeRequestChannel() from racing or panicking;
+	// because signalShutdown() always precedes closeRequestChannel(), this select
+	// unblocks immediately via <-s.shutdownCh during teardown.
+	s.requestChMu.RLock()
+	if s.requestChClosed {
+		s.requestChMu.RUnlock()
+		s.sendError(w, errMsgServerShuttingDown, http.StatusServiceUnavailable)
+		return
+	}
 	select {
 	case s.requestCh <- tuiReq:
-		// Request sent successfully
+		s.requestChMu.RUnlock()
 	case <-s.shutdownCh:
-		s.sendError(w, "server shutting down", http.StatusServiceUnavailable)
+		s.requestChMu.RUnlock()
+		s.sendError(w, errMsgServerShuttingDown, http.StatusServiceUnavailable)
 		return
 	case <-r.Context().Done():
+		s.requestChMu.RUnlock()
 		s.sendError(w, "request cancelled", http.StatusRequestTimeout)
 		return
 	}
@@ -370,7 +496,7 @@ func (s *Server) handleTUI(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set(headerContentType, "application/json")
 		_ = json.NewEncoder(w).Encode(resp)
 	case <-s.shutdownCh:
-		s.sendError(w, "server shutting down", http.StatusServiceUnavailable)
+		s.sendError(w, errMsgServerShuttingDown, http.StatusServiceUnavailable)
 	case <-r.Context().Done():
 		s.sendError(w, "request cancelled", http.StatusRequestTimeout)
 	}

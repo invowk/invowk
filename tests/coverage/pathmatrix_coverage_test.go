@@ -119,9 +119,17 @@ var (
 			testFile: "internal/runtime/container_mounts_test.go",
 			reason:   "classifies Linux container-absolute workdir paths while treating Windows drive/UNC syntax as host paths",
 		},
+		"internal/runtime.isPathQualifiedBinary": {
+			testFile: "internal/runtime/virtual_binary_policy_test.go",
+			reason:   "classifies raw OS command invocation strings from virtual runtimes as bare vs path-qualified; not portable CUE path syntax",
+		},
 		"internal/runtime.resolveContainerWorkDirTarget": {
 			testFile: "internal/runtime/container_mounts_test.go",
 			reason:   "maps already-resolved physical host paths to Linux container mount targets or fails closed",
+		},
+		"internal/runtime.resolvePathQualifiedBinary": {
+			testFile: "internal/runtime/virtual_binary_policy_test.go",
+			reason:   "joins relative host-binary command invocations onto the caller working directory; not portable CUE path syntax",
 		},
 		"internal/runtime.LuaScriptOptions.validateScriptBasePath": {
 			testFile: "internal/runtime/lua_test.go",

@@ -632,7 +632,7 @@ func runAllowedHostBinary(ctx context.Context, policy *virtualHostBinaryPolicy, 
 	if len(args) == 0 {
 		return 1, errors.New(luaBinaryRequiredMsg)
 	}
-	path, err := policy.resolve(args[0])
+	path, err := policy.resolveFromDir(workDir, args[0])
 	if err != nil {
 		return int(errVirtualHostBinaryDeniedExitStatus), err
 	}
