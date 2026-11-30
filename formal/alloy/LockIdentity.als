@@ -15,7 +15,7 @@
 // | model element | Go symbol | file | binding | abstraction |
 // |---|---|---|---|---|
 // | identity | LockedModule.IdentityModuleID | pkg/invowkmod/verify.go | TestLockIdentityGoldenVectors | namespace prefix modelled as an optional Id |
-// | ambiguousIds | FindAmbiguousLockedModuleEntries | pkg/invowkmod/verify.go | TestLockIdentityGoldenVectors | defensive slice cloning of LockKeys and output sort tie-breaking are outside the model |
+// | ambiguousIds | FindAmbiguousLockedModuleEntries | pkg/invowkmod/verify.go | TestLockIdentityGoldenVectors | defensive nil-lock check, slice cloning of LockKeys, and output sort tie-breaking are outside the model |
 // | evalCompared (evaluation) | EvaluateVendoredModuleHash | pkg/invowkmod/verify.go | TestLockIdentityGoldenVectors | content hashing abstracted: a single hashed entry is "compared"; nil-module guards and Status/ModuleID fields on missing entries are outside the model |
 // | v2Parse | parseLockFile | pkg/invowkmod/lockfile_parser.go | TestParseLockFileCUE, TestParseLockFile_V1PreservesVersionState, TestParseLockFileCUE_RoundTrip, TestLockFileMutationParserErrorContracts | parser fact: v2.0 entries carry module_id and content_hash; CUE syntax parsing, size/version validation, and error wrapping are outside the model |
 

@@ -21,7 +21,7 @@
 // | declaredLocked | IsDeclaredLockedCommandSource | pkg/invowkmod/vendored_policy.go | TestScopeConstructionGoldenVectors, TestScopeConstruction_MatchesIntent | lock identity uses explicit module_id and command_source_id; defensive nil-lock and empty-ID guards are outside the model |
 // | srcUnique | CheckModuleCollisions | internal/discovery/discovery.go | TestCheckModuleCollisions, TestCheckModuleCollisionsMutationContracts, TestCheckModuleCollisions_AnnotatesVendored | discovery fact, not re-checked here; error wrapping and vendored collision diagnostics are outside the model |
 // | modUnlessExplicit | CheckModuleCollisions | internal/discovery/discovery.go | TestCheckModuleCollisions, TestCheckModuleCollisionsMutationContracts, TestCheckModuleCollisions_AnnotatesVendored | discovery fact, not re-checked here; namespace validation and collision diagnostics are outside the model |
-// | moduleSourcesHaveIDs | moduleIdentityFor | internal/discovery/discovery.go | TestModuleIdentityMutationContracts | discovery fact: module-backed sources always get a SourceID; fallback file metadata construction is outside the model |
+// | moduleSourcesHaveIDs | moduleIdentityFor | internal/discovery/discovery.go | TestModuleIdentityMutationContracts | discovery fact: module-backed sources always get a SourceID; root, command-namespace, include-alias, vendored-parent, and invowkfile fallback metadata construction are outside the model |
 // | globalChildren | IsGlobalModule | internal/discovery/discovery_files.go | - | vendored children of global modules inherit the global flag |
 // | RootSrc | SourceID | internal/discovery/discovery_commands.go | - | the cwd invowkfile publishes SourceID "invowkfile" without a ModuleID |
 
