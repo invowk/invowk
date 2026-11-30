@@ -164,7 +164,15 @@ intent test each detect all five seeded code defects: direct dependency ignoring
 SourceID, lock match ignoring command_source_id, every module treated as global, \
 same-module check ignoring SourceID, and any requires admitting all modules. \
 Excluding Explicit sources from the golden scope hid the first and fourth; the \
-golden command therefore keeps them."""
+golden command therefore keeps them. \
+2026-11-30 (harden-formal-ledger-and-ast): strengthened ScopeConstruction bindings closed 13 \
+mutants (37bda3cb0baf5690e9485bf9259f40ae, 467c1b558e55cfd9176e46aeb3fc9a72, \
+477da8bf838a783193e108dab0e51ce0, 47e801025a9b259e45a55abe81b20480, \
+4d53ee350e3460add6bab269d30e78d9, 5e9dd8d997c290fe9c2116a6775cbf43, \
+62db1d9255a1a38bbd630d0bb270e825, 68f9f909a90ede96afe185d002f2e181, \
+6949de92feccf28597edf3bc91e25980, 75948bea9e78ed21527fc2256b32757b, \
+a2232fc09f7a16a88f372712c27cc887, a24cf826f01bf32fce3718e67e74d151, \
+ded3e05453c085499f1dfeef47bd7fb2)."""
 
 [model.golden]
 command = "golden"
@@ -491,7 +499,13 @@ Stop reads nil cancel, Start stores ctx; F2: Fail reads Created under the lock, 
 Stop CASes Created->Stopped lock-free, Fail stores Failed), and both fixed \\
 configurations pass. The sequential rapid binding detects three seeded defects \\
 (Created stop reporting a win, Running without closing the started channel, \\
-Stopped leaving the error channel open)."""
+Stopped leaving the error channel open).
+2026-11-30 (harden-formal-ledger-and-ast): strengthened Serverbase sequential invariants closed \
+10 mutants (035a4495d0ad7bf55beb7910163c746c, 102f2579ed371df61b3c6e42092dffe6, \
+7cc2090c263feda49ffb36a8e9276574, 9bb48ed533fcebcf055b123e649f41b0, \
+9dc28ac2a0ec2cf219d6fa5cd8af3a90, a9b89d75e91e6b1a5600e1b2316a1b6b, \
+d993ddb176bd9d7b750e54d4322206f3, ea8d8d18e4ba5efa5e75af5a0fcc5cc0, \
+f454f2d571cb2ca6829c1ac03f873431, f54b45c40ca3f01015ab7a873752f013)."""
 
 [model.constants]
 Procs = "{p1, p2}"
@@ -670,7 +684,9 @@ regression mutants. 2026-09-24: TLC reproduced finding F5 (tag moved, cache empt
 lock hash to the attacker's content and so also launders a tampered vendored \\
 copy), and the fix shipped in verify-locked-module-integrity (#142) passes. \\
 F4 and F6 reproduce as counterexamples with passing fix configurations, and \\
-Go replay tests confirm both behaviours in the real code."""
+Go replay tests confirm both behaviours in the real code. \
+2026-11-30 (harden-formal-ledger-and-ast): closed 2 VendorModules mutants \
+(198325605fd29a58402e4aa2a1b59c7f, 4e5a4cc3ebaeaca5965757564686a1c6)."""
 
 [model.constants]
 FixedSync = "TRUE"
@@ -796,7 +812,10 @@ the pre-fix configurations are regression mutants. 2026-09-24: under the named P
 loss can leave an empty lock file even though readers never see partial \\
 content), that fsync(file) alone restores D-Atomic, and that fsync(file) plus \\
 fsync(dir) are needed for D-Commit. The real-filesystem binding detects two \\
-seeded defects (no temp cleanup, rename before write)."""
+seeded defects (no temp cleanup, rename before write). \
+2026-11-30 (harden-formal-ledger-and-ast): strengthened SaveIfChanged mkdir-error assertion \
+closed 3 mutants (9beb0f9a5f0939b4b70e559dd8ed9e9d, bc0fa89534de3881805c1195c35d7da6, \
+c686ba6ad4651eba4c44fd6237351609)."""
 
 [model.constants]
 SyncFile = "TRUE"
@@ -924,7 +943,10 @@ revocation leaving connections open and expiry closing them). \\
 every end path revokes the token, and that an open session outlives the \\
 execution that opened it (finding F7) unless revocation closes sessions. The \\
 rapid token binding detects two seeded defects (revoke as a no-op, expiry \\
-ignored)."""
+ignored). \
+2026-11-30 (harden-formal-ledger-and-ast): deterministic sequential Server.admitConn binding \
+closed 3 mutants (1f09fe6b7d164358b6e9924802a9af28, 568961e31106744874f64c25198db80f, \
+b4981b500368cef0321c2cb09353858c)."""
 
 [model.constants]
 Execs = "{e1, e2}"
@@ -1224,7 +1246,19 @@ findingF16JunctionScan is renamed mutantPreFixF16JunctionScriptRead (SymKind \
 scan, no phys: counterexample). scriptReadScanAllKinds and mutantScanNoKinds \
 keep their meaning with phys off. The leg gains an env-read arm, and the rapid \
 property drops its F16 carve-out; both are confirmed by the next windows-latest \
-run of the PR."""
+run of the PR. \
+2026-11-30 (harden-formal-ledger-and-ast): closed 20 ModulePathContainment mutants across \
+GetEffectiveWorkDir, computeModuleHash, validateDestinationPath, checkModuleFilePhysicalContainment, \
+and readModuleEnvFileWith (055592d8fb48880e3cec2f0f21679428, 1f1be72781b132d18a6f35b6a077ca53, \
+22860a41568e79a41049b0b9b502ea17, 2b2788833f74f82180c0f25054e6414e, \
+3112938aeab6d1eb0a0a4b90093ff80c, 3162498bd99c172c62faf5dee2695f05, \
+31687863358bee2bcacc7fd033e1ea8a, 4279b1962e09d21b0ce2386824c21185, \
+818a97aa16a5f2c663ff0af7e73dd31c, 91caf9b72118414c884a2579ce0fedf2, \
+91f34306a44186711686f9d65f6e955a, 92f73cbef747933fdc21ae330b661ab7, \
+95f7831e58a19adfc4df83025eb0a78a, a599f316d03037342e1bf7589afcfac8, \
+a868872863e2850ee3eca2c336357194, b4b146a45a548b648ea0d64fab7ba78d, \
+b5880e7045570180d24594779fc7068b, b9776d5178183d31baa03d2f21bb0ca9, \
+e420c5878474235b476a71eca4c9f468, e5c9979e40913a5114cd855ff51ae787)."""
 
 [model.golden]
 command = "golden"
@@ -1651,7 +1685,9 @@ TestInteractiveSpecCarriesWorkDirModuleRoot; (9) virtualWorkdirFor never \
 recording the module root fails ModuleWorkdirOutsideNotRoot, the rapid \
 property, RootConstruction, TestVirtualWorkdir and \
 TestInteractiveSpecCarriesWorkDirModuleRoot. The binding reach gate reaches \
-every new (row, killer, function) triple on Linux and skips none."""
+every new (row, killer, function) triple on Linux and skips none. \
+2026-11-30 (harden-formal-ledger-and-ast): closed 1 EffectiveAccess mutant \
+(311fe584491ca9a43df8be2e326c6241)."""
 
 [model.golden]
 command = "golden"
@@ -1898,7 +1934,9 @@ every other command is unchanged (the F8 and vendor scenarios fetch no Git \
 source, so the source lock adds no step there). Go: the replay is inverted \
 and renamed TestConcurrentEdits_F9SourceLockRecordsMatchingContent; its \
 fixture keeps the module in a subdirectory so the content hash leaves out \
-the checkout's .git and one version hashes the same in every cache."""
+the checkout's .git and one version hashes the same in every cache. \
+2026-11-30 (harden-formal-ledger-and-ast): closed 1 RemoveRequirementIfPresent mutant \
+(4358f1a88f1ec59e8ed1fba4e7ae89fa)."""
 
 [model.constants]
 Procs = "{p1, p2}"
