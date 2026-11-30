@@ -235,17 +235,7 @@ func RunLuaScript(ctx context.Context, opts LuaScriptOptions) error {
 	}
 	addVirtualRuntimeEnv(env, pathResolver)
 	pathValidator := virtualPathValidator{resolver: pathResolver}
-	binaryPolicy := &virtualHostBinaryPolicy{
-		allowed:  append([]string(nil), opts.AllowedBinaries...),
-		mode:     opts.BinaryLookupMode,
-		workDir:  opts.WorkDir,
-		envPath:  env["PATH"],
-		pathext:  env["PATHEXT"],
-		stateEnv: env,
-	}
-	if binaryPolicy.mode == "" {
-		binaryPolicy.mode = invowkfile.BinaryLookupModeHost
-	}
+	binaryPolicy := newVirtualHostBinaryPolicy(opts.AllowedBinaries, opts.BinaryLookupMode, opts.WorkDir, env)
 	runtimeCfg := &invowkfile.RuntimeConfig{
 		Name:        invowkfile.RuntimeVirtualLua,
 		CPULimit:    opts.CPULimit,

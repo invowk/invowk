@@ -395,17 +395,7 @@ func RunShScript(ctx context.Context, opts ShScriptOptions) error {
 	}
 	addVirtualRuntimeEnv(env, pathResolver)
 	pathValidator := virtualPathValidator{resolver: pathResolver}
-	binaryPolicy := &virtualHostBinaryPolicy{
-		allowed:  append([]string(nil), opts.AllowedBinaries...),
-		mode:     opts.BinaryLookupMode,
-		workDir:  opts.WorkDir,
-		envPath:  env["PATH"],
-		pathext:  env["PATHEXT"],
-		stateEnv: env,
-	}
-	if binaryPolicy.mode == "" {
-		binaryPolicy.mode = invowkfile.BinaryLookupModeHost
-	}
+	binaryPolicy := newVirtualHostBinaryPolicy(opts.AllowedBinaries, opts.BinaryLookupMode, opts.WorkDir, env)
 	runnerOpts := []interp.RunnerOption{
 		interp.StdIO(opts.Stdin, opts.Stdout, opts.Stderr),
 		interp.Env(expand.ListEnviron(EnvToSlice(env)...)),
@@ -510,7 +500,7 @@ func (r *ShRuntime) execHandler(policy *virtualHostBinaryPolicy, pathValidator v
 			if len(args) == 0 {
 				return nil
 			}
-			path, err := policy.resolve(args[0])
+			path, err := policy.resolveFromDir(interp.HandlerCtx(ctx).Dir, args[0])
 			if err != nil {
 				fmt.Fprintln(interp.HandlerCtx(ctx).Stderr, err)
 				return errVirtualHostBinaryDeniedExitStatus

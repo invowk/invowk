@@ -23,19 +23,14 @@ import (
 )
 
 const (
-	// EnvVarStateBinPath is set to the most recent host binary resolved by a virtual runtime.
-	EnvVarStateBinPath    = "INVOWK_STATE_BIN_PATH"
-	goosWindows           = "windows"
-	virtualAnchorCache    = "@cache"
-	virtualAnchorConfig   = "@config"
-	virtualAnchorData     = "@data"
-	virtualAnchorHome     = "@home"
-	virtualAnchorState    = "@state"
-	virtualAnchorTmp      = "@tmp"
-	virtualAnchorWork     = "@work"
-	virtualStrictBin      = "/bin"
-	virtualStrictLocalBin = "/usr/local/bin"
-	virtualStrictUsrBin   = "/usr/bin"
+	goosWindows         = "windows"
+	virtualAnchorCache  = "@cache"
+	virtualAnchorConfig = "@config"
+	virtualAnchorData   = "@data"
+	virtualAnchorHome   = "@home"
+	virtualAnchorState  = "@state"
+	virtualAnchorTmp    = "@tmp"
+	virtualAnchorWork   = "@work"
 	// virtualPathMaxLinks is the number of links one path walk may follow: the
 	// bound filepath.EvalSymlinks uses.
 	virtualPathMaxLinks = 255
@@ -43,8 +38,7 @@ const (
 )
 
 var (
-	errVirtualHostBinaryDenied = errors.New("virtual host binary denied")
-	errVirtualPathDenied       = errors.New("virtual path denied")
+	errVirtualPathDenied = errors.New("virtual path denied")
 	// errVirtualPathParentOfMissing: a link target holds ".." after a component
 	// that does not exist. Nothing below a missing directory can be inspected,
 	// so the ".." could only be applied to the path's text.
@@ -119,15 +113,6 @@ type (
 		linkDir  string
 		linkName string
 		linkRest []string
-	}
-
-	virtualHostBinaryPolicy struct {
-		allowed  []string
-		mode     invowkfile.BinaryLookupMode
-		workDir  string
-		envPath  string
-		pathext  string
-		stateEnv map[string]string
 	}
 )
 
@@ -806,151 +791,7 @@ func (v virtualPathValidator) statHandler(next interp.StatHandlerFunc) interp.St
 	}
 }
 
-func selectedRuntimeConfig(ctx *ExecutionContext) *invowkfile.RuntimeConfig {
-	if ctx == nil || ctx.SelectedImpl == nil {
-		return nil
-	}
-	return invowkfile.FindRuntimeConfig(ctx.SelectedImpl.Runtimes, ctx.SelectedRuntime)
-}
-
-func hostBinaryPolicy(ctx *ExecutionContext, env map[string]string) *virtualHostBinaryPolicy {
-	cfg := selectedRuntimeConfig(ctx)
-	return &virtualHostBinaryPolicy{
-		allowed:  allowedBinaryStrings(cfg),
-		mode:     binaryLookupMode(cfg),
-		workDir:  ctx.EffectiveWorkDir(),
-		envPath:  env["PATH"],
-		pathext:  env["PATHEXT"],
-		stateEnv: env,
-	}
-}
-
-func allowedBinaryStrings(cfg *invowkfile.RuntimeConfig) []string {
-	if cfg == nil {
-		return nil
-	}
-	allowed := make([]string, 0, len(cfg.AllowedBinaries))
-	for _, binary := range cfg.AllowedBinaries {
-		allowed = append(allowed, binary.String())
-	}
-	return allowed
-}
-
-func binaryLookupMode(cfg *invowkfile.RuntimeConfig) invowkfile.BinaryLookupMode {
-	if cfg == nil || cfg.BinaryLookupMode == "" {
-		return invowkfile.BinaryLookupModeHost
-	}
-	return cfg.BinaryLookupMode
-}
-
-func (p *virtualHostBinaryPolicy) resolve(name string) (string, error) {
-	if len(p.allowed) == 0 {
-		return "", virtualPolicyDenyError(errVirtualHostBinaryDenied, name)
-	}
-	path, err := p.lookup(name)
-	if err != nil {
-		return "", err
-	}
-	if p.allows(name, path) {
-		if p.stateEnv != nil {
-			p.stateEnv[EnvVarStateBinPath] = path
-		}
-		return path, nil
-	}
-	return "", virtualPolicyDenyError(errVirtualHostBinaryDenied, name)
-}
-
 //goplint:ignore -- virtual policy diagnostics include raw denied path/binary text for actionable errors.
 func virtualPolicyDenyError(err error, value string) error {
 	return fmt.Errorf("%w: %s", err, value)
-}
-
-func (p *virtualHostBinaryPolicy) lookup(name string) (string, error) {
-	if filepath.IsAbs(name) || strings.ContainsAny(name, `/\`) {
-		info, err := os.Stat(name)
-		if err != nil {
-			return "", err
-		}
-		if info.IsDir() {
-			return "", fmt.Errorf("%q is a directory", name)
-		}
-		return name, nil
-	}
-	for _, dir := range p.lookupDirs() {
-		for _, candidate := range candidateExecutablePaths(dir, name, p.pathext) {
-			info, err := os.Stat(candidate)
-			if err == nil && !info.IsDir() && isExecutable(info) {
-				return candidate, nil
-			}
-		}
-	}
-	return "", fmt.Errorf("%q: executable file not found in virtual binary lookup path", name)
-}
-
-func (p *virtualHostBinaryPolicy) lookupDirs() []string {
-	if p.mode == invowkfile.BinaryLookupModeStrict {
-		if runtime.GOOS == goosWindows {
-			return []string{`C:\Windows\System32`}
-		}
-		return []string{virtualStrictLocalBin, virtualStrictUsrBin, virtualStrictBin}
-	}
-	if p.envPath == "" {
-		return nil
-	}
-	dirs := filepath.SplitList(p.envPath)
-	for i, dir := range dirs {
-		if dir == "" {
-			dirs[i] = p.workDir
-		}
-	}
-	return dirs
-}
-
-func candidateExecutablePaths(dir, name, pathext string) []string {
-	if runtime.GOOS != goosWindows || filepath.Ext(name) != "" {
-		return []string{filepath.Join(dir, name)}
-	}
-	exts := filepath.SplitList(pathext)
-	if len(exts) == 0 {
-		exts = []string{".com", ".exe", ".bat", ".cmd"}
-	}
-	candidates := make([]string, 0, len(exts)+1)
-	candidates = append(candidates, filepath.Join(dir, name))
-	for _, ext := range exts {
-		if ext == "" {
-			continue
-		}
-		if !strings.HasPrefix(ext, ".") {
-			ext = "." + ext
-		}
-		candidates = append(candidates, filepath.Join(dir, name+ext))
-	}
-	return candidates
-}
-
-func isExecutable(info os.FileInfo) bool {
-	if runtime.GOOS == goosWindows {
-		return true
-	}
-	return info.Mode()&0o111 != 0
-}
-
-func (p *virtualHostBinaryPolicy) allows(name, resolved string) bool {
-	for _, allowed := range p.allowed {
-		switch {
-		case allowed == "*":
-			return true
-		case filepath.IsAbs(allowed):
-			if sameCleanPath(allowed, resolved) {
-				return true
-			}
-		case allowed == name || allowed == filepath.Base(resolved):
-			return true
-		}
-	}
-	return false
-}
-
-func sameCleanPath(a, b string) bool {
-	return filepath.Clean(a) == filepath.Clean(b)
 }

@@ -174,7 +174,7 @@ func TestServerStopDuringStartDoesNotBlock(t *testing.T) {
 	}
 
 	done := make(chan error, 1)
-	go func() { done <- server.serveListeners([]net.Listener{listener}) }()
+	go func() { done <- server.serveListeners(t.Context(), []net.Listener{listener}) }()
 	select {
 	case serveErr := <-done:
 		if !errors.Is(serveErr, errServerStoppedDuringStart) {
