@@ -49,7 +49,7 @@ closed allowlist.
 | MCP servers | `.mcp.json` `args` pins, `.agents/rules/version-pinning.md` "MCP Servers" |
 | GitHub Actions | Every repeated `uses:` target found by inventory |
 | Documented pins | `.agents/rules/version-pinning.md` |
-| Formal tools | `formal/manifest.toml` (Alloy, TLA+ jar version, URL, SHA-256), `FORMAL_JAVA_VERSION` and `actions/setup-java` major in `.github/workflows/formal-verification.yml`, `.agents/rules/version-pinning.md` |
+| Formal tools | `formal/manifest.toml` (Alloy, TLA+ jar version, URL, SHA-256; `[tools.everystate]` version, per-platform URLs, `archive_sha256`, `binary_sha256`), `FORMAL_JAVA_VERSION` and `actions/setup-java` major in `.github/workflows/formal-verification.yml`, `.agents/rules/version-pinning.md` |
 | Sonar suppressions | `sonar-project.properties` and `.sonarcloud.properties` must remain synchronized |
 
 ## Workflow

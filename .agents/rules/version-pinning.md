@@ -64,12 +64,13 @@ build configuration. The exceptions below are deliberate. User-facing install in
   - D2: `v0.7.1` (`.github/workflows/validate-diagrams.yml`)
 
 ### Formal-Verification Tools (`formal/manifest.toml`)
-- Jars are downloaded by `scripts/formal.py` into `bin/formal/` and SHA-256 verified before every use; the manifest records version, URL, and checksum.
+- Jars and optional binaries are downloaded by `scripts/formal.py` into `bin/formal/` and SHA-256 verified before every use; the manifest records version, URL, and checksum (archive + binary SHA-256 per platform for `everystate`).
 - Never pin prerelease builds.
 - `pgregory.net/rapid` is a test-only Go dependency; `go.mod` is its single source of truth.
 - **Current pinned versions:**
   - Alloy Analyzer: `6.2.0` (`org.alloytools.alloy.dist.jar`)
   - TLA+ tools: `1.7.4` (`tla2tools.jar`)
+  - `everystate` (opt-in local fast/parity TLA+ checker, lazy-fetched): `0.4.4` (`mattzcarey/everystate`, `linux_amd64`, `linux_arm64`, `darwin_amd64`, `darwin_arm64`, `windows_amd64`)
   - JDK: Temurin `jdk-25.0.4.1+1` in CI (written as its semver `25.0.4+101.0.LTS`) (`FORMAL_JAVA_VERSION` in `.github/workflows/formal-verification.yml`, installed with `actions/setup-java@v6` and checked with `java -version`); any Java 25 locally
 
 ### MCP Servers (`.mcp.json`)

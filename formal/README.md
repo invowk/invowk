@@ -20,7 +20,7 @@ The OpenSpec change `adopt-formal-verification` owns the plan and its phases.
 | `scripts/formal.py` | Fail-closed runner (Python standard library only) |
 | `scripts/test_formal.py` | Tests that every fail-closed path fails |
 | `scripts/formal_promotion_gate.py` | Read-only promotion gate over the lane's scheduled-run history (`make formal-promotion-gate`) |
-| `bin/formal/` | Downloaded tool jars (ignored) |
+| `bin/formal/` | Downloaded tool jars and optional local `everystate` binary (ignored) |
 | `artifacts/formal/` | Staged Alloy models with rendered commands (`<Model>/<Model>.als`), counterexamples, logs, solutions, and snapshots (ignored) |
 | `*/testdata/formal/*.json.gz` | Golden vectors (format 2) replayed by Go tests |
 
@@ -32,8 +32,10 @@ that replay golden vectors and the property tests run in `make test`.
 ```sh
 make formal              # models, golden re-enumeration, correspondence (needs Java 25)
 make formal-alloy        # Alloy models only
+make formal-tla          # TLA+ models (FORMAL_TLA_ENGINE=tlc|everystate|both; default tlc)
+make formal-tla-fast     # local fast TLA+ models and traces via everystate (no Java; dead_actions unchecked)
 make formal-golden       # regenerate golden vectors after a model change
-make formal-traces       # trace validation of real-code traces against the models
+make formal-traces       # trace validation of real-code traces against the models (supports FORMAL_TLA_ENGINE)
 make formal-rapid-deep   # property tests with RAPID_CHECKS=10000
 make formal-reach        # every binding test executes the function its row names (no Java)
 make formal-promotion-gate  # read-only check of the lane's promotion rule
@@ -41,8 +43,42 @@ python3 scripts/test_formal.py
 python3 scripts/formal.py snapshot [--out FILE] [--compare FILE]
 ```
 
-`scripts/formal.py fetch` downloads the pinned jars and verifies their SHA-256.
-Every run re-verifies the checksum before use.
+`scripts/formal.py fetch` downloads the pinned Alloy and TLA+ jars (matching CI)
+and verifies their SHA-256. Pass `--tool everystate` (or `--tool all`, or run
+`--tla-engine everystate|both`) to lazily download, archive-verify, safely
+extract, and binary-verify `everystate` for the host OS/architecture. Every run
+re-verifies the checksum before use.
+
+### Opt-in `everystate` engine and CI promotion criteria
+
+`everystate` (`v0.4.4`, pinned in `[tools.everystate]` of `formal/manifest.toml`)
+is available as an opt-in local fast-iteration and dual-engine parity checker
+via `make formal-tla-fast` or `FORMAL_TLA_ENGINE=everystate|both`:
+
+- **TLC `1.7.4` remains authoritative in CI.** `.github/workflows/formal-verification.yml`
+  runs with `FORMAL_TLA_ENGINE=tlc`, and `scripts/formal.py` fails closed when
+  `GITHUB_ACTIONS=true` and `--tla-engine everystate` is requested alone.
+- **Local `dead_actions` warning.** `everystate` does not emit TLC action-coverage
+  counts, so running `everystate` alone prints a warning that `dead_actions` is
+  unchecked and instructs running `make formal-tla` (TLC) before push.
+- **Dual-engine parity mode.** `scripts/formal.py --tla-engine both` runs TLC and
+  `everystate` side by side on every TLA+ command and trace, asserting exact
+  parity on `(verdict, violated, distinct_states)` and trace verdicts while
+  keeping TLC's `dead_actions` enforcement active.
+
+Before `everystate` (or `everystate conform`) can be promoted to an authoritative
+CI checker in a future change, all four objective criteria must hold:
+
+1. **Native action-coverage reporting:** `everystate` emits per-action generated/distinct
+   state counts so `dead_actions` checks run natively without silent bypass.
+2. **Bounded memory controls:** upstream memory-cap (`#16`) and liveness RSS
+   parity (`#20`) issues are resolved.
+3. **Action-restricted `conform -hidden` support:** upstream `everystate conform`
+   restricts `-hidden` steps (`#17`) so invalid skipped observable states are
+   rejected as strictly as `TraceBase.tla`.
+4. **Consecutive parity runs:** at least four consecutive green weekly dual-engine
+   parity runs (`--tla-engine both`) confirm zero `(verdict, violated, distinct_states)`
+   or trace divergences.
 
 `make formal` re-enumerates every golden command and fails unless the result is
 byte-identical to the committed file; a fingerprint pre-check first gives a

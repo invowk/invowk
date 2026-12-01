@@ -385,7 +385,10 @@ and afterwards require `snapshot --compare` to report every entry identical.
 ```bash
 python3 scripts/formal.py correspondence   # no Java needed
 make formal-reach                          # binding reach, no Java needed
-make formal                                # needs Java
+make formal-tla-fast                       # local fast TLA+ models + traces via everystate (no Java; dead_actions unchecked)
+make formal                                # needs Java (FORMAL_TLA_ENGINE=tlc default; also supports everystate|both)
+python3 scripts/formal.py --tla-engine both tla  # side-by-side TLC + everystate parity check
+python3 scripts/formal.py fetch --tool everystate  # lazy-fetch everystate only (bare fetch skips everystate)
 python3 scripts/test_formal.py
 # Replay every bound golden-vector and property test (packages and -run
 # pattern generated from the correspondence tables, as in CI):
