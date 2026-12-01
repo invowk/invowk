@@ -10,6 +10,7 @@ import (
 
 	"github.com/invowk/invowk/internal/testutil/alloygolden"
 	"github.com/invowk/invowk/internal/tuiserver"
+	"github.com/invowk/invowk/pkg/types"
 )
 
 const tuiExposureGoldenFile = "testdata/formal/tui_exposure_matrix_golden.json.gz"
@@ -282,10 +283,136 @@ func TestTUIExposureMatrix_GoldenVectors(t *testing.T) {
 		verifyTUIExposureCase(t, i, c, report)
 	}
 
+	verifyTUIValidationEdges(t)
+
 	if !testing.Short() && len(seenRows) != int(TUIRowUnknown) {
 		t.Fatalf("golden vectors covered %d of %d rows: %v", len(seenRows), TUIRowUnknown, seenRows)
 	}
 	if disagreements > 0 {
 		t.Fatalf("%d disagreements with TUIExposureMatrix over %d instances", disagreements, len(instances))
+	}
+}
+
+func verifyTUIValidationEdges(t *testing.T) {
+	t.Helper()
+
+	if err := TUIPlanKind("bad").Validate(); !errors.Is(err, ErrInvalidTUIExposureFacts) {
+		t.Fatalf("invalid TUIPlanKind error = %v", err)
+	}
+	if err := TUIEngineKind("bad").Validate(); !errors.Is(err, ErrInvalidTUIExposureFacts) {
+		t.Fatalf("invalid TUIEngineKind error = %v", err)
+	}
+	if err := TUISandboxKind("bad").Validate(); !errors.Is(err, ErrInvalidTUIExposureFacts) {
+		t.Fatalf("invalid TUISandboxKind error = %v", err)
+	}
+	if err := TUIPlanRow(0).Validate(); !errors.Is(err, ErrInvalidTUIExposureFacts) {
+		t.Fatalf("row 0 error = %v", err)
+	}
+	if err := (TUIRowUnknown + 1).Validate(); !errors.Is(err, ErrInvalidTUIExposureFacts) {
+		t.Fatalf("row > unknown error = %v", err)
+	}
+	if err := TUIExposureMessage("a\nb").Validate(); !errors.Is(err, ErrInvalidTUIExposurePlan) {
+		t.Fatalf("multiline message error = %v", err)
+	}
+	if err := (TUINetworkFacts{Engine: "bad", Sandbox: TUISandboxNone}).Validate(); err == nil {
+		t.Fatal("expected TUINetworkFacts invalid engine error")
+	}
+	if err := (TUINetworkFacts{Engine: TUIEngineDocker, Sandbox: "bad"}).Validate(); err == nil {
+		t.Fatal("expected TUINetworkFacts invalid sandbox error")
+	}
+
+	if gatewayDialHost(goldenGatewayAddr) != types.HostServiceAddress("172.17.0.1") {
+		t.Fatalf("gatewayDialHost(gateway) = %q", gatewayDialHost(goldenGatewayAddr))
+	}
+	if _, err := NewTUIExposurePlanNarrow(TUIRowSnap, []netip.Addr{goldenLoopbackAddr}, loopbackHost, false); err == nil {
+		t.Fatal("expected narrow Snap error")
+	}
+	if _, err := NewTUIExposurePlanNarrow(TUIRowHostRuntime, nil, loopbackHost, false); err == nil {
+		t.Fatal("expected narrow empty addrs error")
+	}
+	if _, err := NewTUIExposurePlanNarrow(TUIRowHostRuntime, []netip.Addr{goldenGatewayAddr}, loopbackHost, false); err == nil {
+		t.Fatal("expected narrow non-loopback first error")
+	}
+	if _, err := NewTUIExposurePlanNarrow(TUIRowHostRuntime, []netip.Addr{goldenLoopbackAddr, goldenGatewayAddr}, loopbackHost, false); err == nil {
+		t.Fatal("expected narrow non-bridge 2-addr error")
+	}
+	if _, err := NewTUIExposurePlanNarrow(TUIRowDockerBridge, []netip.Addr{goldenLoopbackAddr}, loopbackHost, false); err == nil {
+		t.Fatal("expected bridge 1-addr error")
+	}
+	if _, err := NewTUIExposurePlanNarrow(TUIRowDockerBridge, []netip.Addr{goldenLoopbackAddr, goldenLoopbackAddr}, loopbackHost, false); err == nil {
+		t.Fatal("expected bridge loopback-second error")
+	}
+	if _, err := NewTUIExposurePlanNarrow(TUIRowDockerBridge, []netip.Addr{goldenLoopbackAddr, netip.MustParseAddr("::1")}, loopbackHost, false); err == nil {
+		t.Fatal("expected bridge IPv6 error")
+	}
+	if _, err := NewTUIExposurePlanNarrow(TUIRowDockerBridge, []netip.Addr{goldenLoopbackAddr, goldenUnspecifiedAddr}, loopbackHost, false); err == nil {
+		t.Fatal("expected bridge unspecified error")
+	}
+	if _, err := NewTUIExposurePlanNarrow(TUIRowHostRuntime, []netip.Addr{goldenLoopbackAddr}, "", false); err == nil {
+		t.Fatal("expected narrow empty dialHost error")
+	}
+	if _, err := NewTUIExposurePlanNarrow(TUIRowHostRuntime, []netip.Addr{goldenLoopbackAddr}, loopbackHost, true); err == nil {
+		t.Fatal("expected narrow pastaForward on host row error")
+	}
+	if _, err := NewTUIExposurePlanWide(TUIRowHostRuntime, dockerHostAlias, "warn"); err == nil {
+		t.Fatal("expected wide host row error")
+	}
+	if _, err := NewTUIExposurePlanWide(TUIRowSnap, "", "warn"); err == nil {
+		t.Fatal("expected wide empty alias error")
+	}
+	if _, err := NewTUIExposurePlanWide(TUIRowSnap, dockerHostAlias, ""); err == nil {
+		t.Fatal("expected wide empty warning error")
+	}
+	if _, err := NewTUIExposurePlanRefused(TUIRowHostRuntime, "ref"); err == nil {
+		t.Fatal("expected refused host row error")
+	}
+	if _, err := NewTUIExposurePlanRefused(TUIRowFlatpakNoNetwork, ""); err == nil {
+		t.Fatal("expected refused empty message error")
+	}
+
+	refPlan, err := NewTUIExposurePlanRefused(TUIRowFlatpakNoNetwork, "no network")
+	if err != nil {
+		t.Fatalf("NewTUIExposurePlanRefused = %v", err)
+	}
+	if refPlan.RefusalError() == nil || refPlan.RefusalError().Error() != "no network" {
+		t.Fatalf("RefusalError = %v", refPlan.RefusalError())
+	}
+
+	badPlans := []TUIExposurePlan{
+		{row: 0, kind: TUIPlanNarrow},
+		{row: TUIRowHostRuntime, kind: "bad"},
+		{row: TUIRowHostRuntime, kind: TUIPlanNarrow, bindAddrs: []netip.Addr{goldenLoopbackAddr}, dialHost: loopbackHost, warning: "w"},
+		{row: TUIRowHostRuntime, kind: TUIPlanNarrow, bindAddrs: []netip.Addr{goldenLoopbackAddr}, dialHost: loopbackHost, refusal: "r"},
+		{row: TUIRowHostRuntime, kind: TUIPlanNarrow, bindAddrs: []netip.Addr{goldenLoopbackAddr}, dialHost: types.HostServiceAddress("   ")},
+		{row: TUIRowSnap, kind: TUIPlanWide, bindAddrs: []netip.Addr{goldenLoopbackAddr}, dialHost: dockerHostAlias, warning: "w"},
+		{row: TUIRowSnap, kind: TUIPlanWide, dialHost: dockerHostAlias, pastaForward: true, warning: "w"},
+		{row: TUIRowSnap, kind: TUIPlanWide, dialHost: dockerHostAlias, warning: "w", refusal: "r"},
+		{row: TUIRowFlatpakNoNetwork, kind: TUIPlanRefused, bindAddrs: []netip.Addr{goldenLoopbackAddr}, refusal: "r"},
+		{row: TUIRowFlatpakNoNetwork, kind: TUIPlanRefused, dialHost: loopbackHost, refusal: "r"},
+		{row: TUIRowFlatpakNoNetwork, kind: TUIPlanRefused, pastaForward: true, refusal: "r"},
+		{row: TUIRowFlatpakNoNetwork, kind: TUIPlanRefused, refusal: "r", warning: "w"},
+	}
+	for idx, bp := range badPlans {
+		if bp.Validate() == nil {
+			t.Fatalf("badPlans[%d] unexpectedly validated", idx)
+		}
+	}
+
+	// tuiserver.NewBindPlan and BindPlan.Validate edge checks.
+	deduped, err := tuiserver.NewBindPlan(goldenLoopbackAddr, goldenGatewayAddr, goldenGatewayAddr)
+	if err != nil {
+		t.Fatalf("NewBindPlan dedupe = %v", err)
+	}
+	if len(deduped.Addresses()) != 2 {
+		t.Fatalf("NewBindPlan dedupe addrs = %v, want 2", deduped.Addresses())
+	}
+	for _, invalid := range [][]netip.Addr{
+		{netip.Addr{}},
+		{goldenUnspecifiedAddr},
+		{netip.MustParseAddr("::1")},
+	} {
+		if _, err := tuiserver.NewBindPlan(invalid...); !errors.Is(err, tuiserver.ErrInvalidBindPlan) {
+			t.Fatalf("NewBindPlan(%v) = %v, want ErrInvalidBindPlan", invalid, err)
+		}
 	}
 }

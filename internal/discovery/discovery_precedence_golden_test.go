@@ -526,9 +526,27 @@ func runDiscPrecedenceCase(t *testing.T, root string, idx int, c discPrecedenceC
 	if !slices.Equal(gotAmb, c.wantAmbiguousCmds) {
 		return fmt.Errorf("AmbiguousNames = %v, model %v", gotAmb, c.wantAmbiguousCmds)
 	}
+	for _, cmd := range cmdRes.Set.Commands {
+		wantCmdAmb := cmdRes.Set.AmbiguousNames[cmd.SimpleName]
+		if cmd.IsAmbiguous != wantCmdAmb {
+			return fmt.Errorf("cmd %q IsAmbiguous = %v, want %v", cmd.Name, cmd.IsAmbiguous, wantCmdAmb)
+		}
+	}
 	if len(cmdRes.Set.SourceOrder) > 1 && slices.Contains(cmdRes.Set.SourceOrder, SourceIDInvowkfile) {
 		if cmdRes.Set.SourceOrder[0] != SourceIDInvowkfile {
 			return fmt.Errorf("SourceOrder = %v, want %q first", cmdRes.Set.SourceOrder, SourceIDInvowkfile)
+		}
+	}
+	for i := 1; i < len(cmdRes.Set.SourceOrder); i++ {
+		if cmdRes.Set.SourceOrder[i-1] != SourceIDInvowkfile && cmdRes.Set.SourceOrder[i-1] >= cmdRes.Set.SourceOrder[i] {
+			return fmt.Errorf("SourceOrder not sorted: %v", cmdRes.Set.SourceOrder)
+		}
+	}
+	for src, cmds := range cmdRes.Set.BySource {
+		for i := 1; i < len(cmds); i++ {
+			if cmds[i-1].Name >= cmds[i].Name {
+				return fmt.Errorf("BySource[%q] not sorted by Name", src)
+			}
 		}
 	}
 	return nil
@@ -571,7 +589,43 @@ func TestDiscoveryPrecedence_GoldenVectors(t *testing.T) {
 		}
 	}
 
+	verifyDiscPrecedenceEdges(t)
+
 	if disagreements > 0 {
 		t.Fatalf("%d disagreements with DiscoveryPrecedence over %d instances", disagreements, len(instances))
+	}
+}
+
+func verifyDiscPrecedenceEdges(t *testing.T) {
+	t.Helper()
+
+	if err := SourceTrustTier("bogus").Validate(); !errors.Is(err, ErrInvalidSourceTrustTier) {
+		t.Fatalf("SourceTrustTier(bogus).Validate() = %v, want ErrInvalidSourceTrustTier", err)
+	}
+	if err := SourceID("").Validate(); !errors.Is(err, ErrInvalidSourceID) {
+		t.Fatalf("SourceID(\"\").Validate() = %v, want ErrInvalidSourceID", err)
+	}
+	d := New(config.DefaultConfig())
+	if _, ok := d.moduleIdentityFor(nil); ok {
+		t.Fatal("moduleIdentityFor(nil) expected false")
+	}
+	meta, err := invowkfile.NewModuleMetadata("io.example.inv", "1.0.0", "", nil)
+	if err != nil {
+		t.Fatalf("NewModuleMetadata = %v", err)
+	}
+	if _, ok := d.moduleIdentityFor(&DiscoveredFile{Invowkfile: &invowkfile.Invowkfile{Metadata: meta}}); !ok {
+		t.Fatal("moduleIdentityFor(inv.Metadata) expected true")
+	}
+	if err := d.CheckModuleCollisions([]*DiscoveredFile{nil, {Error: errors.New("load failed")}}); err != nil {
+		t.Fatalf("CheckModuleCollisions(nil/err) = %v", err)
+	}
+	if _, ok := topLevelModuleDirInfo(nil); ok {
+		t.Fatal("topLevelModuleDirInfo(nil) expected false")
+	}
+	if _, ok := topLevelModuleDirInfo(&DiscoveredFile{ParentModule: &invowkmod.Module{}}); ok {
+		t.Fatal("topLevelModuleDirInfo(vendored) expected false")
+	}
+	if ns := d.explicitCommandNamespace(&DiscoveredFile{}); ns != "" {
+		t.Fatalf("explicitCommandNamespace(empty) = %q, want empty", ns)
 	}
 }

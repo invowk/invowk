@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/invowk/invowk/internal/container"
 	"github.com/invowk/invowk/internal/testutil/alloygolden"
 	"github.com/invowk/invowk/internal/testutil/fstree"
 	"github.com/invowk/invowk/internal/testutil/mpctree"
@@ -265,6 +266,7 @@ func TestContainerMountContainment_GoldenVectors(t *testing.T) {
 			report.Errorf("MountTrustTier(%q).Validate() = %v", tier, err)
 		}
 	}
+	verifyMountValidationEdges(t)
 
 	seenOutcomes := make(map[string]bool)
 	for i, inst := range instances {
@@ -409,4 +411,102 @@ func verifyContainerMountPolicyOracle(
 	}
 	_ = pathWithinAny // referenced directly by reach targets via resolveMountCeilings/resolveWorkspaceMountHostRoot
 	return nil
+}
+
+func verifyMountValidationEdges(t *testing.T) {
+	t.Helper()
+
+	if err := MountTrustTier("bogus").Validate(); !errors.Is(err, ErrInvalidMountTrustTier) {
+		t.Fatalf("MountTrustTier(bogus).Validate() = %v, want ErrInvalidMountTrustTier", err)
+	}
+	if _, err := ResolveContainerMountPlan(nil); err == nil {
+		t.Fatal("ResolveContainerMountPlan(nil) expected error")
+	}
+	if _, err := ResolveContainerMountPlan(&ExecutionContext{}); err == nil {
+		t.Fatal("ResolveContainerMountPlan(empty) expected error")
+	}
+	if got := (&ExecutionContext{}).effectiveMountTrustTier(); got != MountTrustTierLocalCwd {
+		t.Fatalf("emptyCtx.effectiveMountTrustTier() = %q", got)
+	}
+	if got := classifyVolumeSource(`C:\work`); got != containerVolumeKindAbsolute {
+		t.Fatalf("classifyVolumeSource(C:\\work) = %q, want absolute", got)
+	}
+	if isExplicitContainerOnlyRawWorkDir(`\\server\share`) || isExplicitContainerOnlyRawWorkDir(`C:\work`) || !isExplicitContainerOnlyRawWorkDir(`/app`) {
+		t.Fatal("expected POSIX path container-only and UNC/drive paths host-only")
+	}
+	if isExplicitContainerOnlyRawWorkDir("") || isExplicitContainerOnlyRawWorkDir("./rel") {
+		t.Fatal("expected empty and relative workdir not to be explicit absolute")
+	}
+
+	root := t.TempDir()
+	inv := &invowkfile.Invowkfile{
+		FilePath: invowkfile.FilesystemPath(filepath.Join(root, "invowkfile.cue")),
+		WorkDir:  "./from-root",
+		Commands: []invowkfile.Command{{
+			Name:    "c",
+			WorkDir: "./from-cmd",
+			Implementations: []invowkfile.Implementation{{
+				WorkDir:  "./from-impl",
+				Runtimes: []invowkfile.RuntimeConfig{{Name: invowkfile.RuntimeContainer, Image: "debian:stable-slim"}},
+			}},
+		}},
+	}
+	rtCfg := invowkfile.RuntimeConfig{
+		Name:           invowkfile.RuntimeContainer,
+		Image:          "debian:stable-slim",
+		WorkspaceMount: &invowkfile.WorkspaceMountConfig{Readonly: true},
+	}
+	ctx := NewExecutionContext(t.Context(), &inv.Commands[0], inv)
+	ctx.SelectedRuntime = invowkfile.RuntimeContainer
+	ctx.SelectedImpl = &inv.Commands[0].Implementations[0]
+	if raw := rawEffectiveWorkDir(ctx, invowkfile.WorkDirSourceRoot); raw != "./from-root" {
+		t.Fatalf("rawEffectiveWorkDir(Root) = %q", raw)
+	}
+	if raw := rawEffectiveWorkDir(ctx, invowkfile.WorkDirSourceCommand); raw != "./from-cmd" {
+		t.Fatalf("rawEffectiveWorkDir(Command) = %q", raw)
+	}
+	if raw := rawEffectiveWorkDir(ctx, invowkfile.WorkDirSourceImplementation); raw != "./from-impl" {
+		t.Fatalf("rawEffectiveWorkDir(Impl) = %q", raw)
+	}
+	ctx.WorkDir = "./from-cli"
+	if raw := rawEffectiveWorkDir(ctx, invowkfile.WorkDirSourceCLIOverride); raw != "./from-cli" {
+		t.Fatalf("rawEffectiveWorkDir(CLI) = %q", raw)
+	}
+	ctx.WorkDir = ""
+	plan, err := resolveContainerMountPlanForDir(ctx, &rtCfg, root)
+	if err != nil {
+		t.Fatalf("resolveContainerMountPlanForDir readonly = %v", err)
+	}
+	if !plan.WorkspaceReadonly || plan.WorkspaceTarget != containerWorkspaceRoot {
+		t.Fatalf("readonly/target plan = %+v", plan)
+	}
+	if err := plan.Validate(); err != nil {
+		t.Fatalf("plan.Validate() = %v", err)
+	}
+
+	// Negative Validate() checks on ResolvedContainerVolume and ContainerMountPlan.
+	badVols := []ResolvedContainerVolume{
+		{RawSpec: "", ResolvedSpec: "a:/b", ContainerTarget: "/b"},
+		{RawSpec: "a:/b", ResolvedSpec: "", ContainerTarget: "/b"},
+		{RawSpec: "a:/b", ResolvedSpec: "a:/b", HostPath: types.FilesystemPath("   "), ContainerTarget: "/b"},
+		{RawSpec: "a:/b", ResolvedSpec: "a:/b", ContainerTarget: ""},
+	}
+	for i, bv := range badVols {
+		if bv.Validate() == nil {
+			t.Fatalf("badVols[%d] unexpectedly validated", i)
+		}
+	}
+	badPlans := []ContainerMountPlan{
+		{WorkspaceHostRoot: types.FilesystemPath("   ")},
+		{WorkspaceTarget: container.MountTargetPath("   ")},
+		{WorkspaceSELinuxLabel: invowkfile.WorkspaceMountSELinuxLabel("bad")},
+		{WorkspaceVolumeSpec: container.VolumeMountSpec("invalid")},
+		{ResolvedVolumes: []ResolvedContainerVolume{badVols[0]}},
+		{WorkDir: container.MountTargetPath("   ")},
+	}
+	for i, bp := range badPlans {
+		if bp.Validate() == nil {
+			t.Fatalf("badPlans[%d] unexpectedly validated", i)
+		}
+	}
 }
