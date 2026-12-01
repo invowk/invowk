@@ -43,6 +43,7 @@ SCRIPT_TESTS=(
 	"WinGet manifest enhancement|sh scripts/test_enhance_winget_manifest.sh"
 	"golangci-lint wrapper|bash scripts/test_golangci_lint.sh"
 	"govulncheck wrapper|bash scripts/test_govulncheck_all.sh"
+	"Fuzz runner|bash scripts/test_run_fuzz.sh"
 	"Mutation wrapper|bash scripts/test_mutation.sh"
 	"Formal-verification runner|python3 scripts/test_formal.py"
 	"Formal promotion gate|python3 scripts/test_formal_promotion_gate.py"

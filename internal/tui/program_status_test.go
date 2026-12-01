@@ -208,7 +208,7 @@ func TestProgramStatusMappingsAndSanitization(t *testing.T) {
 func TestInteractiveModel_ProgramStatusLifecycle(t *testing.T) {
 	t.Parallel()
 
-	m := newInteractiveModel(InteractiveOptions{Title: "Running", CommandName: "deploy"}, nil)
+	m := newTestInteractiveModel(t, InteractiveOptions{Title: "Running", CommandName: "deploy"}, nil)
 
 	// Before ready: working
 	v := m.View()
@@ -217,7 +217,7 @@ func TestInteractiveModel_ProgramStatusLifecycle(t *testing.T) {
 	}
 
 	// Force quit while !m.ready clears status
-	preQuitM := newInteractiveModel(InteractiveOptions{CommandName: "deploy"}, nil)
+	preQuitM := newTestInteractiveModel(t, InteractiveOptions{CommandName: "deploy"}, nil)
 	_, cmd := preQuitM.Update(tea.KeyPressMsg{Code: '\\', Mod: tea.ModCtrl})
 	if cmd == nil {
 		t.Fatal("expected quit cmd on Ctrl+\\ before ready")
@@ -299,7 +299,7 @@ func TestInteractiveModel_ProgramStatusLifecycle(t *testing.T) {
 	}
 
 	// Completion done vs error + dismiss clear on fresh model
-	doneM := newInteractiveModel(InteractiveOptions{CommandName: "deploy"}, nil)
+	doneM := newTestInteractiveModel(t, InteractiveOptions{CommandName: "deploy"}, nil)
 	_, _ = doneM.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
 	_, _ = doneM.Update(doneMsg{result: InteractiveResult{ExitCode: 0}})
 	if st := doneM.View().ProgramStatus; st == nil || st.State != ansi.ProgramStateDone || st.Title != "deploy" {

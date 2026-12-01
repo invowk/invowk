@@ -86,8 +86,7 @@ func (b *blockingTerminal) Close() { b.once.Do(func() { close(b.closed) }) }
 // command screen); its screen is closed at cleanup.
 func newSizedInteractiveModel(t *testing.T, term InteractiveTerminal) *interactiveModel {
 	t.Helper()
-	model := newInteractiveModel(InteractiveOptions{Title: "T"}, term)
-	t.Cleanup(model.screen.close)
+	model := newTestInteractiveModel(t, InteractiveOptions{Title: "T"}, term)
 	model.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
 	return model
 }

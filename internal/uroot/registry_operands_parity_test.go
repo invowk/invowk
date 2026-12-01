@@ -284,6 +284,14 @@ func checkOperandParity(t *testing.T, name string, raw []string) {
 		}
 		return
 	}
+	if name == "rm" && checkRmDotOperands(reference.operands) != nil {
+		// rm refuses standalone '.' and '..' operands after operand resolution,
+		// stopping the command before execution.
+		if runErr == nil || called {
+			t.Fatalf("%q: a dot operand did not stop rm (Run = %v, called %v)", args, runErr, called)
+		}
+		return
+	}
 	if runErr != nil || !called {
 		t.Fatalf("%q: Run = %v, called %v; want the command run", args, runErr, called)
 	}

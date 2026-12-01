@@ -56,7 +56,7 @@ func (c *testEmbeddableComponent) SetSize(TerminalDimension, TerminalDimension) 
 func TestInteractiveModel_Init_ReturnsNilCmd(t *testing.T) {
 	t.Parallel()
 
-	model := newInteractiveModel(InteractiveOptions{}, nil)
+	model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 	cmd := model.Init()
 
 	if cmd != nil {
@@ -67,7 +67,7 @@ func TestInteractiveModel_Init_ReturnsNilCmd(t *testing.T) {
 func TestInteractiveModel_Update_WindowSizeMsg_InitializesViewport(t *testing.T) {
 	t.Parallel()
 
-	model := newInteractiveModel(InteractiveOptions{}, nil)
+	model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 
 	// Output that arrives before the viewer is ready is kept on the screen.
 	model.Update(outputMsg{data: []byte("buffered output")})
@@ -96,7 +96,7 @@ func TestInteractiveModel_Update_WindowSizeMsg_InitializesViewport(t *testing.T)
 func TestInteractiveModel_Update_WindowSizeMsg_ResizesExistingViewport(t *testing.T) {
 	t.Parallel()
 
-	model := newInteractiveModel(InteractiveOptions{}, nil)
+	model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 
 	// First WindowSizeMsg initializes the viewport.
 	model.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
@@ -142,7 +142,7 @@ func TestInteractiveModel_Update_KeyMsg_QuitKeys(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			model := newInteractiveModel(InteractiveOptions{}, nil)
+			model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 			model.state = stateCompleted
 			model.result = &InteractiveResult{ExitCode: 0}
 
@@ -160,7 +160,7 @@ func TestInteractiveModel_Update_KeyMsg_QuitKeys(t *testing.T) {
 func TestInteractiveModel_Update_KeyMsg_CtrlBackslash_ForceQuit(t *testing.T) {
 	t.Parallel()
 
-	model := newInteractiveModel(InteractiveOptions{}, nil)
+	model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 	model.state = stateExecuting
 
 	msg := tea.KeyPressMsg{Code: '\\', Mod: tea.ModCtrl}
@@ -174,7 +174,7 @@ func TestInteractiveModel_Update_KeyMsg_CtrlBackslash_ForceQuit(t *testing.T) {
 func TestInteractiveModel_HandleTUIComponentRequest_InvalidOptions(t *testing.T) {
 	t.Parallel()
 
-	model := newInteractiveModel(InteractiveOptions{}, nil)
+	model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 	model.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
 
 	responseCh := make(chan ComponentResponse, 1)
@@ -205,7 +205,7 @@ func TestInteractiveModel_HandleTUIComponentRequest_InvalidOptions(t *testing.T)
 func TestInteractiveModel_HandleTUIComponentRequest_ValidDispatch(t *testing.T) {
 	t.Parallel()
 
-	model := newInteractiveModel(InteractiveOptions{}, nil)
+	model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 	model.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
 
 	responseCh := make(chan ComponentResponse, 1)
@@ -250,7 +250,7 @@ func TestInteractiveModel_HandleStyledTextRequest(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			model := newInteractiveModel(InteractiveOptions{}, nil)
+			model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 			model.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
 			responseCh := make(chan ComponentResponse, 1)
 			updated, cmd := model.handleTUIComponentRequest(TUIComponentMsg{
@@ -315,7 +315,7 @@ func TestInteractiveModel_ComponentCompletion(t *testing.T) {
 			t.Parallel()
 
 			responseCh := make(chan ComponentResponse, 1)
-			model := newInteractiveModel(InteractiveOptions{}, nil)
+			model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 			model.state = stateTUI
 			model.activeComponent = &testEmbeddableComponent{}
 			model.activeComponentType = ComponentTypeConfirm
@@ -342,7 +342,7 @@ func TestInteractiveModel_ChildQuitBecomesCompletion(t *testing.T) {
 	t.Parallel()
 
 	component := &testEmbeddableComponent{result: "answer"}
-	model := newInteractiveModel(InteractiveOptions{}, nil)
+	model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 	model.state = stateTUI
 	model.activeComponent = component
 	model.activeComponentType = ComponentTypeConfirm
@@ -403,7 +403,7 @@ func TestInteractiveModel_WindowSizeResizesTerminalWhileRunning(t *testing.T) {
 		t.Run(state.String(), func(t *testing.T) {
 			t.Parallel()
 			term := &resizeRecordingTerminal{}
-			model := newInteractiveModel(InteractiveOptions{}, term)
+			model := newTestInteractiveModel(t, InteractiveOptions{}, term)
 			model.state = state
 			model.Update(tea.WindowSizeMsg{Width: 100, Height: 30})
 			if state == stateCompleted {

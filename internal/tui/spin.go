@@ -117,6 +117,7 @@ type (
 		title   types.DescriptionText
 		spinner bspinner.Model
 		doneCh  <-chan struct{}
+		stopCh  <-chan struct{}
 		done    bool
 	}
 
@@ -546,7 +547,7 @@ func getSpinnerType(t SpinnerType) bspinner.Spinner {
 func (m spinActionModel) Init() tea.Cmd {
 	return tea.Batch(
 		func() tea.Msg { return m.spinner.Tick() },
-		waitForSpinDone(m.doneCh),
+		waitForSpinDone(m.doneCh, m.stopCh),
 	)
 }
 
@@ -599,6 +600,9 @@ func runSpinnerProgram(terminal componentTerminal, opts SpinOptions, doneCh <-ch
 	if err := title.Validate(); err != nil {
 		return err
 	}
+	stopCh := make(chan struct{})
+	defer close(stopCh)
+
 	model := spinActionModel{
 		title: title,
 		spinner: bspinner.New(
@@ -606,6 +610,7 @@ func runSpinnerProgram(terminal componentTerminal, opts SpinOptions, doneCh <-ch
 			bspinner.WithStyle(lipgloss.NewStyle().Foreground(modalColorPrimary)),
 		),
 		doneCh: doneCh,
+		stopCh: stopCh,
 	}
 
 	program := tea.NewProgram(model, terminal.programOptions()...)
@@ -624,10 +629,14 @@ func needsSpinnerStatusClear(finalModel tea.Model, runErr error) bool {
 	return !ok || !sm.done
 }
 
-// waitForSpinDone waits for completion and returns a done message.
-func waitForSpinDone(doneCh <-chan struct{}) tea.Cmd {
+// waitForSpinDone waits for completion or program teardown and returns a done message.
+func waitForSpinDone(doneCh, stopCh <-chan struct{}) tea.Cmd {
 	return func() tea.Msg {
-		<-doneCh
-		return spinnerDoneMsg{}
+		select {
+		case <-doneCh:
+			return spinnerDoneMsg{}
+		case <-stopCh:
+			return nil
+		}
 	}
 }

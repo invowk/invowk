@@ -23,12 +23,26 @@ const (
 	pgidKillWait     = 1 * time.Second
 )
 
+//goplint:ignore -- POSIX process/pgid identifier at the syscall.Kill boundary.
+type nativeKillFunc func(pid int, sig syscall.Signal) error
+
 func configureNativeCmdCancellation(
 	ctx context.Context,
 	cmd *exec.Cmd,
 	gracePeriod time.Duration,
 	stdin io.Reader,
 	stdout, stderr io.Writer,
+) func() {
+	return configureNativeCmdCancellationWithKill(ctx, cmd, gracePeriod, stdin, stdout, stderr, syscall.Kill)
+}
+
+func configureNativeCmdCancellationWithKill(
+	ctx context.Context,
+	cmd *exec.Cmd,
+	gracePeriod time.Duration,
+	stdin io.Reader,
+	stdout, stderr io.Writer,
+	killFn nativeKillFunc,
 ) func() {
 	hasTTY := hasDirectControllingTTY(stdin, stdout, stderr)
 	if !hasTTY {
@@ -73,7 +87,7 @@ func configureNativeCmdCancellation(
 			cancelTime = time.Now()
 			stateMu.Unlock()
 
-			cancelErr = syscall.Kill(targetPID, sig)
+			cancelErr = killFn(targetPID, sig)
 			if errors.Is(cancelErr, syscall.ESRCH) {
 				cancelErr = os.ErrProcessDone
 				return
@@ -86,7 +100,7 @@ func configureNativeCmdCancellation(
 				case <-done:
 					return
 				case <-timer.C:
-					signalBestEffort(targetPID, syscall.SIGKILL)
+					signalBestEffortWithKill(targetPID, syscall.SIGKILL, killFn)
 				}
 			})
 		})
@@ -106,46 +120,46 @@ func configureNativeCmdCancellation(
 			stateMu.Unlock()
 
 			if wasCancelled && !hasTTY && pgid > 0 {
-				cleanupRemainingProcessGroup(pgid, sig, started, gracePeriod)
+				cleanupRemainingProcessGroupWithKill(pgid, sig, started, gracePeriod, killFn)
 			}
 		})
 	}
 }
 
 //goplint:ignore -- POSIX process/pgid identifier at the syscall.Kill boundary.
-func signalBestEffort(targetPID int, sig syscall.Signal) {
-	if err := syscall.Kill(targetPID, sig); err != nil && !errors.Is(err, syscall.ESRCH) {
+func signalBestEffortWithKill(targetPID int, sig syscall.Signal, killFn nativeKillFunc) {
+	if err := killFn(targetPID, sig); err != nil && !errors.Is(err, syscall.ESRCH) {
 		slog.Debug("best-effort process signal failed", "target_pid", targetPID, "signal", sig, "error", err)
 	}
 }
 
-// cleanupRemainingProcessGroup ensures descendants in an isolated process group
+// cleanupRemainingProcessGroupWithKill ensures descendants in an isolated process group
 // do not survive after the direct child exits on cancellation (for example,
 // when a non-interactive POSIX shell ignored SIGINT in `&` background jobs, or
 // when inherited *os.File stdio lets cmd.Wait return before descendants exit).
 //
 //goplint:ignore -- POSIX process group identifier at the syscall.Kill boundary.
-func cleanupRemainingProcessGroup(pgid int, initialSig syscall.Signal, cancelTime time.Time, gracePeriod time.Duration) {
-	if errors.Is(syscall.Kill(-pgid, 0), syscall.ESRCH) {
+func cleanupRemainingProcessGroupWithKill(pgid int, initialSig syscall.Signal, cancelTime time.Time, gracePeriod time.Duration, killFn nativeKillFunc) {
+	if errors.Is(killFn(-pgid, 0), syscall.ESRCH) {
 		return
 	}
 
 	if initialSig == syscall.SIGINT {
-		signalBestEffort(-pgid, syscall.SIGTERM)
+		signalBestEffortWithKill(-pgid, syscall.SIGTERM, killFn)
 	}
 
 	deadline := cancelTime.Add(gracePeriod)
 	for time.Now().Before(deadline) {
-		if errors.Is(syscall.Kill(-pgid, 0), syscall.ESRCH) {
+		if errors.Is(killFn(-pgid, 0), syscall.ESRCH) {
 			return
 		}
 		time.Sleep(pgidPollInterval)
 	}
 
-	signalBestEffort(-pgid, syscall.SIGKILL)
+	signalBestEffortWithKill(-pgid, syscall.SIGKILL, killFn)
 	killDeadline := time.Now().Add(pgidKillWait)
 	for time.Now().Before(killDeadline) {
-		if errors.Is(syscall.Kill(-pgid, 0), syscall.ESRCH) {
+		if errors.Is(killFn(-pgid, 0), syscall.ESRCH) {
 			return
 		}
 		time.Sleep(pgidPollInterval)

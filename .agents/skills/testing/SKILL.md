@@ -16,7 +16,10 @@ skill to select the correct Invowk test surface and load only the reference that
 owns the implementation details.
 
 For Alloy/TLA+ models, golden vectors under `testdata/formal/`, and rapid
-property tests that bind them to code, use `formal-verification`.
+property tests that bind them to code, use `formal-verification`. Standalone Go
+property suites belong in `*_prop_test.go`, virtual-clock concurrency tests in
+`*_synctest_test.go`, and native `testing.F` fuzz targets in `*_fuzz_test.go`
+(`go-testing` § "Benchmarks and Fuzzing").
 
 ## Workflow
 
