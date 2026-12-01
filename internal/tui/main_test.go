@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: MPL-2.0
+
+package tui
+
+import (
+	"testing"
+
+	"go.uber.org/goleak"
+)
+
+func TestMain(m *testing.M) {
+	goleak.VerifyTestMain(m)
+}
+
+func newTestInteractiveModel(t *testing.T, opts InteractiveOptions, term InteractiveTerminal) *interactiveModel {
+	t.Helper()
+
+	model := newInteractiveModel(opts, term)
+	t.Cleanup(func() {
+		model.screen.close()
+		<-model.screen.pumpDone
+		<-model.screen.writerDone
+	})
+	return model
+}

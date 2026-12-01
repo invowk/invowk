@@ -1,0 +1,51 @@
+name: Go Native Verification
+
+# Weekly and manual deep execution for standalone *_prop_test.go rapid suites
+# and native Go fuzzing targets. Kept off pull-request CI so PR runs stay fast
+# and formal-rapid-deep remains strictly scoped to formal-model bindings.
+
+on:
+  schedule:
+    - cron: "17 4 * * 2"
+  workflow_dispatch:
+
+concurrency:
+  group: go-native-verification-${{ github.run_id }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  GOPROXY: "https://proxy.golang.org|direct"
+
+jobs:
+  go-native-verification:
+    name: Deep property suites and Go fuzzing
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run deep standalone property suites
+        timeout-minutes: 5
+        run: make test-prop-deep
+
+      - name: Run native Go fuzz targets
+        timeout-minutes: 8
+        run: make test-fuzz FUZZ_TIME=20s
+
+      - name: Upload fuzz crashers on failure
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v7
+        with:
+          name: go-fuzz-crashers
+          path: "**/testdata/fuzz/"
+          if-no-files-found: ignore

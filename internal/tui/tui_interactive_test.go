@@ -20,7 +20,7 @@ func TestNewInteractiveModel(t *testing.T) {
 		Config:      DefaultConfig(),
 	}
 
-	model := newInteractiveModel(opts, nil)
+	model := newTestInteractiveModel(t, opts, nil)
 
 	if model.title != opts.Title {
 		t.Errorf("expected title %q, got %q", opts.Title, model.title)
@@ -39,7 +39,7 @@ func TestNewInteractiveModel(t *testing.T) {
 func TestInteractiveModel_Init(t *testing.T) {
 	t.Parallel()
 
-	model := newInteractiveModel(InteractiveOptions{}, nil)
+	model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 	cmd := model.Init()
 
 	if cmd != nil {
@@ -50,7 +50,7 @@ func TestInteractiveModel_Init(t *testing.T) {
 func TestInteractiveModel_Update_OutputMsg(t *testing.T) {
 	t.Parallel()
 
-	model := newInteractiveModel(InteractiveOptions{}, nil)
+	model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 
 	// Send output messages
 	msg1 := outputMsg{data: []byte("Hello ")}
@@ -71,7 +71,7 @@ func TestInteractiveModel_Update_OutputMsg(t *testing.T) {
 func TestInteractiveModel_Update_DoneMsg(t *testing.T) {
 	t.Parallel()
 
-	model := newInteractiveModel(InteractiveOptions{}, nil)
+	model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 
 	result := InteractiveResult{
 		ExitCode: 0,
@@ -99,7 +99,7 @@ func TestInteractiveModel_Update_DoneMsg(t *testing.T) {
 func TestInteractiveModel_Update_DoneMsg_WithError(t *testing.T) {
 	t.Parallel()
 
-	model := newInteractiveModel(InteractiveOptions{}, nil)
+	model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 
 	result := InteractiveResult{
 		ExitCode: 1,
@@ -121,7 +121,7 @@ func TestInteractiveModel_Update_DoneMsg_WithError(t *testing.T) {
 func TestInteractiveModel_Update_WindowSizeMsg(t *testing.T) {
 	t.Parallel()
 
-	model := newInteractiveModel(InteractiveOptions{}, nil)
+	model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 
 	msg := tea.WindowSizeMsg{Width: 120, Height: 40}
 	updatedModel, _ := model.Update(msg)
@@ -157,7 +157,7 @@ func TestInteractiveModel_HandleKeyMsg_CompletedState(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			model := newInteractiveModel(InteractiveOptions{}, nil)
+			model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 			model.state = stateCompleted
 			model.result = &InteractiveResult{ExitCode: 0}
 			// Initialize viewport by sending WindowSizeMsg first
@@ -191,7 +191,7 @@ func TestInteractiveModel_HandleKeyMsg_CompletedState(t *testing.T) {
 func TestInteractiveModel_HandleKeyMsg_ExecutingState(t *testing.T) {
 	t.Parallel()
 
-	model := newInteractiveModel(InteractiveOptions{}, nil)
+	model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 	model.state = stateExecuting
 
 	// Regular keys during execution should not cause quit (without PTY, they're just ignored)
@@ -213,7 +213,7 @@ func TestInteractiveModel_HandleKeyMsg_ExecutingState(t *testing.T) {
 func TestInteractiveModel_View_NotReady(t *testing.T) {
 	t.Parallel()
 
-	model := newInteractiveModel(InteractiveOptions{}, nil)
+	model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 
 	view := model.View()
 	viewContent := view.Content
@@ -227,7 +227,7 @@ func TestInteractiveModel_View_NotReady(t *testing.T) {
 func TestInteractiveModel_View_Ready(t *testing.T) {
 	t.Parallel()
 
-	model := newInteractiveModel(InteractiveOptions{
+	model := newTestInteractiveModel(t, InteractiveOptions{
 		Title:       "Test Title",
 		CommandName: "test-cmd",
 	}, nil)
@@ -329,7 +329,7 @@ func TestExecutionState_Constants(t *testing.T) {
 func TestInteractiveModel_AppendCompletionMessage_Success(t *testing.T) {
 	t.Parallel()
 
-	model := newInteractiveModel(InteractiveOptions{}, nil)
+	model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 	model.result = &InteractiveResult{
 		ExitCode: 0,
 		Duration: 1 * time.Second,
@@ -349,7 +349,7 @@ func TestInteractiveModel_AppendCompletionMessage_Success(t *testing.T) {
 func TestInteractiveModel_AppendCompletionMessage_Failure(t *testing.T) {
 	t.Parallel()
 
-	model := newInteractiveModel(InteractiveOptions{}, nil)
+	model := newTestInteractiveModel(t, InteractiveOptions{}, nil)
 	model.result = &InteractiveResult{
 		ExitCode: 1,
 		Duration: 500 * time.Millisecond,

@@ -232,6 +232,20 @@ Read `references/benchmark-fuzzing-guide.md`. Prefer `b.Loop()` on the pinned
 Go toolchain, use `b.Context()`, keep race instrumentation out of performance
 measurements, and commit useful fuzz seeds as regression inputs.
 
+- Native Go fuzz targets live in `*_fuzz_test.go` (`func Fuzz*`). Their seed
+  corpora run during `make test` / `make test-short`; timed fuzzing runs via
+  `make test-fuzz` (`scripts/run-fuzz.sh`, which runs `-run=^$` per target so
+  ordinary unit tests never re-run).
+- Standalone property suites using `pgregory.net/rapid` (including
+  `rapid.StateMachineActions`) MUST use `*_prop_test.go` (never `*_rapid_test.go`
+  or `*_formal_test.go`, which are formal-model bindings). Deep sweeps run via
+  `make test-prop-deep` (`PROP_RAPID_CHECKS ?= 10000`).
+- Virtual-clock concurrency tests use `testing/synctest` in `*_synctest_test.go`:
+  create all channels, timers, and in-memory seams *inside* the `synctest.Test`
+  bubble (never real `fsnotify`, TCP sockets, `flock`, or external subprocesses).
+- Concurrent real-I/O packages (`tuiserver`, `sshserver`, `watch`, `acpclient`,
+  `tui`) enforce goroutine cleanup with `goleak.VerifyTestMain` in `TestMain`.
+
 ## gotestsum Integration
 
 The project uses `gotestsum` for enhanced test output and flaky test detection.

@@ -13,6 +13,7 @@ import (
 
 	acp "github.com/coder/acp-go-sdk"
 	"github.com/invowk/invowk/pkg/types"
+	"go.uber.org/goleak"
 )
 
 const (
@@ -47,7 +48,7 @@ func TestMain(m *testing.M) {
 	if os.Getenv(fakeAgentEnv) == "1" {
 		os.Exit(runFakeAgentProcess())
 	}
-	os.Exit(m.Run())
+	goleak.VerifyTestMain(m)
 }
 
 func TestRunPromptWithFakeAgent(t *testing.T) {

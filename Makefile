@@ -237,6 +237,22 @@ formal-golden:
 formal-rapid-deep:
 	RAPID_CHECKS=$(FORMAL_RAPID_CHECKS) $(GOCMD) test -count=1 -run '^($(FORMAL_RAPID_TESTS))$$' $(FORMAL_RAPID_PACKAGES)
 
+# Standalone Go-native property tests (*_prop_test.go) importing pgregory.net/rapid,
+# kept 100% disjoint from formal-rapid-deep (*_formal_test.go, *_rapid_test.go).
+PROP_RAPID_CHECKS ?= 10000
+PROP_RAPID_FILES = $(shell git grep -l --untracked pgregory.net/rapid -- '*_prop_test.go')
+PROP_RAPID_PACKAGES = $(sort $(addprefix ./,$(dir $(PROP_RAPID_FILES))))
+PROP_RAPID_TESTS = $(shell sed -n 's/^func \(Test[A-Za-z0-9_]*\).*/\1/p' $(PROP_RAPID_FILES) | sort -u | paste -sd'|' -)
+FUZZ_TIME ?= 5s
+FUZZ_TARGET ?= Fuzz
+FUZZ_PKG ?= ./...
+.PHONY: test-prop-deep test-fuzz
+test-prop-deep:
+	RAPID_CHECKS=$(PROP_RAPID_CHECKS) $(GOCMD) test -count=1 -run '^($(PROP_RAPID_TESTS))$$' $(PROP_RAPID_PACKAGES)
+
+test-fuzz:
+	FUZZ_TIME="$(FUZZ_TIME)" FUZZ_TARGET="$(FUZZ_TARGET)" FUZZ_PKG="$(FUZZ_PKG)" GO_CMD="$(GOCMD)" ./scripts/run-fuzz.sh
+
 # Binding reach gate (no Java): every killer test of every bound
 # correspondence row must execute its row's function under a coverage profile.
 # Reports land in artifacts/formal/reach/.
@@ -529,7 +545,7 @@ lint-scripts:
 	@echo "Linting shell scripts..."
 ifdef SHELLCHECK
 	@echo "  (using shellcheck)"
-	shellcheck -x -P SCRIPTDIR scripts/install.sh scripts/release.sh scripts/release-notes.sh scripts/version-docs.sh scripts/render-diagrams.sh scripts/experiment-tala-seeds.sh scripts/check-diagram-readability.sh scripts/check-diagram-renders.sh scripts/check-agent-docs.sh scripts/check-file-length.sh scripts/check-windows-build.sh scripts/pgo-audit.sh scripts/sonar-local.sh scripts/golangci-lint.sh scripts/test_golangci_lint.sh scripts/govulncheck-all.sh scripts/test_govulncheck_all.sh scripts/mutation.sh scripts/mutation-formal-exec.sh scripts/test_mutation.sh scripts/script-tests.sh scripts/check-script-tests-worktree-safety.sh scripts/test_check_script_tests_worktree_safety.sh scripts/bencher-registry-login.sh scripts/test_bencher_registry_login.sh scripts/ci-website-build.sh scripts/test_ci_website_build.sh scripts/test_release.sh scripts/goplint.sh scripts/goplint-consumer-smoke.sh scripts/goplint-consumer-routed.sh
+	shellcheck -x -P SCRIPTDIR scripts/install.sh scripts/release.sh scripts/release-notes.sh scripts/version-docs.sh scripts/render-diagrams.sh scripts/experiment-tala-seeds.sh scripts/check-diagram-readability.sh scripts/check-diagram-renders.sh scripts/check-agent-docs.sh scripts/check-file-length.sh scripts/check-windows-build.sh scripts/pgo-audit.sh scripts/sonar-local.sh scripts/golangci-lint.sh scripts/test_golangci_lint.sh scripts/govulncheck-all.sh scripts/test_govulncheck_all.sh scripts/run-fuzz.sh scripts/test_run_fuzz.sh scripts/mutation.sh scripts/mutation-formal-exec.sh scripts/test_mutation.sh scripts/script-tests.sh scripts/check-script-tests-worktree-safety.sh scripts/test_check_script_tests_worktree_safety.sh scripts/bencher-registry-login.sh scripts/test_bencher_registry_login.sh scripts/ci-website-build.sh scripts/test_ci_website_build.sh scripts/test_release.sh scripts/goplint.sh scripts/goplint-consumer-smoke.sh scripts/goplint-consumer-routed.sh
 else
 	@echo "  (shellcheck not found, skipping shell script linting)"
 endif
@@ -699,6 +715,8 @@ help:
 	@echo "  test-short       Run tests in short mode (skip integration)"
 	@echo "  test-integration Run integration tests only"
 	@echo "  test-cli         Run CLI integration tests (testscript)"
+	@echo "  test-prop-deep   Run standalone *_prop_test.go rapid suites with PROP_RAPID_CHECKS=$(PROP_RAPID_CHECKS)"
+	@echo "  test-fuzz        Run native Go fuzz targets via scripts/run-fuzz.sh (FUZZ_TIME=$(FUZZ_TIME))"
 	@echo "  formal           Run all formal models, golden freshness, and correspondence (needs Java)"
 	@echo "  formal-alloy     Check Alloy models against their declared verdicts"
 	@echo "  formal-tla       Check TLA+ models (FORMAL_TLA_ENGINE=tlc|everystate|both)"
@@ -781,6 +799,10 @@ help:
 	@echo "  MUTATION_TARGET_SET Mutation targets: root or formal-bindings (default: root)"
 	@echo "  MUTATION_FORMAL_EXEC_TIMEOUT Per-mutant go test timeout (s) for formal-bindings (default: max(10, 5 x clean))"
 	@echo "  FORMAL_TLA_ENGINE TLA+ engine for formal/formal-tla/formal-traces: tlc (default), everystate, or both"
+	@echo "  PROP_RAPID_CHECKS Rapid check count for test-prop-deep (default: 10000)"
+	@echo "  FUZZ_TIME        Per-target fuzzing duration for test-fuzz (default: 5s)"
+	@echo "  FUZZ_TARGET      Regex matching fuzz target names for test-fuzz (default: Fuzz)"
+	@echo "  FUZZ_PKG         Go package pattern for test-fuzz (default: ./...)"
 	@echo "  SONAR_TOKEN      SonarCloud token for sonar-local (optional, for private projects)"
 	@echo "  SONAR_HOST_URL   Sonar host URL (default: https://sonarcloud.io)"
 	@echo "  SONAR_PROJECT_KEY Sonar project key (default: invowk_invowk)"

@@ -5,7 +5,9 @@ package audit
 import (
 	"cmp"
 	"errors"
+	"fmt"
 	"slices"
+	"strings"
 )
 
 const (
@@ -40,6 +42,15 @@ const (
 	TriageRuleR12 TriageRule = "R12"
 )
 
+var (
+	// ErrInvalidTriageDisposition is the sentinel error wrapped by InvalidTriageDispositionError.
+	ErrInvalidTriageDisposition = errors.New("invalid triage disposition")
+	// ErrInvalidTriageRule is the sentinel error wrapped by InvalidTriageRuleError.
+	ErrInvalidTriageRule = errors.New("invalid triage rule")
+	// ErrInvalidTriageRationale is the sentinel error wrapped by InvalidTriageRationaleError.
+	ErrInvalidTriageRationale = errors.New("invalid triage rationale")
+)
+
 type (
 	// TriageDisposition is the deterministic classification assigned to a finding.
 	TriageDisposition string
@@ -49,6 +60,21 @@ type (
 
 	// TriageRationale describes why the matched policy rule produced the disposition.
 	TriageRationale string
+
+	// InvalidTriageDispositionError is returned when a TriageDisposition value is not recognized.
+	InvalidTriageDispositionError struct {
+		Value TriageDisposition
+	}
+
+	// InvalidTriageRuleError is returned when a TriageRule value is not one of R1-R12.
+	InvalidTriageRuleError struct {
+		Value TriageRule
+	}
+
+	// InvalidTriageRationaleError is returned when a TriageRationale is empty or whitespace.
+	InvalidTriageRationaleError struct {
+		Value TriageRationale
+	}
 
 	// TriagedFinding pairs a finding with its deterministic triage classification.
 	TriagedFinding struct {
@@ -70,23 +96,68 @@ type (
 	}
 )
 
+// Error implements the error interface for InvalidTriageDispositionError.
+func (e *InvalidTriageDispositionError) Error() string {
+	return fmt.Sprintf("invalid triage disposition %q", e.Value)
+}
+
+// Unwrap returns ErrInvalidTriageDisposition for errors.Is() compatibility.
+func (e *InvalidTriageDispositionError) Unwrap() error { return ErrInvalidTriageDisposition }
+
+// Error implements the error interface for InvalidTriageRuleError.
+func (e *InvalidTriageRuleError) Error() string {
+	return fmt.Sprintf("invalid triage rule %q", e.Value)
+}
+
+// Unwrap returns ErrInvalidTriageRule for errors.Is() compatibility.
+func (e *InvalidTriageRuleError) Unwrap() error { return ErrInvalidTriageRule }
+
+// Error implements the error interface for InvalidTriageRationaleError.
+func (e *InvalidTriageRationaleError) Error() string {
+	return fmt.Sprintf("invalid triage rationale %q: must not be empty", e.Value)
+}
+
+// Unwrap returns ErrInvalidTriageRationale for errors.Is() compatibility.
+func (e *InvalidTriageRationaleError) Unwrap() error { return ErrInvalidTriageRationale }
+
 // String returns the string representation of the triage disposition.
 func (d TriageDisposition) String() string { return string(d) }
 
 // Validate returns nil when the disposition is recognized.
-func (d TriageDisposition) Validate() error { return nil }
+func (d TriageDisposition) Validate() error {
+	switch d {
+	case TriageDispositionConfirmed, TriageDispositionSuppressed:
+		return nil
+	default:
+		return &InvalidTriageDispositionError{Value: d}
+	}
+}
 
 // String returns the string representation of the triage rule.
 func (r TriageRule) String() string { return string(r) }
 
 // Validate returns nil when the rule is recognized.
-func (r TriageRule) Validate() error { return nil }
+func (r TriageRule) Validate() error {
+	switch r {
+	case TriageRuleR1, TriageRuleR2, TriageRuleR3, TriageRuleR4,
+		TriageRuleR5, TriageRuleR6, TriageRuleR7, TriageRuleR8,
+		TriageRuleR9, TriageRuleR10, TriageRuleR11, TriageRuleR12:
+		return nil
+	default:
+		return &InvalidTriageRuleError{Value: r}
+	}
+}
 
 // String returns the string representation of the triage rationale.
 func (r TriageRationale) String() string { return string(r) }
 
-// Validate returns nil when the rationale is set by trusted audit policy code.
-func (r TriageRationale) Validate() error { return nil }
+// Validate returns nil when the rationale is non-empty and contains non-whitespace characters.
+func (r TriageRationale) Validate() error {
+	if strings.TrimSpace(string(r)) == "" {
+		return &InvalidTriageRationaleError{Value: r}
+	}
+	return nil
+}
 
 // NewTriagedFinding constructs a triaged finding.
 func NewTriagedFinding(opts ...TriagedFindingOption) (TriagedFinding, error) {

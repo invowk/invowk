@@ -117,11 +117,22 @@ func (l *FileLocker) Validate() error {
 }
 
 func (l *FileLocker) wait(ctx context.Context, f *os.File, path types.FilesystemPath, onBusy func()) error {
+	return l.waitWithTry(ctx, path, onBusy, func() (bool, error) {
+		return tryLockFile(f)
+	})
+}
+
+func (l *FileLocker) waitWithTry(
+	ctx context.Context,
+	path types.FilesystemPath,
+	onBusy func(),
+	tryLock func() (bool, error),
+) error {
 	// The deadline starts at the first busy try. Unreferenced timers are
 	// collected without Stop (Go 1.23+), so time.After needs no cleanup.
 	var deadline <-chan time.Time
 	for {
-		busy, err := tryLockFile(f)
+		busy, err := tryLock()
 		if err != nil {
 			return fmt.Errorf("lock file %s: %w", path, err)
 		}
