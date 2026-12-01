@@ -4,11 +4,11 @@
 Define the release tooling maintenance contract so GoReleaser version tracks, package-manager metadata, and release validation stay synchronized across CI, release publishing, and repository governance.
 ## Requirements
 ### Requirement: GoReleaser track is synchronized
-The release automation SHALL use one documented GoReleaser v2 version range across all workflow invocations that validate, dry-run, or publish release artifacts.
+The release automation SHALL use one documented GoReleaser v2 version range (`~> v2.20`) across all workflow invocations that validate, dry-run, or publish release artifacts.
 
 #### Scenario: GoReleaser track is updated
 - **WHEN** maintainers update the GoReleaser version track
-- **THEN** every `goreleaser/goreleaser-action` invocation in CI and release workflows MUST use the same version range
+- **THEN** every `goreleaser/goreleaser-action` invocation in CI and release workflows MUST use the same version range (`~> v2.20`)
 - **AND** `.agents/rules/version-pinning.md` MUST document that same current track
 
 #### Scenario: Pull request validation matches release publishing
@@ -29,12 +29,13 @@ Changes to the GoReleaser track or release packaging configuration SHALL be vali
 - **AND** unexpected release artifact shape changes MUST be fixed or explicitly deferred before implementation tasks are marked complete
 
 ### Requirement: Homebrew cask exposes Invowk completions
-The Homebrew cask release metadata SHALL generate shell completions from Invowk's installed executable using the existing Cobra completion command.
+The Homebrew cask release metadata SHALL generate shell completions from Invowk's installed executable using the existing Cobra completion command and SHALL use declarative `install_steps` (not deprecated raw Ruby `install` hooks) for post-install macOS quarantine removal. Rendered casks under GoReleaser `v2.20+` emit `zap :not_required`, which requires Homebrew `>= 7.0.11`.
 
 #### Scenario: Homebrew cask is generated
 - **WHEN** GoReleaser generates the Homebrew cask for a stable release
 - **THEN** the cask MUST configure completion generation from the installed `invowk` executable
 - **AND** the completion command MUST use Invowk's existing `completion` subcommand rather than committed generated completion files
+- **AND** macOS quarantine removal MUST be declared via `hooks.post.install_steps` so `goreleaser check` emits zero deprecation errors
 
 #### Scenario: Supported completion shells are configured
 - **WHEN** the Homebrew cask completion configuration is evaluated
@@ -56,7 +57,7 @@ The GoReleaser update SHALL preserve existing release notes, signing, checksum, 
 - **THEN** the workflow MUST continue running the repository's WinGet manifest enhancement step after GoReleaser publishes the WinGet manifests
 
 ### Requirement: Release binary tool pins are synchronized
-The release automation SHALL keep inline binary tool versions synchronized across CI release checks and real release publishing.
+The release automation SHALL keep inline binary tool versions synchronized across CI release checks and real release publishing (`UPX 5.3.1`, `cosign v3.1.6` via `sigstore/cosign-installer@v4.1.4`).
 
 #### Scenario: UPX version is updated
 - **WHEN** maintainers update the pinned UPX version used for release artifact compression

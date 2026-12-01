@@ -521,7 +521,7 @@ Invowk SHALL distinguish formal-model-bound property files (`*_rapid_test.go`, `
 - **THEN** `scripts/formal.py correspondence` and `make formal-rapid-deep` SHALL ignore that file and pass without requiring a correspondence row
 
 ### Requirement: Optional pinned everystate TLA+ engine
-`formal/manifest.toml` SHALL optionally declare `[tools.everystate]` pinned to an exact stable release version with per-platform archive SHA-256 checksums, and `scripts/formal.py` SHALL verify the extracted binary checksum before every `everystate` run and fetch it lazily only when requested.
+`formal/manifest.toml` SHALL optionally declare `[tools.everystate]` pinned to an exact stable release version (`0.4.6`) with per-platform archive and extracted binary SHA-256 checksums, and `scripts/formal.py` SHALL verify the extracted binary checksum before every `everystate` run and fetch it lazily only when requested. Prebuilt `everystate` invocations SHALL run with in-memory state storage (`-workers 1`) and SHALL NOT pass `-store sqlite:` because upstream release archives are built without the `sqlite` feature.
 
 #### Scenario: Lazy fetch avoids unused downloads
 - **WHEN** `scripts/formal.py fetch` or `make formal` runs with the default `tlc` engine
@@ -530,6 +530,11 @@ Invowk SHALL distinguish formal-model-bound property files (`*_rapid_test.go`, `
 #### Scenario: Checksum mismatch fails closed
 - **WHEN** a cached or downloaded `everystate` archive or binary fails SHA-256 verification
 - **THEN** `scripts/formal.py` SHALL delete the artifact and exit non-zero before checking any specification
+
+#### Scenario: Prebuilt archive retains single-binary extraction and in-memory execution
+- **WHEN** `scripts/formal.py` extracts and runs `everystate` `0.4.6`
+- **THEN** `safe_extract_tar_gz_binary` SHALL continue enforcing a single regular `everystate` / `everystate.exe` binary member
+- **THEN** `run_everystate` SHALL invoke `everystate` without `-store` flags
 
 ### Requirement: Parameterized TLA+ engine selection without target duplication
 `scripts/formal.py` SHALL support `--tla-engine tlc|everystate|both` (default `tlc`) wired through `FORMAL_TLA_ENGINE` on existing `make formal-tla`, `make formal-traces`, and `make formal` targets, plus a `make formal-tla-fast` convenience target for local Java-free TLA+ iteration.

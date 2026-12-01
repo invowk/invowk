@@ -6,21 +6,21 @@ Define Invowk's mutation-testing contract so mutation runs stay reproducible, ba
 ## Requirements
 
 ### Requirement: Pinned mutation-testing toolchain
-Invowk SHALL use an exact pinned Go mutation-testing tool version for local and CI mutation runs, and SHALL NOT install or invoke an unversioned or `latest` mutation-testing tool in repository automation.
+Invowk SHALL use the exact pinned Go mutation-testing tool `github.com/quality-gates/mutago/v2/cmd/mutago` (`v2.10.45`) for local and CI mutation runs, and SHALL NOT install or invoke an unversioned or `latest` mutation-testing tool in repository automation.
 
 #### Scenario: Tool version is pinned
 - **WHEN** maintainers inspect mutation-testing configuration, Make targets, scripts, and workflows
-- **THEN** every mutation-testing tool install or invocation SHALL reference an exact version or a Go tool dependency resolved through `go.mod`
+- **THEN** every mutation-testing tool install or invocation SHALL reference `github.com/quality-gates/mutago/v2/cmd/mutago` at an exact version resolved through `go.mod`
 - **THEN** no mutation-testing automation SHALL use `@latest`, floating tags, or unversioned install scripts
 
 #### Scenario: Tool version is verified in CI
-- **WHEN** a mutation-testing CI job installs or resolves the mutation-testing tool
-- **THEN** the job SHALL verify the resolved binary version before running mutants
+- **WHEN** a mutation-testing CI job installs or resolves `mutago`
+- **THEN** the job SHALL verify the resolved binary's embedded module version via `go version -m` before running mutants
 - **THEN** a mismatch between the expected and resolved version SHALL fail the job before mutation execution
 
 #### Scenario: Version policy stays synchronized
-- **WHEN** the pinned mutation-testing tool version changes
-- **THEN** Invowk SHALL update every workflow, script, Make target, and agent-facing version-pinning rule that references the version
+- **WHEN** the pinned `mutago` version changes
+- **THEN** Invowk SHALL update every workflow, script, Make target, Dependabot exclusion (`DENY_GOMOD`), and agent-facing version-pinning rule that references the version
 
 ### Requirement: Mutation run profiles
 Invowk SHALL provide named mutation run profiles for changed-line PR feedback, scheduled broad scans, baseline updates, dry-runs, and focused single-mutant reruns, scoped to the root Go module. Goplint's mutation profile migrates to the `invowk/goplint` repository.
@@ -189,11 +189,11 @@ Invowk SHALL keep changed-line mutation testing aligned with pull request review
 - **THEN** any baseline change in the same implementation MUST be justified as intentional survivor triage rather than routine tool refresh
 
 ### Requirement: Mutation tool upgrades preserve report contracts
-Invowk SHALL preserve machine-readable mutation reports and stable mutant identifiers across routine mutation-testing tool upgrades.
+Invowk SHALL preserve machine-readable mutation reports (`report.json`, `mutago-summary.json`, `mutago-agentic.json`, `mutago-gitlab.json`, `mutago-report.html`, `mutago.log`, and wrapper reports) and stable mutant identifiers (`MutantID`/`MutantIDAt`) across the `go-mutesting` to `mutago` migration and subsequent upgrades, including passing explicit `json_output: true` configuration so `report.json` continues to be emitted.
 
 #### Scenario: Report files remain available
-- **WHEN** mutation wrapper tests run after a mutation tool upgrade
-- **THEN** expected summary, agentic, GitLab, HTML, log, target-resolution, excluded-package, and not-covered-package report paths MUST remain stable unless the design documents a migration
+- **WHEN** mutation wrapper tests or mutation profiles run under `mutago`
+- **THEN** the wrapper SHALL configure `json_output: true` so `report.json` continues to be written alongside `mutago-summary.json`, `mutago-agentic.json`, `mutago-gitlab.json`, `mutago-report.html`, `mutago.log`, target-resolution, excluded-package, and not-covered-package report paths
 
 #### Scenario: Automation avoids terminal-label scraping
 - **WHEN** mutation terminal labels change across tool versions
@@ -361,7 +361,7 @@ Accepted formal-bindings survivors SHALL be stored in a baseline separate from t
 
 #### Scenario: Anchor text matches the id
 - **WHEN** the triage check reads a ledger entry that records `removed` and `added`
-- **THEN** it SHALL fail, naming the id and symbol, unless go-mutesting's stable-id hash of the entry's file, the baseline's mutator for that id, and those lines equals the entry's id
+- **THEN** it SHALL fail, naming the id and symbol, unless `mutago`'s stable-id hash (`MutantIDAt` with `occurrence == 0`, or `\x00<occurrence>` for repeated identical-text occurrences) of the entry's file, the baseline's mutator for that id, and those lines equals the entry's id
 
 #### Scenario: Survivor whose mutated code is gone
 - **WHEN** the entry's symbol no longer names a function in its file, or the entry's anchor lines (its `removed` lines, or its `context` line when it removes none), matched verbatim with their indentation, no longer appear in order in the current file starting at a line inside that function's body, with every later code line inside that body too (a later comment line may follow the function)
@@ -388,7 +388,7 @@ The formal-bindings profile SHALL be a manual, advisory signal. It SHALL NOT run
 
 #### Scenario: Manual dispatch only
 - **WHEN** the mutation-testing workflow is dispatched manually with the formal-bindings target set
-- **THEN** it SHALL run in advisory mode and upload the plan, the unbound-rows report, and the go-mutesting reports
+- **THEN** it SHALL run in advisory mode and upload the plan, the unbound-rows report, and the `mutago` reports
 
 #### Scenario: Escapes do not fail advisory runs
 - **WHEN** escaped mutants outside the baseline are found in advisory mode

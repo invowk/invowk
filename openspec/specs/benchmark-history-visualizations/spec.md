@@ -4,7 +4,7 @@ Benchmark tracking provides release-version performance evidence for Invowk user
 ## Requirements
 
 ### Requirement: Canonical Bencher Metric Format payload
-The benchmark pipeline SHALL emit Bencher Metric Format JSON containing Invowk release and maintainer performance metrics.
+The benchmark pipeline SHALL emit classic BMF (v0) JSON containing Invowk release and maintainer performance metrics and upload it via `bencher run --adapter json` under the pinned Bencher `0.6.19` CLI/action while retaining BMF v0 compatibility for the existing `invowk` project.
 
 #### Scenario: BMF payload is generated
 - **WHEN** the benchmark data command runs
@@ -57,7 +57,7 @@ Pull request benchmark runs SHALL be maintainer guardrails and SHALL NOT be the 
 - **THEN** CI SHALL upload BMF data to Bencher on branch `main`
 
 ### Requirement: GitHub Actions integration
-Benchmark tracking SHALL be integrated with GitHub Actions without relying on committed release benchmark assets.
+Benchmark tracking SHALL be integrated with GitHub Actions using the synchronized `bencherdev/bencher@v0.6.19` (`version: 0.6.19`) pin without relying on committed release benchmark assets.
 
 #### Scenario: Supported GitHub-hosted runner is pinned
 - **WHEN** benchmark workflows run on GitHub-hosted runners
@@ -72,7 +72,7 @@ Benchmark tracking SHALL be integrated with GitHub Actions without relying on co
 - **THEN** it SHALL read the API token from `BENCHER_API_TOKEN` and SHALL NOT store the token in repository files
 
 ### Requirement: Website and documentation
-The website SHALL point users to release-version performance history in Bencher.
+The repository `README.md` and documentation website SHALL point users to Invowk performance history in Bencher, including a `main`-branch Bencher status badge in `README.md` that does not hardcode an ephemeral Go-version testbed name.
 
 #### Scenario: User opens performance page
 - **WHEN** a visitor opens the performance page
@@ -81,6 +81,10 @@ The website SHALL point users to release-version performance history in Bencher.
 #### Scenario: Maintainer reads benchmark documentation
 - **WHEN** a maintainer reads benchmark history documentation
 - **THEN** it SHALL explain `make bench-bmf`, the BMF output path, the release-tag Bencher branch model, and pull-request regression guardrails
+
+#### Scenario: README exposes Bencher status badge
+- **WHEN** a user views `README.md`
+- **THEN** it SHALL display the Bencher status badge (`https://api.bencher.dev/v0/projects/invowk/badge?branch=main`) linked to `https://bencher.dev/perf/invowk`
 
 ### Requirement: Validation and regression coverage
 The benchmark tracking system SHALL include automated tests and local end-to-end checks for BMF generation and CI wiring.
