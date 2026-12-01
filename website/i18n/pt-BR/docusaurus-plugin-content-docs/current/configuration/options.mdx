@@ -34,7 +34,7 @@ Se a engine preferida não estiver disponível, o Invowk faz fallback para a out
 **Tipo:** `[...#IncludeEntry]`
 **Padrão:** `[]`
 
-Módulos adicionais para incluir na descoberta de comandos. Cada entrada é um `#IncludeEntry` com `path` obrigatório (deve terminar com `.invowkmod`) e `alias` opcional.
+Módulos adicionais para incluir na descoberta de comandos. Cada entrada é um `#IncludeEntry` com `path` obrigatório (deve terminar com `.invowkmod`), `alias` opcional e `workspace_root` absoluto opcional como teto de contenção para montagens de container.
 
 <Snippet id="config/includes" />
 
@@ -47,6 +47,10 @@ Módulos adicionais para incluir na descoberta de comandos. Cada entrada é um `
 **Regras de alias:**
 - Opcional, para desambiguação de colisões
 - Deve ser único entre todas as entradas includes
+
+**Regras de workspace_root:**
+- Caminho absoluto opcional de diretório do host que concede um teto de contenção mais amplo para montagens de container do módulo incluído (`workspace_mount` e `volumes` relativos)
+- A contenção física é verificada em Go contra o caminho resolvido
 
 **Ordem de Descoberta:**
 1. invowkfile do diretório atual (sempre buscado primeiro, maior prioridade)
@@ -262,7 +266,7 @@ Para usar comandos invowk aninhados a partir de um host macOS ou Windows, baixe 
 **Tipo:** `[...#IncludeEntry]`
 **Padrão:** `[]`
 
-Módulos adicionais para provisionar dentro dos containers. Usa o mesmo formato `#IncludeEntry` do `includes` raiz (cada entrada tem um `path` terminando com `.invowkmod` e um `alias` opcional).
+Módulos adicionais para provisionar dentro dos containers. Usa o mesmo formato `#IncludeEntry` do `includes` raiz (cada entrada tem um `path` terminando com `.invowkmod`, um `alias` opcional e um `workspace_root` opcional).
 
 #### container.auto_provision.inherit_includes
 

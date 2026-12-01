@@ -553,7 +553,7 @@ workdir: ".\\\\src\\\\app"`,
             env: {
                 vars: {
                     CONFIG_PATH: "/usr/local/etc/myapp/config.yaml"
-                    CACHE_DIR: "\${HOME}/Library/Caches/myapp"
+                    CACHE_DIR: "/usr/local/var/cache/myapp"
                 }
             }
         },
@@ -564,8 +564,8 @@ workdir: ".\\\\src\\\\app"`,
             platforms: [{name: "windows"}]
             env: {
                 vars: {
-                    CONFIG_PATH: "%APPDATA%\\\\myapp\\\\config.yaml"
-                    CACHE_DIR: "%LOCALAPPDATA%\\\\myapp\\\\cache"
+                    CONFIG_PATH: "C:\\\\ProgramData\\\\myapp\\\\config.yaml"
+                    CACHE_DIR: "C:\\\\ProgramData\\\\myapp\\\\cache"
                 }
             }
         }

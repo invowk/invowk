@@ -44,13 +44,11 @@ Este diagrama amplia o container **Container Engine Abstraction** do [Diagrama d
 | Tipo | Propósito |
 |------|-----------|
 | **BuildOptions** | Entrada para `Engine.Build()`: diretório de contexto, Dockerfile, tag, build args, controle de cache. |
-| **RunOptions** | Entrada para `Engine.Run()`: imagem, comando, diretório de trabalho, env, volumes, portas, TTY, modo interativo. |
-| **CreateOptions** | Entrada para `Engine.Create()`: imagem, comando idle, diretório de trabalho, env, labels, volumes, portas, nome, extra hosts. |
+| **RunOptions** | Entrada para `Engine.Run()`: imagem, comando, diretório de trabalho, env, volumes (`[]VolumeMountSpec` no formato `host:container[:opções]`), portas (`[]PortMappingSpec` no formato `host:container[/protocolo]`), TTY, modo interativo. |
+| **CreateOptions** | Entrada para `Engine.Create()`: imagem, comando idle, diretório de trabalho, env, labels, volumes (`[]VolumeMountSpec`), portas (`[]PortMappingSpec`), nome, extra hosts. |
 | **CreateResult** | Saída de `Engine.Create()`: ID do container. |
 | **RunResult** | Saída de `Engine.Run()`: ID do container, exit code, erro. |
 | **ContainerInfo** | Saída de `Engine.InspectContainer()`: ID do container, nome, estado running, status, labels. |
-| **VolumeMount** | Especificação estruturada de montagem de volume com suporte a labels SELinux. |
-| **PortMapping** | Mapeamento estruturado de portas com suporte a protocolo. |
 
 ## Funções Factory
 

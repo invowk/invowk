@@ -44,13 +44,11 @@ This diagram zooms into the **Container Engine Abstraction** container from the 
 | Type | Purpose |
 |------|---------|
 | **BuildOptions** | Input for `Engine.Build()`: context directory, Dockerfile, tag, build args, cache control. |
-| **RunOptions** | Input for `Engine.Run()`: image, command, work dir, env, volumes, ports, TTY, interactive mode. |
-| **CreateOptions** | Input for `Engine.Create()`: image, idle command, work dir, env, labels, volumes, ports, name, extra hosts. |
+| **RunOptions** | Input for `Engine.Run()`: image, command, work dir, env, volumes (`[]VolumeMountSpec` in `host:container[:options]` format), ports (`[]PortMappingSpec` in `host:container[/protocol]` format), TTY, interactive mode. |
+| **CreateOptions** | Input for `Engine.Create()`: image, idle command, work dir, env, labels, volumes (`[]VolumeMountSpec`), ports (`[]PortMappingSpec`), name, extra hosts. |
 | **CreateResult** | Output from `Engine.Create()`: container ID. |
 | **RunResult** | Output from `Engine.Run()`: container ID, exit code, error. |
 | **ContainerInfo** | Output from `Engine.InspectContainer()`: container ID, name, running state, status, labels. |
-| **VolumeMount** | Structured volume mount specification with SELinux label support. |
-| **PortMapping** | Structured port mapping with protocol support. |
 
 ## Factory Functions
 

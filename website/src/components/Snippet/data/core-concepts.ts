@@ -925,7 +925,7 @@ containerfile: "./docker/Dockerfile.build"`,
     code: `volumes: [
     "./src:/app/src",
     "/tmp:/tmp:ro",
-    "\${HOME}/.cache:/cache",
+    "invowk-cache:/cache",
 ]`,
   },
 
@@ -964,7 +964,7 @@ containerfile: "./docker/Dockerfile.build"`,
     files: [
         ".env",
         ".env.local",
-        ".env.\${ENVIRONMENT}?",  // '?' means optional
+        ".env.development?",  // '?' means optional
     ]
 }`,
   },
