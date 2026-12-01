@@ -17,6 +17,23 @@ stdout 'Title'
 ! stdout .
 stderr 'Unknown format type'
 
+# Test 4: Explicit --theme light renders styled markdown
+exec invowk tui format --type markdown --theme light '# Title'
+stdout '\x1b\['
+stdout 'Title'
+
+# Test 5: Explicit --theme notty renders plain markdown without ANSI escapes
+exec invowk tui format --type markdown --theme notty '# Title'
+! stdout '\x1b\['
+stdout 'Title'
+
+# Test 6: --ivk-color=never selects notty style and omits ANSI escapes
+stdin markdown_input.txt
+exec invowk --ivk-color=never tui format --type markdown
+! stdout '\x1b\['
+stdout 'Title'
+stdout 'bold'
+
 -- markdown_input.txt --
 # Title
 

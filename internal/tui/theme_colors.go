@@ -2,15 +2,15 @@
 
 package tui
 
-import "github.com/charmbracelet/lipgloss"
+import "charm.land/lipgloss/v2"
 
-const (
+var (
 	// modalColorPrimary is the main accent color used in modal-rendered components.
-	modalColorPrimary lipgloss.Color = "#7C3AED"
+	modalColorPrimary = lipgloss.Color("#7C3AED")
 	// modalColorPrimarySoft is a softer accent variant for secondary highlights.
-	modalColorPrimarySoft lipgloss.Color = "#A78BFA"
+	modalColorPrimarySoft = lipgloss.Color("#A78BFA")
 	// modalColorMuted is used for helper text and low-emphasis UI elements.
-	modalColorMuted lipgloss.Color = "#6B7280"
+	modalColorMuted = lipgloss.Color("#6B7280")
 	// modalColorForeground is the primary foreground color for modal text.
-	modalColorForeground lipgloss.Color = "#FFFFFF"
+	modalColorForeground = lipgloss.Color("#FFFFFF")
 )

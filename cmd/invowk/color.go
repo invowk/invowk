@@ -3,16 +3,21 @@
 package cmd
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"image/color"
 	"io"
 	"log/slog"
 	"os"
 	"strconv"
 	"strings"
 
+	"charm.land/fang/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/colorprofile"
 	"github.com/spf13/cobra"
+	"golang.org/x/term"
 
 	"github.com/invowk/invowk/internal/config"
 )
@@ -221,10 +226,12 @@ func colorEnabledForWriter(w io.Writer) bool {
 	return colorEnabled(resolveColorProfile(colorModeAuto, w, os.Getenv))
 }
 
-// resolveGlamourStyle selects the Glamour theme orthogonally to color enablement:
-// when color is disabled, Glamour renders with "notty" regardless of ui.color_scheme;
-// when color is enabled, it maps ui.color_scheme ("auto", "dark", "light").
-func resolveGlamourStyle(enabled bool, scheme config.ColorScheme) glamourTheme {
+// resolveGlamourStyle selects a concrete Glamour v2 style ("dark", "light", or
+// "notty") orthogonally to color enablement: when color is disabled it returns
+// "notty"; when color is enabled it resolves ui.color_scheme ("auto", "dark",
+// "light") to "dark" or "light" via TTY background detection (falling back to
+// "dark" on non-TTY streams).
+func resolveGlamourStyle(enabled bool, scheme config.ColorScheme, out io.Writer) glamourTheme {
 	if !enabled {
 		return glamourThemeNotty
 	}
@@ -234,10 +241,37 @@ func resolveGlamourStyle(enabled bool, scheme config.ColorScheme) glamourTheme {
 	case config.ColorSchemeLight:
 		return glamourThemeLight
 	case config.ColorSchemeAuto, "":
-		return glamourThemeAuto
+		if detectDarkBackground(out) {
+			return glamourThemeDark
+		}
+		return glamourThemeLight
 	default:
-		return glamourThemeAuto
+		if detectDarkBackground(out) {
+			return glamourThemeDark
+		}
+		return glamourThemeLight
 	}
+}
+
+// detectDarkBackground returns whether the terminal uses a dark background,
+// defaulting to true ("dark") when stdin or out is not a terminal.
+func detectDarkBackground(out io.Writer) bool {
+	outFile, ok := unwrapTerminalFile(out)
+	if !ok || !term.IsTerminal(int(os.Stdin.Fd())) {
+		return true
+	}
+	return lipgloss.HasDarkBackground(os.Stdin, outFile)
+}
+
+func unwrapTerminalFile(w io.Writer) (*os.File, bool) {
+	if cpw, ok := w.(*colorprofile.Writer); ok {
+		w = cpw.Forward
+	}
+	f, ok := w.(*os.File)
+	if !ok || !term.IsTerminal(int(f.Fd())) {
+		return nil, false
+	}
+	return f, true
 }
 
 // explicitColorModeFromArgs scans raw argv before `--` for --ivk-color so help
@@ -398,4 +432,73 @@ func forceFangHelpColor() func() {
 			slog.Warn("failed to unset NO_COLOR", "error", err)
 		}
 	}
+}
+
+func newFangColorSchemeFunc(ctx context.Context, app *App, rootCmd *cobra.Command) fang.ColorSchemeFunc {
+	return func(c lipgloss.LightDarkFunc) fang.ColorScheme {
+		scheme := config.ColorSchemeAuto
+		if app != nil && app.Config != nil {
+			var cfgPath string
+			if rootCmd != nil {
+				if f := rootCmd.PersistentFlags().Lookup("ivk-config"); f != nil {
+					cfgPath = f.Value.String()
+				}
+			}
+			cfgCtx := ctx
+			if cfgPath != "" {
+				cfgCtx = contextWithDiscoveryScope(ctx, cfgPath, false)
+			}
+			if cfg, err := loadUIConfig(cfgCtx, app, &rootFlagValues{configPath: cfgPath}); err == nil && cfg != nil {
+				scheme = cfg.UI.ColorScheme
+			}
+		}
+
+		// fang's mustColorscheme passes lipgloss.LightDark(false) when os.Stdout is
+		// not a terminal; honor explicit ui.color_scheme when set and default auto
+		// on non-TTY streams (e.g., --ivk-color=always in pipes) to dark.
+		return invowkFangColorScheme(resolveFangLightDark(scheme, app, c))
+	}
+}
+
+func resolveFangLightDark(scheme config.ColorScheme, app *App, ttyFallback lipgloss.LightDarkFunc) lipgloss.LightDarkFunc {
+	switch scheme {
+	case config.ColorSchemeDark:
+		return lipgloss.LightDark(true)
+	case config.ColorSchemeLight:
+		return lipgloss.LightDark(false)
+	case config.ColorSchemeAuto:
+	}
+
+	var out io.Writer = os.Stdout
+	if app != nil && app.stdout != nil {
+		out = app.stdout
+	}
+	if !stdoutIsTerminal(out) {
+		return lipgloss.LightDark(true)
+	}
+	return ttyFallback
+}
+
+// invowkFangColorScheme builds Invowk's fang color scheme using the palette
+// from styles.go adapted for light and dark terminal backgrounds.
+func invowkFangColorScheme(c lipgloss.LightDarkFunc) fang.ColorScheme {
+	cs := fang.DefaultColorScheme(c)
+	cs.Base = c(lipgloss.Color("#1F2937"), lipgloss.Color("#F3F4F6"))
+	cs.Title = c(lipgloss.Color("#6D28D9"), ColorPrimary)
+	cs.Description = c(lipgloss.Color("#374151"), lipgloss.Color("#E5E7EB"))
+	cs.Codeblock = c(lipgloss.Color("#F3F4F6"), lipgloss.Color("#1F2937"))
+	cs.Program = c(lipgloss.Color("#2563EB"), ColorHighlight)
+	cs.Command = c(lipgloss.Color("#059669"), ColorSuccess)
+	cs.Flag = c(lipgloss.Color("#D97706"), ColorWarning)
+	cs.FlagDefault = c(ColorMuted, ColorVerbose)
+	cs.Comment = c(ColorMuted, ColorVerbose)
+	cs.DimmedArgument = c(ColorMuted, ColorVerbose)
+	cs.Argument = c(lipgloss.Color("#1F2937"), lipgloss.Color("#F3F4F6"))
+	cs.QuotedString = c(lipgloss.Color("#059669"), ColorSuccess)
+	cs.ErrorHeader = [2]color.Color{
+		lipgloss.Color("#FFFFFF"),
+		ColorError,
+	}
+	cs.ErrorDetails = ColorError
+	return cs
 }

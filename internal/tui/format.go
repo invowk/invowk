@@ -5,9 +5,11 @@ package tui
 import (
 	"errors"
 	"fmt"
+	"os"
 	"strings"
 
-	"github.com/charmbracelet/glamour"
+	"charm.land/glamour/v2"
+	"charm.land/lipgloss/v2"
 )
 
 const (
@@ -162,8 +164,17 @@ func (b *FormatBuilder) Run() (string, error) {
 
 // formatMarkdown renders markdown content using glamour.
 func formatMarkdown(opts FormatOptions) (string, error) {
-	var rendererOpts []glamour.TermRendererOption
-	rendererOpts = append(rendererOpts, glamour.WithAutoStyle())
+	stylePath := opts.GlamourTheme
+	if stylePath == "" || stylePath == "auto" {
+		stylePath = "dark"
+		if os.Stdin != nil && os.Stdout != nil && isTerminalFile(os.Stdin) && isTerminalFile(os.Stdout) && !lipgloss.HasDarkBackground(os.Stdin, os.Stdout) {
+			stylePath = "light"
+		}
+	}
+
+	rendererOpts := []glamour.TermRendererOption{
+		glamour.WithStylePath(stylePath),
+	}
 
 	if opts.Width > 0 {
 		rendererOpts = append(rendererOpts, glamour.WithWordWrap(int(opts.Width)))

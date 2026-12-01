@@ -9,7 +9,9 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/charmbracelet/glamour"
+	"charm.land/glamour/v2"
+
+	"github.com/invowk/invowk/internal/config"
 	"github.com/invowk/invowk/internal/issue"
 )
 
@@ -38,8 +40,8 @@ func (e formattedDisplayError) Validate() error { return nil }
 // failure is logged and leaves w without the entry.
 func printIssueCatalogEntry(w io.Writer, id issue.Id, theme glamourTheme) {
 	stylePath := theme
-	if stylePath == glamourThemeUnset {
-		stylePath = resolveGlamourStyle(colorEnabledForWriter(w), "auto")
+	if stylePath == glamourThemeUnset || stylePath == glamourThemeAuto {
+		stylePath = resolveGlamourStyle(colorEnabledForWriter(w), config.ColorSchemeAuto, w)
 	}
 	rendered, err := renderIssueCatalogEntry(issue.Get(id), stylePath.String())
 	if err != nil {

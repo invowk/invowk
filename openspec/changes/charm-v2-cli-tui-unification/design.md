@@ -46,16 +46,16 @@ See `proposal.md` for motivation and scope. Current codebase state:
 - **Rationale**: Removes `muesli/reflow` and fixes rune-vs-display-cell counting (`visibleCount++` at `:584`) for CJK and wide emoji overlays.
 - **Alternative considered**: Copying `reflow/ansi` marker/terminator helpers locally — rejected because `x/ansi` is already a direct dependency and handles grapheme widths natively.
 
-### 5. Migrate `github.com/charmbracelet/keygen` -> `charm.land/keygen` (`v0.5.4`)
-- **Choice**: Update import in `internal/sshserver/server_lifecycle.go:16` (`v0.5.4` -> `charm.land/keygen v0.5.4`) and run `make tidy`.
-- **Rationale**: Zero API change at `v0.5.4`, aligns all direct Charm imports under `charm.land/`.
+### 5. Retain `github.com/charmbracelet/keygen` (`v0.5.4`, upstream-blocked)
+- **Choice**: Retain `github.com/charmbracelet/keygen v0.5.4` in `internal/sshserver/server_lifecycle.go:16` rather than migrating to `charm.land/keygen`.
+- **Rationale**: `charm.land/keygen@v0.5.4` (latest tag; `charm.land/keygen/v2` does not exist) still declares `module github.com/charmbracelet/keygen` in its `go.mod`, so Go rejects requiring/importing `charm.land/keygen`. Additionally, `charm.land/wish/v2@v2.0.5` requires `github.com/charmbracelet/keygen v0.5.4`. Recorded as an explicit upstream-blocked residual `github.com/charmbracelet/*` module alongside `github.com/charmbracelet/x/exp/charmtone`.
 
 ## Risks / Trade-offs
 
 - [Risk: `glamour/v2` `"auto"` removal breaks `TestIssueRender_ColorSchemes` (`cmd/invowk/issue_render_test.go:127-212`) or `cli_color_and_quiet_exit.txtar`] -> Mitigation: Update `resolveGlamourStyle` contract + unit tests explicitly so `"auto"` resolves to `"dark"`/`"light"` and `"notty"` remains unchanged.
 - [Risk: `ansi.TruncateLeft` preserves pre-cut SGR codes differently from `getANSISuffix` after `ansiReset` (`embeddable.go:533`)] -> Mitigation: Check exact ANSI reset/color isolation in `internal/tui/embeddable_test.go` with styled + CJK/emoji base lines.
 - [Risk: `fang.WithColorSchemeFunc` affects `TestFangHelp_ColorControl_*` or `TestFangErrorHandler_QuietExitError` (`cmd/invowk/color_test.go:270-436`)] -> Mitigation: Ensure `WithColorSchemeFunc` emits zero ANSI when colorprofile writer strips color and test both `color_test.go` and CLI color `.txtar` tests.
-- [Residual finding per `go-dependency-maintenance`]: `github.com/charmbracelet/x/exp/charmtone` remains indirect via `charm.land/fang/v2`; document it explicitly in the implementation summary rather than claiming all `github.com/charmbracelet/*` indirects are gone.
+- [Residual findings per `go-dependency-maintenance`]: `github.com/charmbracelet/x/exp/charmtone` remains indirect via `charm.land/fang/v2`, and `github.com/charmbracelet/keygen` (`v0.5.4`) remains direct/indirect via `charm.land/wish/v2` because upstream `charm.land/keygen@v0.5.4` still declares `module github.com/charmbracelet/keygen`; document both explicitly rather than claiming all `github.com/charmbracelet/*` modules are gone.
 
 ## Maintainer decisions
 

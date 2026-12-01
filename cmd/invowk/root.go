@@ -10,7 +10,7 @@ import (
 	"os"
 	"runtime/debug"
 
-	"github.com/charmbracelet/fang"
+	"charm.land/fang/v2"
 	"github.com/spf13/cobra"
 
 	"github.com/invowk/invowk/internal/issue"
@@ -150,6 +150,7 @@ func executeWithFang(ctx context.Context, app *App, rootCmd *cobra.Command, args
 		sigCtx,
 		rootCmd,
 		fang.WithVersion(getVersionString(Version, Commit, BuildDate)),
+		fang.WithColorSchemeFunc(newFangColorSchemeFunc(nextCtx, app, rootCmd)),
 		fang.WithErrorHandler(newFangErrorHandlerWithTracker(app, rootCmd, tracker)),
 	)
 	return mapSignalTerminationError(tracker, err)

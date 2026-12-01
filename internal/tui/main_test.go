@@ -9,7 +9,9 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	goleak.VerifyTestMain(m)
+	// chroma/v2 syntax highlighting (used by glamour/v2) invokes regexp2, whose
+	// fastclock spawns a package-level runClock goroutine with a >1s shutdown slop.
+	goleak.VerifyTestMain(m, goleak.IgnoreAnyFunction("github.com/dlclark/regexp2/v2.runClock"))
 }
 
 func newTestInteractiveModel(t *testing.T, opts InteractiveOptions, term InteractiveTerminal) *interactiveModel {

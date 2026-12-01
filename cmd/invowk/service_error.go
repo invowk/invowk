@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 
+	"github.com/invowk/invowk/internal/config"
 	"github.com/invowk/invowk/internal/issue"
 )
 
@@ -60,8 +61,8 @@ func renderServiceError(stderr io.Writer, svcErr *ServiceError, theme glamourThe
 
 	if catalogEntry := issue.Get(svcErr.IssueID); catalogEntry != nil {
 		stylePath := theme
-		if stylePath == glamourThemeUnset {
-			stylePath = resolveGlamourStyle(colorEnabledForWriter(stderr), "auto")
+		if stylePath == glamourThemeUnset || stylePath == glamourThemeAuto {
+			stylePath = resolveGlamourStyle(colorEnabledForWriter(stderr), config.ColorSchemeAuto, stderr)
 		}
 		rendered, renderErr := renderIssueCatalogEntry(catalogEntry, stylePath.String())
 		if renderErr != nil {

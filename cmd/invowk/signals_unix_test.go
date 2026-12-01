@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/charmbracelet/fang"
+	"charm.land/fang/v2"
 	"github.com/spf13/cobra"
 
 	"github.com/invowk/invowk/internal/config"
