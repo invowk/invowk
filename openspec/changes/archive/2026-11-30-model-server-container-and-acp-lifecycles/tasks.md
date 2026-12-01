@@ -17,8 +17,8 @@
 
 ## 4. CI Budget Calibration, Scoped Mutation Triage, and Docs Sync
 
-- [ ] 4.1 Record `distinct_states` and measured `budget_seconds` in `formal/manifest.toml`, update `.github/workflows/formal-verification.yml` step/job `timeout-minutes` if needed, run `make formal-reach` and scoped `make mutation-formal` with zero additions to shrink-only lists, and update `formal/README.md`; verify with `python3 scripts/test_formal.py && python3 scripts/formal_mutation.py triage --check`
+- [x] 4.1 Record `distinct_states` and measured `budget_seconds` in `formal/manifest.toml`, update `.github/workflows/formal-verification.yml` step/job `timeout-minutes` if needed, run `make formal-reach` and scoped `make mutation-formal` with zero additions to shrink-only lists, and update `formal/README.md`; verify with `python3 scripts/test_formal.py && python3 scripts/formal_mutation.py triage --check`
 
 ## 5. Completion Gates
 
-- [ ] 5.1 Run repository completion checklist (`.agents/rules/checklist.md`): `make formal`, `make formal-traces`, `make formal-reach`, `make tidy`, `make license-check`, `make lint`, `make test`, `make check-goplint-consumer-routed`, `make check-baseline`, `make check-file-length`, `make check-windows-build`, and `make test-scripts`
+- [x] 5.1 Run repository completion checklist (`.agents/rules/checklist.md`): `make formal`, `make formal-traces`, `make formal-reach`, `make tidy`, `make license-check`, `make lint`, `make test`, `make check-goplint-consumer-routed`, `make check-baseline`, `make check-file-length`, `make check-windows-build`, and `make test-scripts`

@@ -3,6 +3,1112 @@
   "digest": "27035e350d60400df7938d6be581fca57d090f181db15709520ac78eee40a4d6",
   "mutants": [
     {
+      "id": "f101b7fa179114bdd23a67272ec24796",
+      "file": "internal/acpclient/client.go",
+      "mutator": "expression/error-guard",
+      "line": 49,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "bf4b1f03d788128f9a9965627eff0a70",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 50,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "d05dc3d87ce99677c8c97d9791453df2",
+      "file": "internal/acpclient/client.go",
+      "mutator": "expression/error-guard",
+      "line": 52,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "eda5cb32d6ffa8b6b3487ec15d98957b",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/remove",
+      "line": 136,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "8494b2c3337b9076c6f2608c0bcc9d5a",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/remove",
+      "line": 137,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "bf0f1b1ba95042ff0cca32ec3f35a5eb",
+      "file": "internal/acpclient/client.go",
+      "mutator": "conditional/negated",
+      "line": 139,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "963fa81f129234936b2fac18fca142ee",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 140,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "3019e131e9b97c6bf7cbb02ef899e3fc",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/else",
+      "line": 142,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "88c265969f4f7bd249186648ed0b468c",
+      "file": "internal/acpclient/client.go",
+      "mutator": "expression/error-guard",
+      "line": 146,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "41faeee37d1479d49168e69ecea366ba",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 147,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "e4ec4c2be4d6d9843c97260e6ce141d8",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/remove",
+      "line": 147,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "708b292e8b3a2af7054b57463d5b41da",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 148,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "c55f5d58d79cde153f1211c0d8721205",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 148,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "182f01b98d9760f650e527593b03ee55",
+      "file": "internal/acpclient/client.go",
+      "mutator": "numbers/decrementer",
+      "line": 160,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "a39716a4d9df9ccac87e6e612323cbf5",
+      "file": "internal/acpclient/client.go",
+      "mutator": "numbers/incrementer",
+      "line": 160,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "8750fdeab25468c9f3732ff0925ad9e4",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 170,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "98eefea046b0cb01fc070880c3d5a89b",
+      "file": "internal/acpclient/client.go",
+      "mutator": "conditional/negated",
+      "line": 189,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "b1ffbb29ce142137c8f53d85abb38b16",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 190,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "2ae781c4b3d6ab98cef8f3db30ebc4ff",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/defer-remove",
+      "line": 193,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "19ed41431c9edcbcc7d90f305064b8dc",
+      "file": "internal/acpclient/client.go",
+      "mutator": "composite/field-clear",
+      "line": 194,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "8cf63dc1ac53b49724fb35cd7efcb8c5",
+      "file": "internal/acpclient/client.go",
+      "mutator": "select/case-remove",
+      "line": 198,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "e9105cd4269a15f0b574f485498b79ab",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 202,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "8c30222a09309d091932784b1bbae80b",
+      "file": "internal/acpclient/client.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 202,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "ff79ddf4a84be8ce79d44ba3686d93ee",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 202,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "b8f9d7490f1126b952d6e5149619b9ce",
+      "file": "internal/acpclient/client.go",
+      "mutator": "expression/error-guard",
+      "line": 250,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "2a4917313792b062530660677ce961fd",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 251,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "7641dd926fbf0e4c10ee077a06687bd3",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 251,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "6bc758004f7fde0737b4c55b4e9009c8",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 255,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "b9fc94d1ba70288c743395aed6913359",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 255,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "85f2d1185733de3da6a2a94884af215b",
+      "file": "internal/acpclient/client.go",
+      "mutator": "composite/field-clear",
+      "line": 260,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f30975387e67d906c11262ba87eeb29c",
+      "file": "internal/acpclient/client.go",
+      "mutator": "expression/context-nil",
+      "line": 262,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "cd622ad489cd4a0a44ed615df98547e1",
+      "file": "internal/acpclient/client.go",
+      "mutator": "expression/error-guard",
+      "line": 266,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "6618ae5c607a005fd29df81591789f9f",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 277,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "0438adb71fa89740867e2725d66d8af3",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 277,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "b459b7036ffc8951d5083734e4d4e0c1",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 281,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f2d3303e0d93446daae5d4d1fbe9686e",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 281,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "260fdb900caed81916ea87e906563d54",
+      "file": "internal/acpclient/client.go",
+      "mutator": "composite/field-clear",
+      "line": 292,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "5b5d9c51045ab0861159ddf00ae331c5",
+      "file": "internal/acpclient/client.go",
+      "mutator": "expression/context-nil",
+      "line": 297,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "524122e57841f2db8366762fd5c7a70d",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 309,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "7b96a54d726808b4eb41950164c03d1f",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 309,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f09bffbd376deb8dbf1b4ebac9eccc4a",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 313,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "ae82d14aed536a47e72d3fc0bc253ac3",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 313,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "a7843b0cebb3e59fe336ef1bc0ae7ab8",
+      "file": "internal/acpclient/client.go",
+      "mutator": "composite/field-clear",
+      "line": 316,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "fe34248896e2c394753dec651e383acb",
+      "file": "internal/acpclient/client.go",
+      "mutator": "expression/context-nil",
+      "line": 320,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "fb7743c545889195c4620a8914284c7d",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 331,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "8d0a034817417e817cf4f0a89f051d8a",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 331,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "7ef24f89206a89e242a2ae26f0dd3189",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 336,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "29aeaf60ce17467d04b3074c9a1bfd6b",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 336,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "3c164067a0cd1021a2bc7e24e5767159",
+      "file": "internal/acpclient/client.go",
+      "mutator": "expression/context-nil",
+      "line": 338,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "0ea6558bee1a983219516715c9fab461",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 350,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "4a6f0de22128c5e3d1e7b1037f31d04a",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 350,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "8eef678179b0bfda3ec6cc3cf35450b1",
+      "file": "internal/acpclient/client.go",
+      "mutator": "expression/context-nil",
+      "line": 353,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "b479064b7fdff39644bb28ff1390ba97",
+      "file": "internal/acpclient/client.go",
+      "mutator": "composite/field-clear",
+      "line": 354,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "b48a4d34c0851d913352e3e4cbef1cd1",
+      "file": "internal/acpclient/client.go",
+      "mutator": "composite/field-clear",
+      "line": 355,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "9c81242a5ac9696c754cf1335dd15970",
+      "file": "internal/acpclient/client.go",
+      "mutator": "composite/field-clear",
+      "line": 361,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "89bb50bcb4653f47240a7d298d950185",
+      "file": "internal/acpclient/client.go",
+      "mutator": "composite/field-clear",
+      "line": 362,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "c15d61c5b6b451836680efe075651236",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 371,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "10f33137b92e40e426ef9a960035f41e",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 371,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "5ac6b88b1bb6664cfbfb5047764e760d",
+      "file": "internal/acpclient/client.go",
+      "mutator": "expression/context-nil",
+      "line": 374,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "969f851c227ef57afef42153112ababd",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 389,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "457af1e3c78f9efb70ff580bdc23a284",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 389,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "535ee0eef16c7632df8040949f0d047f",
+      "file": "internal/acpclient/client.go",
+      "mutator": "expression/context-nil",
+      "line": 392,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "fb19bd5084ad57b84cc7236f098b05d2",
+      "file": "internal/acpclient/client.go",
+      "mutator": "composite/field-clear",
+      "line": 400,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "de39a3acfbe90f561545ff801d8d8e5e",
+      "file": "internal/acpclient/client.go",
+      "mutator": "composite/field-clear",
+      "line": 401,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "0786f5cf116b226904a896c89fa387e6",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 410,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "3d2822af27b17344f02dd7ddb640d4d9",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 410,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "4b41cef801788a0cce24831f178a4211",
+      "file": "internal/acpclient/client.go",
+      "mutator": "expression/context-nil",
+      "line": 413,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "b6c5d7dc62f2a28336ec2a4c2e1e8fda",
+      "file": "internal/acpclient/client.go",
+      "mutator": "branch/if",
+      "line": 440,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "ea469466e93ec3867a17ed7ba4e0964d",
+      "file": "internal/acpclient/client.go",
+      "mutator": "statement/return",
+      "line": 440,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "2fc895947abc162cb89813deef966252",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "expression/error-guard",
+      "line": 542,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "d154978e950ec1706266240b08aa34c1",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "branch/if",
+      "line": 543,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "4888edda78479aca939953d9dd513d53",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "statement/return",
+      "line": 543,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "0a96813e5bea3a315c97b52134144963",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "statement/defer-remove",
+      "line": 545,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "5047b4546c42813d66b3799cd7433fbd",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "conditional/negated",
+      "line": 546,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "bfee4c6d0260e3be51375cb530c3523f",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "expression/error-guard",
+      "line": 546,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f5f722af13e66e0664bf96e3f034cf22",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "branch/if",
+      "line": 547,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "52072af030099faf34de2a078555ea96",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "branch/if",
+      "line": 593,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "07dccb7a155787e59119a30c3e50ec86",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 593,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f6b8dba6420d1017d781d4ac3f0b6356",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "statement/return",
+      "line": 593,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "ab8912f2b656ed5c6a69874fccde470f",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "branch/if",
+      "line": 596,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "99efc7229b93fbc614bc7a3732b570be",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "statement/return",
+      "line": 596,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f15a19c13f8f7f59823d0c0de31559e1",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "conditional/not",
+      "line": 601,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "6973e788f156f2ee8eacf194d16f3b64",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "expression/remove",
+      "line": 601,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "7ea20cafca18a6ac2c0b9c83ef34fd4a",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "branch/if",
+      "line": 627,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "b56397efe084c12f92e9405ed4e80aca",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 627,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "b8163f4b2d61fc519016f9c5d61ca495",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "statement/return",
+      "line": 627,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "23b412760a5d840f9306baac436d7c52",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "expression/error-guard",
+      "line": 630,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "fee4bdd85a9c81ec14a56be8d3b775b2",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "branch/if",
+      "line": 631,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "4d341434bb4499f8d6ff2c29f78cf4c1",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 631,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "59d9ca239989b558f703151737fed013",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "statement/return",
+      "line": 631,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "140a0d84c91839ad94173f656d0b7aac",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "branch/if",
+      "line": 635,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "ddfedf1a5f6cc613b2850e640266e2fa",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 635,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "d152e38425688d955ece2fe6771ba6bf",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "statement/return",
+      "line": 635,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "2aa21250660e902e132125f9b38ffd04",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "branch/if",
+      "line": 639,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f0410e351371b6f8f48185c3afb38fce",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 639,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "a74e5d226197427f81fd92f55a6bf822",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "statement/return",
+      "line": 639,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "c345b45844cc87816e8afbbedc91e70c",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "branch/if",
+      "line": 643,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "9b86b3aa86eb8df70d8d63f6fcd06c49",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 643,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f82e789215fde24838844e12ff80a7aa",
+      "file": "internal/agentcmd/create.go",
+      "mutator": "statement/return",
+      "line": 643,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "a5b9ba1265bc3f54d9be1f15531af7d9",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/error-guard",
+      "line": 623,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "aade2bf11178b766f844c657acab4ee6",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 624,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "9ebad4148aa895835070910e5d459b72",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 624,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "e22397176728ebbf8431ec6cf02de3a9",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "statement/return",
+      "line": 624,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "19643f64f3f98eb4e00f4618166eb643",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 628,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "ebd4f9e1a7babf90d99764889db4ec43",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 628,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "0f890aa98dabb0b16ef8082b025c528f",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "statement/return",
+      "line": 628,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "6ae1d6ac0b746cd4a12caca5e400b5d3",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/error-guard",
+      "line": 631,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "5fda3746b79d1e0d1d3224683b87b201",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 632,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "ab17ff576ba7eeb01cfaaec51fa4ce16",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 632,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "0d4989c41137cae6647e755a222c82fa",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/error-guard",
+      "line": 687,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "74117e726ce90f7d9783ad37617c12ce",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 688,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "a7b144a89c563b895c0587f7866a3986",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 688,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "0140eeae9fbafca44e9c1e43826d31f6",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "statement/return",
+      "line": 688,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "3a16e1c3f61f438fc616fa151accd405",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/error-guard",
+      "line": 691,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "bfa518a944ce25c4a849bd3f73db1cf1",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 692,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "eca278510e2d947f311cff2fa2938f27",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "statement/return",
+      "line": 692,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "1e97c68869a822b544967e79abf3e8e2",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 696,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "a9d75c692391702a15ece0f991f1d02a",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/error-guard",
+      "line": 700,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f202994913a38beec5ac0e80724c24ee",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 701,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "044a0c29ce48a3b50525a261042405c4",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 702,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "1be798b5ac96ed18a3a6c10b528724e0",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "statement/return",
+      "line": 702,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "7520469bf729f4964bcee8196ba05004",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 704,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f0c1905924389fb8b7edb560e61847a9",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "statement/return",
+      "line": 704,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "dbe53fee0517b9cc4e30e73f48ad7f1b",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/error-guard",
+      "line": 706,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "e91863732f416a15e9c0216cd11b57ad",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 707,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "646f8c36350f53693e5fc600e654a474",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 711,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "51c321ac5e068adc285d8768508ab6d2",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/error-guard",
+      "line": 714,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f366bb500cd5e1bc84e86d20720b3fa4",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 715,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f50e5da43ec84c700661156a6343f89b",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 716,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "2ba1deb8ca3474782b3c2b8d1ae9eb74",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "statement/return",
+      "line": 716,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "cf435f8bfd9ba79c39ae9d1151d79f38",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/error-guard",
+      "line": 718,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "8c58dccfb6c0f737345cf83116433ecf",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 719,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "92eeadda0d0cb0281413b220f2e38ebf",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 720,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "3e364d02249b12871cabce587ea2bf6d",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "statement/return",
+      "line": 720,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "4c31c368f566eeaa709b20a7a3d52f56",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/error-guard",
+      "line": 797,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "2dec7265b32b7418db42de8e4cb8e2ae",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 798,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "3817c383344bf1ca79f49e87a48a81d2",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 798,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "81f00873cbeff58dd695a4b15817b0ab",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "statement/return",
+      "line": 798,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "62ae965f34dc5359fbe295689b059aa9",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/error-guard",
+      "line": 801,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "c56a847284b9231a5d2186d25c5e6e7f",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 802,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "9d1d196a73c9c1b52e8a84b6a6f5ac3f",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 802,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "a98a287be11af194b3b7ae9c7d695d14",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "statement/return",
+      "line": 802,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "92051e035118eaf982120c2320c4de48",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "statement/defer-remove",
+      "line": 804,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "293225e3207a8cb0e6dcd4988169b45a",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/error-guard",
+      "line": 805,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "14ff1c7f149e2833ceee49d96d6c6c14",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 806,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "0cbc592025d355578d589ced01c280d6",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 806,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "762e07d4be7c37b2eb87a80639bb0980",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/error-guard",
+      "line": 812,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "d82879085ff7c46dbc4bd26426aeb60b",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 813,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "1fbabca210ee00627399750c6fcdaa14",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 813,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "3275dab81703e39715c9dd0afdd1e10d",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "statement/return",
+      "line": 813,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "9358ca573b58df93e3b8296b682a9266",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 816,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "8ce3c626e3099588ef50c7acad7e36a8",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "statement/return",
+      "line": 816,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "966aeb40fa3add815a695a8bd834b133",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 819,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "981e124e73a31819fd1a89197d61ebc5",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "statement/return",
+      "line": 819,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "035a40e1e1673bdcd34c20ae28545071",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/error-guard",
+      "line": 821,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "840b2cf3f5a2d693ebeaea7a643beba9",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "branch/if",
+      "line": 822,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "a1f30242ffb89b75224ce3a5ad240c4b",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 822,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "31b346c5e60a48404afe4c7496faf82b",
+      "file": "internal/agentcmd/module.go",
+      "mutator": "statement/return",
+      "line": 822,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
       "id": "61da5ba63ea3e2814b8e8d2500f93915",
       "file": "internal/app/deps/deps.go",
       "mutator": "branch/if",
@@ -2041,6 +3147,125 @@
       "file": "internal/app/modulesync/use_cases.go",
       "mutator": "statement/return",
       "line": 822
+    },
+    {
+      "id": "547eeb395252b1408f493a43454e9613",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "expression/remove",
+      "line": 224,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "97d12df6fcabb5b45a9688d5ed3c9ded",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "conditional/negated",
+      "line": 313,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "aa3c5d89680c612ace7cd94de5b0e0f7",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "conditional/negated",
+      "line": 313,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "da08f082f1608a044ee25e4afc3bd480",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "expression/logical",
+      "line": 313,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "1a4c0daa0e01e3d5a4949281011ed171",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "expression/remove",
+      "line": 313,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "77313e3e5930eeaa5dbaaf62b69096ee",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "expression/remove",
+      "line": 313,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "5f454483db52fe425d45be32e8940fb6",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "branch/if",
+      "line": 314,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "0011adf72ac0105f0bba56daf7f0b100",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "arithmetic/base",
+      "line": 325,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "950ea0145105b15611324611a81c88cb",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "arithmetic/base",
+      "line": 325,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "a5c556b9eea9addcb9cac7bf3d6eac13",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "arithmetic/base",
+      "line": 325,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "4c0b14ffdeb8825a13c0f5d2beff990f",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "numbers/decrementer",
+      "line": 325,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "e977a028ae4035ee7b5b46033cb6e96a",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "numbers/decrementer",
+      "line": 325,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "75a3b0b7882309cf8d4602edecf32bf8",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "numbers/incrementer",
+      "line": 325,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "c06e1417b40b496d2846cfcb366271b9",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "numbers/incrementer",
+      "line": 325,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "a579a066b99f02b6a193dc4994600b5b",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "expression/comparison",
+      "line": 326,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "fa883096e69f6c7e4c7dde2dfa7c26f2",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "branch/if",
+      "line": 327,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "7153137de70598954a9e74471325a0a0",
+      "file": "internal/containerplan/persistent.go",
+      "mutator": "branch/if",
+      "line": 330,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
     },
     {
       "id": "20000779430da9bb9704705050d5ca01",
@@ -4722,6 +5947,216 @@
       "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
     },
     {
+      "id": "5c76ea6dd8af25455de3625daaef5419",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "expression/error-guard",
+      "line": 89,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "2a37f76ef46baad6f9aab5f114449acd",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "branch/if",
+      "line": 90,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "be202e559aabcb1a6d355f5e4f83997f",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "statement/return",
+      "line": 90,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "00afb50ccde7c55ee5438f8f76e00025",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "branch/if",
+      "line": 93,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "aa5f85bd267056ea985f4712f0432ac5",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "statement/return",
+      "line": 93,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "1e7d756bde78cb757a8eac6b8f3bbe5b",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "expression/context-nil",
+      "line": 98,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "26e6861a53d17b4e706eda5614d1e4c6",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "branch/case",
+      "line": 105,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "640f0dcb23b172c66e4fdd0e9886d43c",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "statement/return",
+      "line": 105,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "5f954b50176d41d294115bc5a726e6eb",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "expression/context-nil",
+      "line": 113,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "9cc2b07d8a0c392f7f8edd8560bd23ba",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "expression/context-nil",
+      "line": 116,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "5c953e7f7c1d10453b167aff86858d91",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "expression/context-nil",
+      "line": 123,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "61695d86a845db12bd15de04ef4702b0",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "expression/error-guard",
+      "line": 123,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "47aadacc01309e0c99f8143a85090820",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "branch/if",
+      "line": 124,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "443069882383bd21ce3612da11a1c9d2",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 124,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "51c794c8e3bb8dd01751ea267f36b8db",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "statement/return",
+      "line": 124,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "e3a67ecabb46b8f9578458acc0af7678",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "statement/return",
+      "line": 126,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "8932b7f3a8efe4403d11b4516ec8b5e3",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "branch/if",
+      "line": 135,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "1208495adf91378a1a0da997e5c9f9d2",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "expression/logical",
+      "line": 153,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "0c9485c27cfcf20ef62d0972cd9cdc66",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "expression/remove",
+      "line": 153,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "4c9c1a4fa8338e3e2823128724aaca90",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "expression/remove",
+      "line": 153,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "18c03244e543748ffcac411007671a20",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "expression/context-nil",
+      "line": 154,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "4176eedb47ad3b59eb7f7943a181d0e4",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "statement/return",
+      "line": 158,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "b698342d761863c022d11958134072e1",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "branch/if",
+      "line": 233,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "b20618d6a23e5b44fe949f62e573520a",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "statement/return",
+      "line": 233,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "031199e343045bf8e91500c070676480",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "branch/if",
+      "line": 236,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "bee8a658f436c1c85889489ea0c2238c",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "expression/context-nil",
+      "line": 238,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "4e1eb4464531d9daa0c14659396e85fb",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "expression/logical",
+      "line": 241,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "98996f21e9b5d44243cf083bc9f1b0d9",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "expression/remove",
+      "line": 241,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "529e452767c9a807e4271661b45abfd7",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "expression/remove",
+      "line": 308,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "a057f9751783052c1a5fbd96d985153b",
+      "file": "internal/runtime/container_persistent.go",
+      "mutator": "branch/if",
+      "line": 330,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
       "id": "4b9493baa905506edf7f413c034da3f5",
       "file": "internal/runtime/dotenv.go",
       "mutator": "expression/logical",
@@ -5292,16 +6727,46 @@
       "line": 45
     },
     {
-      "id": "e4fcd179607e25af99f7eedc17d3430c",
+      "id": "a272b87737d0e401381fd859277b99f1",
       "file": "internal/sshserver/server_conns.go",
-      "mutator": "conditional/bool-literal",
-      "line": 101
+      "mutator": "statement/defer-remove",
+      "line": 88,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
     },
     {
-      "id": "202dc27cda135bb94419f319a750b242",
+      "id": "58c6621ee64535e2243ba68be84e4958",
+      "file": "internal/sshserver/server_conns.go",
+      "mutator": "conditional/bool-literal",
+      "line": 153,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "1326a55f0d007e68893515e2e5fed433",
       "file": "internal/sshserver/server_conns.go",
       "mutator": "statement/remove",
-      "line": 101
+      "line": 153,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "a0d6fce17210c8aff74664823ecb8e1b",
+      "file": "internal/sshserver/server_conns.go",
+      "mutator": "conditional/negated",
+      "line": 156,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "2c97aaf07a431395f4ccc9991cb5b0c4",
+      "file": "internal/sshserver/server_conns.go",
+      "mutator": "numbers/decrementer",
+      "line": 156,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "349dc9d5b906a23e7c53094f4846db5b",
+      "file": "internal/sshserver/server_conns.go",
+      "mutator": "numbers/incrementer",
+      "line": 156,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
     },
     {
       "id": "b5f65a578309ca5715ed731c29bb8126",
@@ -5326,6 +6791,510 @@
       "file": "internal/sshserver/server_lifecycle.go",
       "mutator": "statement/remove",
       "line": 199
+    },
+    {
+      "id": "1100b173144561e6be12a337505ceebf",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "statement/defer-remove",
+      "line": 213,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "060ba466896450bfa8460186ff6827a7",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "statement/remove",
+      "line": 221,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "7de42f3236454177a52d82355035bf3c",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "branch/if",
+      "line": 241,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "68472564bb80be76a66f0371fe107506",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "conditional/negated",
+      "line": 250,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "8affae8e9ce5d9d9c34c42488abc7925",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "expression/error-guard",
+      "line": 250,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "b96e4082d90648cff4d2d4de35a71aaa",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "branch/if",
+      "line": 251,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "c8c526010535a78c3b05f78ba10e1cb1",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "conditional/negated",
+      "line": 254,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "5b2ef317136f4114aa908b3683431664",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "expression/error-guard",
+      "line": 254,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "8c6d923cb163e55850d65f5e7a629944",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "branch/if",
+      "line": 255,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "8b86cec01d6761122ca98d7ea6fe1f40",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "branch/if",
+      "line": 258,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "fb353e78b011f315f76ce17a1ba91811",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "statement/return",
+      "line": 258,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "6cfe51dfd01bf19791e8d9e6ce209fcc",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 260,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "99ee6b06fd2697d94f6b0147bc14cc58",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 260,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "07d0e1436925a51d576e750b96e232e8",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "statement/return",
+      "line": 260,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "66d9add3ee1df13dc223a45f862fbb52",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "branch/if",
+      "line": 298,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "61080795d350dc3a86bf50c44e7c2487",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "statement/remove",
+      "line": 298,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "04b339c766065c2cee71447a0438242f",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "statement/remove",
+      "line": 306,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "aca1bc33e551b522ea8180980681319f",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "statement/remove",
+      "line": 307,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "d7e6f9e54422e68364c3bfaa8d75d077",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "statement/remove",
+      "line": 324,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "23c775f2dabbf37e3423c0056154ca27",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "branch/if",
+      "line": 333,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "1e0e508995067ffbf13cc69c062b657d",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "statement/remove",
+      "line": 333,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "b55f4a86ffe8b4023c05f8e267b3bb80",
+      "file": "internal/sshserver/server_lifecycle.go",
+      "mutator": "statement/return",
+      "line": 334,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "17bf8bf3cbf5916bdab2a82774bd7a90",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "branch/case",
+      "line": 57,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "2e196638d8addfaec54f71719e430e9a",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "conditional/negated",
+      "line": 57,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "aa8719ee4bcd87b36bc96eca7e368470",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "branch/if",
+      "line": 58,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "2073cbd3db8fc55b0f6915026514b252",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "statement/remove",
+      "line": 58,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "152e2f64c17e636234808f15ca386b80",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "statement/return",
+      "line": 59,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "3112c27aa18e4c2df99232b5364bcb29",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "statement/return",
+      "line": 67,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "32fe822f52720343e264fe8fd4f45b68",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "branch/case",
+      "line": 70,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "6e1f2c318d329798b19a43498714a7b2",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "conditional/negated",
+      "line": 70,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "29bdb3a6ac46366b0711d2fcbd01212e",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "branch/if",
+      "line": 71,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "87f5dbe1f383745f605f13eb8ac24291",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "branch/case",
+      "line": 77,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "1b7f712c75ee7921c48b502ea113acb0",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "branch/case",
+      "line": 81,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "90cb645d45bd39a78c656250153abf40",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "conditional/bool-literal",
+      "line": 81,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "cf0193dd5eaaab758e78cec50f3e90c1",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "statement/remove",
+      "line": 81,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "e3a63f0e697c3dc99745ebd0088e068b",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "conditional/bool-literal",
+      "line": 82,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "ddfb297ab66ab23761d6e8ded0a3c825",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "statement/remove",
+      "line": 82,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "3819cd4f7c63c38ad411647cd5200bef",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "statement/return",
+      "line": 83,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "8187fe0ded9131462d832ca62e6332db",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "conditional/negated",
+      "line": 86,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "2b516ca03821bc800f12141ca86934e9",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "expression/comparison",
+      "line": 86,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "df6be87ccdb0b621a31df0f16b864d92",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "numbers/decrementer",
+      "line": 86,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "e4de0f308ea99639ceaae6bfbb94e16b",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "numbers/incrementer",
+      "line": 86,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "88584f3f0f4b3066fb2501d652bb30d2",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "branch/if",
+      "line": 87,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "1676c47ae2077f56b6e0e46d8a2cde1a",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "composite/field-clear",
+      "line": 87,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "55c557b101efe939fcfee013f0108502",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "statement/remove",
+      "line": 97,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "38bf292d3c8355780f654ee1f22c40d4",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "branch/if",
+      "line": 100,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "35580a42e61feb5c52bdb292dc0cbf41",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "statement/remove",
+      "line": 100,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "afc69ac65168a4c74054e00e34a6d544",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "composite/field-clear",
+      "line": 101,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "c7d786b4177501c5160108e6b86a468f",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "statement/remove",
+      "line": 101,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "d374420f39ccd150708001a26cfa0c42",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "conditional/bool-literal",
+      "line": 103,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "768e808f263f6a95fb4aa86000e8695a",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "statement/remove",
+      "line": 103,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "6c62051a86b1ab048226aa51697e0679",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "conditional/negated",
+      "line": 115,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f5152a0b5b2d7ad37a18f8887cd9feac",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "conditional/negated",
+      "line": 115,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "73d3c33abf02de0989556443eac7ec81",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "expression/logical",
+      "line": 115,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "7d7d03d31ca46792444eeea456bef23e",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "expression/remove",
+      "line": 115,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "aad9fa7ac793263f80973a6c01aaf9b3",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "expression/remove",
+      "line": 115,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f6fa9ba92e29373de657e585e1968c07",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "branch/if",
+      "line": 119,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "088b6b23d80a20805ff1254a62bd718f",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "conditional/negated",
+      "line": 121,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "6cde4ea0b877cda39d41057cec363506",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "branch/if",
+      "line": 122,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "be770dc9df6d4b12ced2ea75f6d6ebd5",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "conditional/negated",
+      "line": 128,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "2a52863bcbe9943d2fad1e0a449f5fc0",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "expression/logical",
+      "line": 128,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "12a97c4775d96595e2ba408c4afb25a9",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "expression/remove",
+      "line": 128,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "e188b82558868343ca22699d7dee1fab",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "expression/remove",
+      "line": 128,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "08d480941da8247f07144b9652335d0b",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "statement/remove",
+      "line": 131,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "255eb7f22b714e940834f178bbfff281",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "statement/return",
+      "line": 134,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "35962929ba2d51818a636f7401e419c4",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "statement/return",
+      "line": 134,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "d058780a777d7e27913806ac05412065",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "concurrency/goroutine-remove",
+      "line": 332,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "cc62054bb198c30139cdc01e35d7f992",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 333,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "0bde05196d3f7635b365d4d9f16de349",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "statement/return",
+      "line": 346,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "065b2024133c2be321bc9ffee22fe06b",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "branch/if",
+      "line": 456,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "46a499ccec4d34a6959abf2ede75de68",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "concurrency/goroutine-remove",
+      "line": 471,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "40f271d4d7f8a1af30d6ab81085c1fc0",
+      "file": "internal/tui/interactive_model.go",
+      "mutator": "select/case-remove",
+      "line": 552,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
     },
     {
       "id": "6e556e72be8324e080dc44639e6cb49b",
@@ -5396,6 +7365,461 @@
       "mutator": "statement/return",
       "line": 95,
       "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "4fe45124807971a403124d436a7be14b",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "expression/error-guard",
+      "line": 164,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "df81b7ef83e5c226011e9acd0b4d02d5",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "branch/if",
+      "line": 165,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "7ba063b3ce9bb4cd68b6f9db16af67e2",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "branch/if",
+      "line": 168,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "3d6f70c183283e8a1a74850f0c597ce1",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "expression/context-nil",
+      "line": 168,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "66507854e2c7e17ae502c44aa2aaa534",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/return",
+      "line": 168,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "bd21b719302567628bc2c37ce25a315f",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/defer-remove",
+      "line": 187,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "ae98c93c03ab51c036bc2ce80662d7b0",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "conditional/not",
+      "line": 189,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "2a4ccabe8a46f111ece1cd3167414298",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "branch/if",
+      "line": 193,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "01a626a8f2c6baf6e953c9f3e561f851",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/remove",
+      "line": 194,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "afefb298f4d2da636ff94dafda446cfd",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/remove",
+      "line": 202,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "d1395791796d277810e3e2632130fc14",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/remove",
+      "line": 204,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "fd057cf256811109c15baa2d384a405d",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "branch/if",
+      "line": 286,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "1e271272e067a939fc971804e6ef8b69",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/remove",
+      "line": 286,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f1e90ec3230b7b66b273eff63937bbb2",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "branch/if",
+      "line": 292,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "ee6dbb8cafaadb5d5ceaab7dd3a80fc1",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/remove",
+      "line": 300,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "2f3bef3a0b263c8f2775dd85f009590a",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "expression/error-guard",
+      "line": 310,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "a38bb3c49675b80349e8075626aa85a5",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "branch/if",
+      "line": 311,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "c14ec8338dcefc0ff1c1836ba3ea3f81",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "expression/context-nil",
+      "line": 311,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "cac32f161b112279fb0272298eb0c311",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/return",
+      "line": 311,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "91ba39f36c39ce412fed8a0850c69009",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/remove",
+      "line": 317,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "1587bfbfa2d461c383443305c210d693",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/remove",
+      "line": 318,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "58abf64f25b8859a3353d4fccaf03d57",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "concurrency/goroutine-remove",
+      "line": 324,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f489badd0223763601a89cbe875c9594",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "expression/context-nil",
+      "line": 324,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "785cd8eed63a84f43505dd6de34031b3",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/defer-remove",
+      "line": 330,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "1a7869c446f193c5d4eb3f592d2f38f0",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "expression/logical",
+      "line": 332,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "96d073a038ba378a0671c94b7a3067b4",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "expression/remove",
+      "line": 332,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f08d1fc0d1426ac1e79452e876902329",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "expression/remove",
+      "line": 332,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "52f26a43ab79c118156c203a6a69fb95",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "conditional/negated",
+      "line": 339,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "5bb69503bc9e959ac1986ef5495c5ffb",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 339,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "166c8f79e18b248bdc3cce4b9e685982",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "branch/if",
+      "line": 341,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "fd3f8f1b58a241e2c957ad7acd69c16a",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "conditional/negated",
+      "line": 342,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "d312a85a42e12383c6f41861a12a1189",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "branch/if",
+      "line": 343,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "a122ae8dbaa1e74be05456fed5572691",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/remove",
+      "line": 345,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "48af03d5d507013965960b2d938a6b43",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "conditional/negated",
+      "line": 355,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "60c590d00efa5845eb45b4c750fe596c",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "conditional/negated",
+      "line": 355,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "8fbcdc128242894da9ff1f7240ac8456",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "expression/logical",
+      "line": 355,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "6ff8db6bc3960e01bb8182c430ece50e",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "expression/remove",
+      "line": 355,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "8911b318517e10be31f7090ef6cd07c4",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "expression/remove",
+      "line": 355,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "5bd3a1bf536d1ba7f5c029fb19833c95",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "branch/if",
+      "line": 356,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "688894867e42b31452605c5991118c65",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/return",
+      "line": 356,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "b23a647735a2fba98cd8242081dda1ee",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "expression/error-guard",
+      "line": 361,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "56f9ab8f59dee33c2fefd84fa232bdfa",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "branch/if",
+      "line": 362,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "973936140638ae0f52f2219456e3c264",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "branch/if",
+      "line": 370,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "d597b962f4d7434aead0a0c5fc9dcb8e",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "conditional/bool-literal",
+      "line": 373,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "9fb41c02f23bbab8a67f751cb633f8b3",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/remove",
+      "line": 373,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "fefe144e133b5f7d647fa7a9a507638f",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/defer-remove",
+      "line": 381,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "0baa9121db59545d9ecd8ee0bc2a6732",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "branch/if",
+      "line": 384,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "93107cdbe37ddd8557e746dff92e6c69",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/remove",
+      "line": 386,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "95755682c865177de8a712c1b8c3545d",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "conditional/bool-literal",
+      "line": 397,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "7287fc21fdb5ae2628db2cf099415e3d",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/remove",
+      "line": 397,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "58c624bbdd531fd95504db5ff513d3df",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/remove",
+      "line": 399,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "91824061c67d7644814bf650c3e65bf4",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "branch/if",
+      "line": 441,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "54a8504f32fc432cda9a884bc26bfded",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/remove",
+      "line": 441,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "3bb632e1bf662b28e1515488e1b2280a",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "expression/error-guard",
+      "line": 447,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "578f8385edfa2d6c3cd182f13b75fb2a",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "branch/if",
+      "line": 448,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f345136b39e65f4c895d73f8b645a24e",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "numbers/decrementer",
+      "line": 461,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f82aa77b966440b0372d8348a2b5c196",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "numbers/incrementer",
+      "line": 461,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "b6a12c06b5c3f5bb57cd77fe016ef3bb",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "composite/field-clear",
+      "line": 465,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "c9d10b9005f61d869f1014f3ef69713f",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "composite/field-clear",
+      "line": 466,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "f10aa10ec09f9ba7b7df8727dbbb4014",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "branch/if",
+      "line": 476,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "13e9df048551c6768f44955ea9425498",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/remove",
+      "line": 476,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "7d9284b6c4d49347089933eb98955328",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "statement/remove",
+      "line": 477,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "abec774d187141d1eb1d1d407f9beadb",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "select/case-remove",
+      "line": 487,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "9850506a64f583c12c3cf16394871fc7",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "select/case-remove",
+      "line": 498,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
+    },
+    {
+      "id": "28d7d4d660efc3d1ea1a9f34a5a81af8",
+      "file": "internal/tuiserver/server.go",
+      "mutator": "select/case-remove",
+      "line": 500,
+      "digest": "504af2b7922ad64cd3c6d81529c0833b763a00cfdf8773bab76d789ec6f3a00f"
     },
     {
       "id": "4ee4e45c91d977b8c184ca6e82c3b6e8",
