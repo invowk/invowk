@@ -4,6 +4,7 @@ package sshserver
 
 import (
 	"fmt"
+	"net"
 	"strings"
 	"testing"
 	"time"
@@ -56,11 +57,15 @@ type (
 )
 
 // tokenTraceRecord renders HostCallbackTokenTrace.tla's flat Proj.
-func tokenTraceRecord(e1Exec string, e1Usable, e1Session bool, e2Exec string, e2Usable, e2Session bool, server string) tlatrace.Record {
+func tokenTraceRecord(
+	e1Exec string, e1Usable, e1Session bool,
+	e2Exec string, e2Usable, e2Session bool,
+	server string, tornDown, acceptClosed bool,
+) tlatrace.Record {
 	return tlatrace.Record{
 		"e1_exec": tlatrace.Str(e1Exec), "e1_usable": tlatrace.Bool(e1Usable), "e1_session": tlatrace.Bool(e1Session),
 		"e2_exec": tlatrace.Str(e2Exec), "e2_usable": tlatrace.Bool(e2Usable), "e2_session": tlatrace.Bool(e2Session),
-		"server": tlatrace.Str(server),
+		"server": tlatrace.Str(server), "tornDown": tlatrace.Bool(tornDown), "acceptClosed": tlatrace.Bool(acceptClosed),
 	}
 }
 
@@ -106,6 +111,8 @@ func tokenTraceSequences() []string {
 		"S1 S2 A1 A2 P",           // Stop with both executions active
 		"S1 S2 A1 P C1 E2 S2 A2",  // after Stop: no new execution, no new login
 		"S1 A1 S2 E1 P E2 X2",     // Stop after one execution ended
+		"STOP_BEFORE_START",       // Stop on Created server
+		"FAIL_START",              // Start fails listen -> failStart -> Failed
 	)
 }
 
@@ -113,19 +120,47 @@ func runTokenTrace(t *testing.T, sequence string) []tlatrace.Record {
 	t.Helper()
 	cfg := DefaultConfig()
 	cfg.ShutdownTimeout = 100 * time.Millisecond
+	if sequence == "FAIL_START" {
+		var lc net.ListenConfig
+		ln, listenErr := lc.Listen(t.Context(), "tcp", "127.0.0.1:0")
+		if listenErr != nil {
+			t.Fatalf("Listen() error = %v", listenErr)
+		}
+		defer func() { _ = ln.Close() }()
+		tcpAddr, ok := ln.Addr().(*net.TCPAddr)
+		if !ok {
+			t.Fatalf("unexpected addr type %T", ln.Addr())
+		}
+		cfg.Port = ListenPort(tcpAddr.Port)
+	}
 	clock := testutil.NewFakeClock(time.Date(2026, 9, 25, 12, 0, 0, 0, time.UTC))
 	srv, err := NewWithClock(cfg, clock)
 	if err != nil {
 		t.Fatalf("NewWithClock() error = %v", err)
-	}
-	if err = srv.Start(t.Context()); err != nil {
-		t.Fatalf("Start() error = %v", err)
 	}
 	t.Cleanup(func() { _ = srv.Stop() })
 
 	run := &tokenTraceRun{t: t, srv: srv, clock: clock}
 	for e := range run.execs {
 		run.execs[e] = &tokenTraceExec{commandID: CommandID(fmt.Sprintf("exec-%d", e+1)), phase: tokenPhaseIdle}
+	}
+	run.observe()
+
+	switch sequence {
+	case "STOP_BEFORE_START":
+		run.stop()
+		run.observe()
+		return run.rec.Trace()
+	case "FAIL_START":
+		if startErr := srv.Start(t.Context()); startErr == nil {
+			t.Fatal("expected Start() error on occupied port")
+		}
+		run.observe()
+		return run.rec.Trace()
+	}
+
+	if err = srv.Start(t.Context()); err != nil {
+		t.Fatalf("Start() error = %v", err)
 	}
 	run.observe()
 	for op := range strings.FieldsSeq(sequence) {
@@ -285,13 +320,28 @@ func (r *tokenTraceRun) observe() {
 	r.t.Helper()
 	var server string
 	switch state := r.srv.State(); state {
+	case serverbase.StateCreated:
+		server = "created"
+	case serverbase.StateStarting:
+		server = "starting"
 	case serverbase.StateRunning:
 		server = "running"
+	case serverbase.StateStopping:
+		server = "stopping"
 	case serverbase.StateStopped:
 		server = "stopped"
-	case serverbase.StateCreated, serverbase.StateStarting, serverbase.StateStopping, serverbase.StateFailed:
+	case serverbase.StateFailed:
+		server = "failed"
+	default:
 		r.t.Fatalf("server state %s has no model counterpart", state)
 	}
+	r.srv.srvMu.Lock()
+	tornDown := r.srv.tornDown
+	r.srv.srvMu.Unlock()
+	r.srv.connMu.Lock()
+	acceptClosed := r.srv.acceptClosed
+	r.srv.connMu.Unlock()
+
 	e1, e2 := r.execs[0], r.execs[1]
 	for _, e := range r.execs {
 		if tracked, open := r.trackedConns(e), openClients(e); tracked != open {
@@ -301,7 +351,7 @@ func (r *tokenTraceRun) observe() {
 	r.rec.Observe(tokenTraceRecord(
 		e1.phase, r.usable(e1), openClients(e1) > 0,
 		e2.phase, r.usable(e2), openClients(e2) > 0,
-		server))
+		server, tornDown, acceptClosed))
 }
 
 // tokenTraceMutations edits accepted traces one step at a time into
@@ -318,14 +368,18 @@ func tokenTraceMutations(t *testing.T, recorded *tlatrace.Recorded) [][]tlatrace
 		// Expiry closes a connection: only revocation may.
 		tlatrace.Edit(trace("S1 A1 X1"), -1, tlatrace.Record{"e1_session": no}),
 		// Revoking e1 closes e2's connection.
-		tlatrace.Edit(trace("S1 S2 A1 A2 E1 E2"), 5, tlatrace.Record{"e2_session": no}),
+		tlatrace.Edit(trace("S1 S2 A1 A2 E1 E2"), 6, tlatrace.Record{"e2_session": no}),
 		// A revoked token becomes admissible again.
 		tlatrace.Extend(trace("S1 E1"), tlatrace.Record{"e1_usable": yes}),
 		// Two tokens expire in one record.
-		tlatrace.Edit(trace("S1 S2 X1 X2"), 3, tlatrace.Record{"e2_usable": no}),
+		tlatrace.Edit(trace("S1 S2 X1 X2"), 4, tlatrace.Record{"e2_usable": no}),
 		// NoSessionAfterStop: the pre-fix F11 behaviour, a connection open after Stop.
 		tlatrace.Edit(trace("S1 S2 A1 A2 P"), -1, tlatrace.Record{"e1_session": yes}),
 		// A stopped server issues a token for a new execution.
 		tlatrace.Extend(trace("S1 P"), tlatrace.Record{"e2_exec": tlatrace.Str(tokenPhaseRunning), "e2_usable": yes}),
+		// Stopped server leaves connection acceptance open.
+		tlatrace.Edit(trace("S1 P"), -1, tlatrace.Record{"acceptClosed": no}),
+		// Stopped server illegally transitions back to running.
+		tlatrace.Extend(trace("STOP_BEFORE_START"), tokenTraceRecord(tokenPhaseIdle, false, false, tokenPhaseIdle, false, false, "running", false, false)),
 	}
 }

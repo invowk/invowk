@@ -77,6 +77,12 @@
 \* | WriteLock | LockFile.SaveIfChanged | pkg/invowkmod/lockfile.go | TestConcurrentEdits_VendorFromStaleLock | atomic replace (A1); skipped when valid on-disk lock content matches at SaveIfChanged's own re-read (InspectLockFile), not at sync's earlier lock read; written flag is reporting only |
 \* | VendorProg | vendorDependenciesWithResolver | internal/app/moduleops/vendor_dependencies.go | TestConcurrentEdits_VendorFromStaleLock | project lock (106), then LoadRequirements (112), the lock-file resolve, and VendorModules (125) under it; released when the function returns; Prune option forwarding, error returns, and strategy metadata are outside the model |
 \* | VendorRemove, VendorCopy | VendorModules | internal/app/moduleops/vendor.go | TestVendorHashMismatchLeavesCopiedContent, TestConcurrentEdits_VendorFromStaleLock | the RemoveAll (107) to copy (115) window has no seam |
+\* | AgentProg | writeChangedModuleFiles | internal/agentcmd/module.go | TestChangeModuleWritesAtomicallyUnderProjectLock, TestChangeModuleFailsWhenFilesChangedDuringGeneration, TestChangeModuleUpdatesOnlyCueFiles, TestChangeModuleKeepsFileModes, TestModuleFilesPreserveRegularSymlinks, TestModuleFilesFailClosedOnBrokenOrNonRegularSymlinks, TestAgentCmd_AgentEditSerializationBinding | holds project lock across pre-generated cue snapshot re-read check and atomic replace; LLM call, diff rendering, lock error wrapping, and unlock timing/error propagation are outside the model |
+\* | AgentProg (bundle) | writeModuleBundle | internal/agentcmd/module.go | TestAgentCmd_AgentEditSerializationBinding | creates module directory and files atomically under project lock; dry-run diff, filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model |
+\* | AgentProg (remove) | removeValidatedModuleDir | internal/agentcmd/module.go | TestRemoveModuleRequiresForceAndRejectsSymlink, TestAgentCmd_AgentEditSerializationBinding | removes validated module directory under project lock; dry-run refusal, lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model |
+\* | AgentProg (writeInvowkfileSafe) | writeInvowkfileSafe | internal/agentcmd/create.go | TestCreateCommand_AllowsDependsOnCmdsLetAndModuleScriptFile, TestAgentCmd_AgentEditSerializationBinding | holds project lock across expected-content verification and atomic file replacement; lock error propagation and unlock timing/error joining are outside the model |
+\* | AgentProg (applyInvowkfileRemovalSafe) | applyInvowkfileRemovalSafe | internal/agentcmd/create.go | TestRemoveCommandDeletesFinalInvowkfile, TestRemoveCommand_EmptyFileRemovesAndHonorsEditLock, TestAgentCmd_AgentEditSerializationBinding | holds project lock across expected-content verification and safe file removal/replacement; symlink/remove error wrapping and NotExist guard are outside the model |
+\* | Acquire (agentcmd) | lockTargetProjectIfConfigured | internal/agentcmd/create.go | TestRemoveCommand_EmptyFileRemovesAndHonorsEditLock, TestAgentCmd_AgentEditSerializationBinding | acquires project lock when EditLocks is configured; target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model |
 EXTENDS Naturals, Sequences, FiniteSets
 
 CONSTANTS
@@ -88,9 +94,10 @@ CONSTANTS
     Mutant
 
 Scenarios == {"sync_add", "update_add", "update_remove", "add_add_same", "rollback_read",
-              "fetch_v1_v2", "vendor_sync", "vendor_vendor", "sync_update_same_source"}
+              "fetch_v1_v2", "vendor_sync", "vendor_vendor", "sync_update_same_source",
+              "agent_edit", "trace"}
 Mutants == {"none", "lock_after_snapshot", "release_between_files", "reverse_order",
-            "vendor_outside_lock", "restore_remove_then_write"}
+            "vendor_outside_lock", "restore_remove_then_write", "agent_skip_verify"}
 
 ASSUME Cardinality(Procs) = 2 /\ Cardinality(Projects) \in {1, 2}
 ASSUME Scenario \in Scenarios /\ Mutant \in Mutants
@@ -119,29 +126,48 @@ ProjL(j) == <<"proj", j>>
 SrcL(k) == <<"src", k>>
 LockNames == {ProjL(j) : j \in Projects} \cup {SrcL(k) : k \in Keys}
 
+(* --- State (design D2) --- *)
+VARIABLES
+    scen,               \* active scenario (selected in Init when Scenario = "trace")
+    mod, modVis,        \* per project: requires keys, and invowkmod.cue visibility
+    lock, lockVis,      \* per project: lock entries, and lock file visibility
+    worktree,           \* per source: version checked out in the shared worktree
+    cache,              \* per source and version: cached content, or "absent"
+    vendor,             \* per project and key: invowk_modules/ content, or "absent"
+    pc, result, holds,  \* per process: program counter, outcome, mutexes held
+    snapLock, snapMod,  \* per process: rollback snapshots
+    readLock, readMod,  \* per process: local copies read from the files
+    res,                \* per process: resolved entries
+    editErr,            \* per process: the invowkmod.cue edit failed (rollback)
+    rphase,             \* per process: 1 between a restore's two steps
+    torn,               \* processes that read a partial or transiently absent file
+    staleVendor         \* vendors whose verified copy the lock no longer named
+
 (* --- Scenario programs (design D1) --- *)
 Op(kind, key, ver, src) == [kind |-> kind, key |-> key, ver |-> ver, src |-> src]
 Plan(p) ==
-    CASE Scenario = "sync_add" ->
+    CASE scen = "sync_add" ->
             IF p = P1 THEN Op("sync", "-", "v1", FALSE) ELSE Op("add", "b", "v1", FALSE)
-      [] Scenario = "update_add" ->
+      [] scen = "update_add" ->
             IF p = P1 THEN Op("update", "-", "v2", FALSE) ELSE Op("add", "b", "v1", FALSE)
-      [] Scenario = "update_remove" ->
+      [] scen = "update_remove" ->
             IF p = P1 THEN Op("update", "-", "v2", FALSE) ELSE Op("remove", "a", "-", FALSE)
-      [] Scenario = "add_add_same" -> Op("add", "x", "v1", FALSE)
-      [] Scenario = "rollback_read" ->
+      [] scen = "add_add_same" -> Op("add", "x", "v1", FALSE)
+      [] scen = "rollback_read" ->
             IF p = P1 THEN Op("add", "x", "v1", FALSE) ELSE Op("read", "-", "-", FALSE)
-      [] Scenario = "fetch_v1_v2" ->
+      [] scen = "fetch_v1_v2" ->
             IF p = P1 THEN Op("add", "r", "v1", TRUE) ELSE Op("add", "r", "v2", TRUE)
-      [] Scenario = "vendor_sync" ->
+      [] scen = "vendor_sync" ->
             IF p = P1 THEN Op("vendor", "a", "-", FALSE) ELSE Op("update", "-", "v2", FALSE)
-      [] Scenario = "vendor_vendor" -> Op("vendor", "a", "-", FALSE)
-      [] Scenario = "sync_update_same_source" ->
+      [] scen = "vendor_vendor" -> Op("vendor", "a", "-", FALSE)
+      [] scen = "sync_update_same_source" ->
             IF p = P1 THEN Op("sync", "a", "v1", TRUE) ELSE Op("update", "a", "v2", TRUE)
-ProjOf(p) == IF Scenario = "fetch_v1_v2" /\ p = P2 THEN PB ELSE PA
+      [] scen = "agent_edit" ->
+            IF p = P1 THEN Op("add", "x", "v1", FALSE) ELSE Op("agent_edit", "x", "-", FALSE)
+ProjOf(p) == IF scen = "fetch_v1_v2" /\ p = P2 THEN PB ELSE PA
 \* The outcome each program is written to reach: rollback_read's adder finds x
 \* already required, so its edit fails and it rolls back by design.
-Intended(p) == IF Scenario = "rollback_read" /\ p = P1 THEN "rolled_back" ELSE "ok"
+Intended(p) == IF scen = "rollback_read" /\ p = P1 THEN "rolled_back" ELSE "ok"
 
 S(op, arg, key, ver) == [op |-> op, arg |-> arg, key |-> key, ver |-> ver, lk |-> <<>>]
 St(op) == S(op, "-", "-", "-")
@@ -228,6 +254,15 @@ VendorProg(p) ==                            \* vendorDependenciesWithResolver
        \o <<S("VendorRemove", "-", o.key, "-"), S("VendorCopy", "-", o.key, "-")>> \* vendor.go:107,115
        \o Final(k, j)
 
+AgentProg(p) ==                             \* writeChangedModuleFiles / writeInvowkfileSafe (agentcmd)
+    LET o == Plan(p)
+        j == ProjOf(p)
+        k == o.kind
+    IN <<St("Snapshot")>>
+       \o Opt(UseProj(k), Acq(ProjL(j)))
+       \o <<St("ReadMod"), S("WriteMod", "agent", o.key, "-")>>
+       \o Final(k, j)
+
 Program(p) ==
     LET o == Plan(p)
         k == o.kind
@@ -238,43 +273,29 @@ Program(p) ==
             [] k = "update" -> UpdateProg(p)
             [] k = "read" -> ReadProg
             [] k = "vendor" -> VendorProg(p)
+            [] k = "agent_edit" -> AgentProg(p)
     IN Opt(Reversed(p) /\ o.src, Acq(SrcL(o.key))) \o body \o <<St("Return")>>
-
-(* --- State (design D2) --- *)
-VARIABLES
-    mod, modVis,        \* per project: requires keys, and invowkmod.cue visibility
-    lock, lockVis,      \* per project: lock entries, and lock file visibility
-    worktree,           \* per source: version checked out in the shared worktree
-    cache,              \* per source and version: cached content, or "absent"
-    vendor,             \* per project and key: invowk_modules/ content, or "absent"
-    pc, result, holds,  \* per process: program counter, outcome, mutexes held
-    snapLock, snapMod,  \* per process: rollback snapshots
-    readLock, readMod,  \* per process: local copies read from the files
-    res,                \* per process: resolved entries
-    editErr,            \* per process: the invowkmod.cue edit failed (rollback)
-    rphase,             \* per process: 1 between a restore's two steps
-    torn,               \* processes that read a partial or transiently absent file
-    staleVendor         \* vendors whose verified copy the lock no longer named
 
 fileVars == <<mod, modVis, lock, lockVis>>
 srcVars == <<worktree, cache, vendor>>
 histVars == <<torn, staleVendor>>
 localVars == <<snapLock, snapMod, readLock, readMod, res, editErr, rphase>>
-vars == <<fileVars, srcVars, pc, result, holds, localVars, histVars>>
+vars == <<scen, fileVars, srcVars, pc, result, holds, localVars, histVars>>
 
-InitMod == CASE Scenario = "rollback_read" -> {"a", "x"}
-             [] Scenario = "fetch_v1_v2" -> {}
-             [] OTHER -> {"a"}
-InitLock == IF Scenario = "fetch_v1_v2" THEN EmptyLock ELSE [k \in {"a"} |-> Entry("v1")]
+InitModFor(s) == CASE s = "rollback_read" -> {"a", "x"}
+                   [] s = "fetch_v1_v2" -> {}
+                   [] OTHER -> {"a"}
+InitLockFor(s) == IF s = "fetch_v1_v2" THEN EmptyLock ELSE [k \in {"a"} |-> Entry("v1")]
 
 Init ==
-    /\ mod = [j \in Projects |-> InitMod]
-    /\ lock = [j \in Projects |-> InitLock]
+    /\ scen \in (IF Scenario = "trace" THEN Scenarios \ {"trace"} ELSE {Scenario})
+    /\ mod = [j \in Projects |-> InitModFor(scen)]
+    /\ lock = [j \in Projects |-> InitLockFor(scen)]
     /\ modVis = [j \in Projects |-> "whole"]
     /\ lockVis = [j \in Projects |-> "whole"]
     /\ worktree = [k \in Keys |-> "none"]
     /\ cache = [k \in Keys |-> [v \in Versions |->
-                  IF k = "a" /\ v = "v1" /\ Scenario /= "fetch_v1_v2" THEN "C1" ELSE "absent"]]
+                  IF k = "a" /\ v = "v1" /\ scen /= "fetch_v1_v2" THEN "C1" ELSE "absent"]]
     /\ vendor = [j \in Projects |-> [k \in Keys |-> "absent"]]
     /\ pc = [p \in Procs |-> 1]
     /\ result = [p \in Procs |-> "running"]
@@ -416,13 +437,19 @@ WriteMod(p) ==
     /\ LET j == ProjOf(p)
            s == Step(p)
        IN
-       /\ IF s.arg = "add" /\ s.key \in readMod[p]
-          THEN /\ editErr' = [editErr EXCEPT ![p] = TRUE]
-               /\ Advance(p)
-               /\ UNCHANGED <<fileVars, srcVars, snapLock, snapMod, readLock, readMod, res, rphase, histVars>>
-          ELSE /\ SetMod(j, "whole", IF s.arg = "add" THEN readMod[p] \cup {s.key} ELSE readMod[p] \ {s.key})
-               /\ pc' = [pc EXCEPT ![p] = AfterRestores(p)]
-               /\ UNCHANGED <<result, holds, srcVars, localVars, histVars>>
+       /\ IF s.arg = "agent"
+          THEN IF readMod[p] /= snapMod[p].val /\ Mutant /= "agent_skip_verify"
+               THEN Abort(p) /\ UNCHANGED <<fileVars, srcVars, localVars, histVars>>
+               ELSE /\ SetMod(j, "whole", snapMod[p].val)
+                    /\ Advance(p)
+                    /\ UNCHANGED <<srcVars, localVars, histVars>>
+          ELSE IF s.arg = "add" /\ s.key \in readMod[p]
+               THEN /\ editErr' = [editErr EXCEPT ![p] = TRUE]
+                    /\ Advance(p)
+                    /\ UNCHANGED <<fileVars, srcVars, snapLock, snapMod, readLock, readMod, res, rphase, histVars>>
+               ELSE /\ SetMod(j, "whole", IF s.arg = "add" THEN readMod[p] \cup {s.key} ELSE readMod[p] \ {s.key})
+                    /\ pc' = [pc EXCEPT ![p] = AfterRestores(p)]
+                    /\ UNCHANGED <<result, holds, srcVars, localVars, histVars>>
 
 \* fileSnapshot.restore, declaration first and then the lock (use_cases.go:391,
 \* 510-533). A snapshot of a missing file is restored with os.Remove; an existing
@@ -517,12 +544,13 @@ Quiescent == \A p \in Procs : ~Running(p)
 Terminated == Quiescent /\ UNCHANGED vars
 
 Next ==
-    \/ \E p \in Procs :
-          \/ Snapshot(p) \/ ReadMod(p) \/ ReadLock(p) \/ Fetch(p) \/ Checkout(p)
-          \/ CopyToCache(p) \/ WriteLock(p) \/ WriteMod(p)
-          \/ RestoreTruncate(p) \/ RestoreWrite(p) \/ RestoreRemove(p)
-          \/ VendorRemove(p) \/ VendorCopy(p) \/ Acquire(p) \/ Release(p) \/ Return(p)
-    \/ Terminated
+    /\ UNCHANGED scen
+    /\ (\/ \E p \in Procs :
+              \/ Snapshot(p) \/ ReadMod(p) \/ ReadLock(p) \/ Fetch(p) \/ Checkout(p)
+              \/ CopyToCache(p) \/ WriteLock(p) \/ WriteMod(p)
+              \/ RestoreTruncate(p) \/ RestoreWrite(p) \/ RestoreRemove(p)
+              \/ VendorRemove(p) \/ VendorCopy(p) \/ Acquire(p) \/ Release(p) \/ Return(p)
+        \/ Terminated)
 
 Spec == Init /\ [][Next]_vars
 

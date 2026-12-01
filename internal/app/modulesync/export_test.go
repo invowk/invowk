@@ -24,6 +24,12 @@ var (
 	NewResolverWithFetcher = newResolverWithFetcher
 	// DowngradeLockToV1 rewrites a lock as a v1.0 file without content hashes.
 	DowngradeLockToV1 = downgradeLockToV1
+	// ConcurrentNewTwoTagModuleRepo builds a two-tag git repository for trace tests.
+	ConcurrentNewTwoTagModuleRepo = newTwoTagModuleRepo
+	// ConcurrentSeedSourceClone seeds a cached source clone for trace tests.
+	ConcurrentSeedSourceClone = seedSourceClone
+	// ConcurrentTwoTagModulePath is the module subdirectory in the two-tag test repository.
+	ConcurrentTwoTagModulePath = twoTagModulePath
 )
 
 // TraceFetcher serves one module tree per commit; Commit is the commit the

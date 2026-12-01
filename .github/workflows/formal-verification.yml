@@ -40,7 +40,7 @@ jobs:
     # Must exceed the sum of the step timeout-minutes plus 3 minutes of setup
     # and upload (checked by scripts/test_formal.py), so a step timeout fires
     # first and the upload step still runs.
-    timeout-minutes: 51
+    timeout-minutes: 84
     env:
       PYTHONUNBUFFERED: "1"
     steps:
@@ -116,12 +116,12 @@ jobs:
 
       - name: Check models
         if: steps.affected.outputs.run != 'false'
-        timeout-minutes: 26
+        timeout-minutes: 45
         run: make formal
 
       - name: Trace validation
         if: steps.affected.outputs.run != 'false'
-        timeout-minutes: 12
+        timeout-minutes: 25
         run: make formal-traces
 
       # The binding tests named in the correspondence tables, minus the trace
@@ -133,7 +133,7 @@ jobs:
 
       - name: Replay golden vectors and property tests
         if: steps.affected.outputs.run != 'false'
-        timeout-minutes: 2
+        timeout-minutes: 3
         env:
           PACKAGES: ${{ steps.replay.outputs.packages }}
           RUN_PATTERN: ${{ steps.replay.outputs.run }}

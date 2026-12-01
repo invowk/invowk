@@ -39,22 +39,28 @@ type (
 		mu     sync.Mutex
 		buffer bytes.Buffer
 	}
+
+	agentStarter func(ctx context.Context, opts Options) (*agentProcess, io.Reader, *stderrCapture, error)
 )
 
 // RunPrompt launches the configured ACP process, drives one bounded prompt turn,
 // collects streamed updates, and closes the process.
-func RunPrompt(ctx context.Context, opts Options, prompt Prompt) (result Result, err error) {
-	if ctxErr := ctx.Err(); ctxErr != nil {
-		return Result{}, newOperationError(operationCancel, ErrACPProtocol, ctxErr, "")
-	}
+func RunPrompt(ctx context.Context, opts Options, prompt Prompt) (Result, error) {
 	if validateErr := opts.Validate(); validateErr != nil {
 		return Result{}, validateErr
 	}
 	if validateErr := prompt.Validate(); validateErr != nil {
 		return Result{}, validateErr
 	}
+	return runPromptWithStarter(ctx, opts, prompt, startAgent)
+}
 
-	process, stdout, stderr, err := startAgent(ctx, opts)
+func runPromptWithStarter(ctx context.Context, opts Options, prompt Prompt, starter agentStarter) (result Result, err error) {
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		return Result{}, newOperationError(operationCancel, ErrACPProtocol, ctxErr, "")
+	}
+
+	process, stdout, stderr, err := starter(ctx, opts)
 	if err != nil {
 		return Result{}, err
 	}

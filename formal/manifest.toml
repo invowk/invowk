@@ -75,6 +75,8 @@ paths = [
     "formal/**",
     "go.mod",
     "go.sum",
+    "internal/acpclient/**",
+    "internal/agentcmd/**",
     "internal/app/deps/**",
     "internal/app/modulecache/**",
     "internal/app/moduleops/**",
@@ -89,6 +91,7 @@ paths = [
     "internal/runtime/**",
     "internal/sshserver/**",
     "internal/testutil/**",
+    "internal/tui/**",
     "internal/tuiserver/**",
     "internal/watch/**",
     "pkg/fspath/**",
@@ -123,7 +126,7 @@ measured_on = "2026-09-25"
 # budgets (Check models max 376 s, Trace validation 170 s, Replay 22 s, Deep
 # property tests 12 s).
 ci_runs = [36203072183, 36203079356, 36203087452]
-command_count = 290
+command_count = 351
 
 # Binding reach gate (`make formal-reach`, scripts/formal_mutation.py reach):
 # every killer test of every bound correspondence row must execute at least one
@@ -947,8 +950,8 @@ witness = true
 name = "HostCallbackToken"
 tool = "tla"
 file = "formal/tla/HostCallbackToken.tla"
-budget_seconds = 27  # 1.5 x 18.0s CI max (3 dispatch runs)
-budget_source = "ci"
+budget_seconds = 95
+budget_source = "local"
 calibration = """2026-11-25: finding F11 is fixed: Stop closes every accepted connection, \
 authenticated or not, and waits for their handling with the server's own count \
 instead of the library's graceful Shutdown (gliderlabs/ssh#117 no longer applies). \
@@ -991,7 +994,7 @@ StopClosesSessions = "TRUE"
 name = "noAuthAfterExecution"
 expect = "pass"
 property = "NoAuthAfterExecution"
-distinct_states = 122
+distinct_states = 1429
 
 [[model.command]]
 name = "mutantNoRevokeOnSuccess"
@@ -1005,7 +1008,7 @@ mutant_of = "noAuthAfterExecution"
 name = "noSessionAfterStopFixed"
 expect = "pass"
 property = "NoSessionAfterStop"
-distinct_states = 122
+distinct_states = 1429
 
 [[model.command]]
 name = "mutantPreFixF11StopKeepsSessions"
@@ -1021,12 +1024,19 @@ expect = "counterexample"
 property = "NoSessionAfterStop"
 mutant_of = "noSessionAfterStopFixed"
 
+[[model.command]]
+name = "mutantAdmitClosedConn"
+constants = { Mutant = "\"admit_closed_conn\"" }
+expect = "counterexample"
+property = "NoSessionAfterStop"
+mutant_of = "noSessionAfterStopFixed"
+
 # Fixed finding F7: revocation closes the token's sessions.
 [[model.command]]
 name = "sessionLifetimeWithRevokeClosing"
 expect = "pass"
 property = "NoSessionAfterExecution"
-distinct_states = 122
+distinct_states = 1429
 
 [[model.command]]
 name = "mutantPreFixF7RevokeKeepsSessions"
@@ -1044,6 +1054,39 @@ property = "NoSessionAfterExecution"
 mutant_of = "sessionLifetimeWithRevokeClosing"
 
 [[model.command]]
+name = "noCircularWait"
+expect = "pass"
+property = "NoCircularWait"
+distinct_states = 1429
+
+[[model.command]]
+name = "mutantReverseLockOrder"
+constants = { Mutant = "\"reverse_lock_order\"" }
+expect = "counterexample"
+property = "NoCircularWait"
+mutant_of = "noCircularWait"
+
+[[model.command]]
+name = "serveLifecycleSafe"
+expect = "pass"
+property = "ServeLifecycleSafe"
+distinct_states = 1429
+
+[[model.command]]
+name = "mutantPublishIgnoresTornDown"
+constants = { Mutant = "\"publish_ignores_torndown\"" }
+expect = "counterexample"
+property = "ServeLifecycleSafe"
+mutant_of = "serveLifecycleSafe"
+
+[[model.command]]
+name = "mutantSkipServeGate"
+constants = { Mutant = "\"skip_serve_gate\"" }
+expect = "counterexample"
+property = "ServeLifecycleSafe"
+mutant_of = "serveLifecycleSafe"
+
+[[model.command]]
 name = "witnessAuth"
 expect = "counterexample"
 property = "WitnessNoAuth"
@@ -1053,6 +1096,18 @@ witness = true
 name = "witnessOverlap"
 expect = "counterexample"
 property = "WitnessNoOverlap"
+witness = true
+
+[[model.command]]
+name = "witnessHandshakeClose"
+expect = "counterexample"
+property = "WitnessNoHandshakeClose"
+witness = true
+
+[[model.command]]
+name = "witnessFailStart"
+expect = "counterexample"
+property = "WitnessNoFailStart"
 witness = true
 
 [[model]]
@@ -2543,8 +2598,8 @@ budget_source = "ci"
 name = "ConcurrentModuleEdits"
 tool = "tla"
 file = "formal/tla/ConcurrentModuleEdits.tla"
-budget_seconds = 621  # 1.5 x 414.0s CI max (3 dispatch runs)
-budget_source = "ci"
+budget_seconds = 1364
+budget_source = "local"
 calibration = """2026-09-25: TLC reproduces F8 on today's code in all four scenarios \
 (sync_add, update_add, update_remove, add_add_same), F9 (fetch_v1_v2), and F10 \
 (rollback_read); no hypothesised id was refuted. vendor_sync also fails: vendor \
@@ -2890,11 +2945,47 @@ property = "WitnessNotAllOk"
 witness = true
 distinct_states = 57
 
+[[model.command]]
+name = "agentEditProjectLock"
+constants = { Scenario = "\"agent_edit\"" }
+expect = "pass"
+property = "NoLostUpdate"
+dead_actions = ["Checkout", "CopyToCache", "RestoreRemove", "RestoreTruncate", "RestoreWrite", "VendorRemove", "VendorCopy"]
+distinct_states = 73
+
+[[model.command]]
+name = "mutantAgentNoLock"
+constants = { Scenario = "\"agent_edit\"", AdvisoryLock = "\"none\"" }
+expect = "counterexample"
+property = "NoLostUpdate"
+mutant_of = "agentEditProjectLock"
+
+[[model.command]]
+name = "mutantAgentSkipVerify"
+constants = { Scenario = "\"agent_edit\"", Mutant = "\"agent_skip_verify\"" }
+expect = "counterexample"
+property = "NoLostUpdate"
+mutant_of = "agentEditProjectLock"
+
+[[model.command]]
+name = "witnessAgentEditAllOk"
+constants = { Scenario = "\"agent_edit\"" }
+expect = "counterexample"
+property = "WitnessNotAllOk"
+witness = true
+
+[[trace]]
+name = "ConcurrentModuleEdits"
+package = "./internal/app/modulesync/"
+budget_seconds = 110
+budget_source = "local"
+constants = { Scenario = "\"trace\"", Projects = "{pA, pB}" }
+
 [[trace]]
 name = "HostCallbackToken"
 package = "./internal/sshserver/"
-budget_seconds = 164  # 1.5 x 109.0s CI max (3 dispatch runs)
-budget_source = "ci"
+budget_seconds = 379
+budget_source = "local"
 
 [[trace]]
 name = "LockIntegrity"
@@ -2902,3 +2993,379 @@ package = "./internal/app/modulesync/"
 budget_seconds = 532  # 1.5 x 354.6s CI max (3 dispatch runs)
 budget_source = "ci"
 constants = { LegacyLock = "TRUE" }
+
+[[model]]
+name = "PersistentContainer"
+tool = "tla"
+file = "formal/tla/PersistentContainer.tla"
+budget_seconds = 220
+budget_source = "local"
+calibration = """2026-11-30: models concurrent persistent container targeting across pre-lock \
+inspect, image preparation, CoordinateLifecycle lock, Create/ErrContainerNameConflict \
+re-inspect, managed spec-hash check, external CLI handling, and out-of-band disappearance."""
+
+[model.constants]
+Procs = "{p1, p2}"
+Mutant = "\"none\""
+
+[[model.command]]
+name = "externalNeverMutated"
+expect = "pass"
+property = "ExternalNeverMutated"
+distinct_states = 39484
+
+[[model.command]]
+name = "mutantOverwriteExternal"
+constants = { Mutant = "\"overwrite_external\"" }
+expect = "counterexample"
+property = "ExternalNeverMutated"
+mutant_of = "externalNeverMutated"
+
+[[model.command]]
+name = "mutantStartExternal"
+constants = { Mutant = "\"start_external\"" }
+expect = "counterexample"
+property = "ExternalNeverMutated"
+mutant_of = "externalNeverMutated"
+
+[[model.command]]
+name = "managedSpecMatchesOrFails"
+expect = "pass"
+property = "ManagedSpecMatchesOrFails"
+distinct_states = 39484
+
+[[model.command]]
+name = "mutantSkipSpecHash"
+constants = { Mutant = "\"skip_spec_hash\"" }
+expect = "counterexample"
+property = "ManagedSpecMatchesOrFails"
+mutant_of = "managedSpecMatchesOrFails"
+
+[[model.command]]
+name = "noCreateWithoutFlagOrImage"
+expect = "pass"
+property = "NoCreateWithoutFlagOrImage"
+distinct_states = 39484
+
+[[model.command]]
+name = "mutantCreateWithoutFlag"
+constants = { Mutant = "\"create_without_flag\"" }
+expect = "counterexample"
+property = "NoCreateWithoutFlagOrImage"
+mutant_of = "noCreateWithoutFlagOrImage"
+
+[[model.command]]
+name = "mutualExclusionInLifecycle"
+expect = "pass"
+property = "MutualExclusionInLifecycle"
+distinct_states = 39484
+
+[[model.command]]
+name = "mutantSkipLock"
+constants = { Mutant = "\"skip_lock\"" }
+expect = "counterexample"
+property = "MutualExclusionInLifecycle"
+mutant_of = "mutualExclusionInLifecycle"
+
+[[model.command]]
+name = "conflictReinspects"
+expect = "pass"
+property = "ConflictReinspects"
+distinct_states = 39484
+
+[[model.command]]
+name = "mutantSkipConflictReinspect"
+constants = { Mutant = "\"skip_conflict_reinspect\"" }
+expect = "counterexample"
+property = "ConflictReinspects"
+mutant_of = "conflictReinspects"
+
+[[model.command]]
+name = "witnessConflictReuse"
+expect = "counterexample"
+property = "WitnessNoConflictReuse"
+witness = true
+
+[[model.command]]
+name = "witnessExternalCLI"
+expect = "counterexample"
+property = "WitnessNoExternalCLI"
+witness = true
+
+[[model.command]]
+name = "witnessExternalRejected"
+expect = "counterexample"
+property = "WitnessNoExternalRejected"
+witness = true
+
+[[model.command]]
+name = "witnessDisappeared"
+expect = "counterexample"
+property = "WitnessNoDisappeared"
+witness = true
+
+[[trace]]
+name = "PersistentContainer"
+package = "./internal/runtime/"
+budget_seconds = 126
+budget_source = "local"
+
+[[model]]
+name = "TUIServerLifecycle"
+tool = "tla"
+file = "formal/tla/TUIServerLifecycle.tla"
+budget_seconds = 109
+budget_source = "local"
+calibration = """2026-11-30: models tuiserver.Server lifecycle coupled with tui.interactiveModel \
+overlays across Start/Stop/ServeError/handleTUI/doneMsg, keeping the Wave 0 races and \
+interactiveModel completion-stall regressions as explicit mutantPreFix* commands."""
+
+[model.constants]
+StopCallers = "{s1, s2}"
+HTTPCallers = "{h1, h2}"
+Mutant = "\"none\""
+
+[[model.command]]
+name = "noSendOnClosedRequestCh"
+expect = "pass"
+property = "NoSendOnClosedRequestCh"
+distinct_states = 1895
+
+[[model.command]]
+name = "mutantPreFixSendWithoutRLock"
+constants = { Mutant = "\"pre_fix_send_without_rlock\"" }
+expect = "counterexample"
+property = "NoSendOnClosedRequestCh"
+mutant_of = "noSendOnClosedRequestCh"
+
+[[model.command]]
+name = "mutantPreFixCloseBeforeDrain"
+constants = { Mutant = "\"pre_fix_close_before_drain\"" }
+expect = "counterexample"
+property = "NoSendOnClosedRequestCh"
+mutant_of = "noSendOnClosedRequestCh"
+
+[[model.command]]
+name = "noWaitGroupAddWaitRace"
+expect = "pass"
+property = "NoWaitGroupAddWaitRace"
+distinct_states = 1895
+
+[[model.command]]
+name = "mutantPreFixWGBeforeRunning"
+constants = { Mutant = "\"pre_fix_wg_before_running\"" }
+expect = "counterexample"
+property = "NoWaitGroupAddWaitRace"
+mutant_of = "noWaitGroupAddWaitRace"
+
+[[model.command]]
+name = "noLeakedListeners"
+expect = "pass"
+property = "NoLeakedListeners"
+distinct_states = 1895
+
+[[model.command]]
+name = "mutantPreFixLeakListener"
+constants = { Mutant = "\"pre_fix_leak_listener\"" }
+expect = "counterexample"
+property = "NoLeakedListeners"
+mutant_of = "noLeakedListeners"
+
+[[model.command]]
+name = "noStalledHTTPHandlerAfterCompleted"
+expect = "pass"
+property = "NoStalledHTTPHandlerAfterCompleted"
+distinct_states = 1895
+
+[[model.command]]
+name = "mutantPreFixDoneDropsRespCh"
+constants = { Mutant = "\"pre_fix_done_drops_respch\"" }
+expect = "counterexample"
+property = "NoStalledHTTPHandlerAfterCompleted"
+mutant_of = "noStalledHTTPHandlerAfterCompleted"
+
+[[model.command]]
+name = "mutantPreFixCompletedStallsTUI"
+constants = { Mutant = "\"pre_fix_completed_stalls_tui\"" }
+expect = "counterexample"
+property = "NoStalledHTTPHandlerAfterCompleted"
+mutant_of = "noStalledHTTPHandlerAfterCompleted"
+
+[[model.command]]
+name = "singleActiveRender"
+expect = "pass"
+property = "SingleActiveRender"
+distinct_states = 1895
+
+[[model.command]]
+name = "mutantSkipRenderMutex"
+constants = { Mutant = "\"skip_render_mutex\"" }
+expect = "counterexample"
+property = "SingleActiveRender"
+mutant_of = "singleActiveRender"
+
+[[model.command]]
+name = "witnessRunningTUI"
+expect = "counterexample"
+property = "WitnessNoRunningTUI"
+witness = true
+
+[[model.command]]
+name = "witnessCompleted"
+expect = "counterexample"
+property = "WitnessNoCompleted"
+witness = true
+
+[[model.command]]
+name = "witnessServeError"
+expect = "counterexample"
+property = "WitnessNoServeError"
+witness = true
+
+[[model.command]]
+name = "witnessDoubleStop"
+expect = "counterexample"
+property = "WitnessNoDoubleStop"
+witness = true
+
+[[trace]]
+name = "TUIServerLifecycle"
+package = "./internal/tuiserver/"
+budget_seconds = 74
+budget_source = "local"
+
+[[model]]
+name = "ACPClientLifecycle"
+tool = "tla"
+file = "formal/tla/ACPClientLifecycle.tla"
+budget_seconds = 96
+budget_source = "local"
+calibration = """2026-11-30: models internal/acpclient.RunPrompt, agentProcess.close, sendCancel, \
+and callbackClient fail-closed policy enforcement over initialize, session, prompt, cancel, \
+and subprocess reap paths."""
+
+[model.constants]
+Mutant = "\"none\""
+
+[[model.command]]
+name = "restrictivePolicyFailClosed"
+expect = "pass"
+property = "RestrictivePolicyFailClosed"
+distinct_states = 1392
+
+[[model.command]]
+name = "mutantAllowPermissionByDefault"
+constants = { Mutant = "\"allow_permission_by_default\"" }
+expect = "counterexample"
+property = "RestrictivePolicyFailClosed"
+mutant_of = "restrictivePolicyFailClosed"
+
+[[model.command]]
+name = "mutantAllowFSByDefault"
+constants = { Mutant = "\"allow_fs_by_default\"" }
+expect = "counterexample"
+property = "RestrictivePolicyFailClosed"
+mutant_of = "restrictivePolicyFailClosed"
+
+[[model.command]]
+name = "mutantAllowTerminalByDefault"
+constants = { Mutant = "\"allow_terminal_by_default\"" }
+expect = "counterexample"
+property = "RestrictivePolicyFailClosed"
+mutant_of = "restrictivePolicyFailClosed"
+
+[[model.command]]
+name = "mutantAllowElicitation"
+constants = { Mutant = "\"allow_elicitation\"" }
+expect = "counterexample"
+property = "RestrictivePolicyFailClosed"
+mutant_of = "restrictivePolicyFailClosed"
+
+[[model.command]]
+name = "cleanProcessShutdown"
+expect = "pass"
+property = "CleanProcessShutdown"
+distinct_states = 1392
+
+[[model.command]]
+name = "mutantSkipCloseOnError"
+constants = { Mutant = "\"skip_close_on_error\"" }
+expect = "counterexample"
+property = "CleanProcessShutdown"
+mutant_of = "cleanProcessShutdown"
+
+[[model.command]]
+name = "mutantSkipCancelOnTimeout"
+constants = { Mutant = "\"skip_cancel_on_timeout\"" }
+expect = "counterexample"
+property = "CleanProcessShutdown"
+mutant_of = "cleanProcessShutdown"
+
+[[model.command]]
+name = "cancellationForwardsCancel"
+expect = "pass"
+property = "CancellationForwardsCancel"
+distinct_states = 1392
+
+[[model.command]]
+name = "mutantSkipSendCancel"
+constants = { Mutant = "\"skip_send_cancel\"" }
+expect = "counterexample"
+property = "CancellationForwardsCancel"
+mutant_of = "cancellationForwardsCancel"
+
+[[model.command]]
+name = "terminalCapabilityMatchesPolicy"
+expect = "pass"
+property = "TerminalCapabilityMatchesPolicy"
+distinct_states = 1392
+
+[[model.command]]
+name = "mutantAdvertiseTerminalWhenNil"
+constants = { Mutant = "\"advertise_terminal_when_nil\"" }
+expect = "counterexample"
+property = "TerminalCapabilityMatchesPolicy"
+mutant_of = "terminalCapabilityMatchesPolicy"
+
+[[model.command]]
+name = "closeSessionOnlyIfSupported"
+expect = "pass"
+property = "CloseSessionOnlyIfSupported"
+distinct_states = 1392
+
+[[model.command]]
+name = "mutantAlwaysCloseSession"
+constants = { Mutant = "\"always_close_session\"" }
+expect = "counterexample"
+property = "CloseSessionOnlyIfSupported"
+mutant_of = "closeSessionOnlyIfSupported"
+
+[[model.command]]
+name = "witnessSuccess"
+expect = "counterexample"
+property = "WitnessNoSuccess"
+witness = true
+
+[[model.command]]
+name = "witnessCancel"
+expect = "counterexample"
+property = "WitnessNoCancel"
+witness = true
+
+[[model.command]]
+name = "witnessShutdownTimeout"
+expect = "counterexample"
+property = "WitnessNoShutdownTimeout"
+witness = true
+
+[[model.command]]
+name = "witnessCloseSession"
+expect = "counterexample"
+property = "WitnessNoCloseSession"
+witness = true
+
+[[trace]]
+name = "ACPClientLifecycle"
+package = "./internal/acpclient/"
+budget_seconds = 64
+budget_source = "local"

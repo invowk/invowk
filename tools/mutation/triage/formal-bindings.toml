@@ -9389,38 +9389,6 @@ added = '''
 '''
 
 [[survivor]]
-id = "e4fcd179607e25af99f7eedc17d3430c"
-file = "internal/sshserver/server_conns.go"
-symbol = "Server.closeAcceptedConns"
-model = "HostCallbackToken"
-element = "Stop"
-class = "abstraction"
-reason = "the closing of every accepted connection inside teardown; acceptClosed flag persistence is abstracted into server = \"stopped\"; the listener close, the library Close and the bounded wait for connection handling (Server.teardown, Server.waitConns) are checked by the lifecycle tests, not by this row"
-follow_up = ""
-removed = '''
-	s.acceptClosed = true
-'''
-added = '''
-	s.acceptClosed = false
-'''
-
-[[survivor]]
-id = "202dc27cda135bb94419f319a750b242"
-file = "internal/sshserver/server_conns.go"
-symbol = "Server.closeAcceptedConns"
-model = "HostCallbackToken"
-element = "Stop"
-class = "abstraction"
-reason = "the closing of every accepted connection inside teardown; acceptClosed flag persistence is abstracted into server = \"stopped\"; the listener close, the library Close and the bounded wait for connection handling (Server.teardown, Server.waitConns) are checked by the lifecycle tests, not by this row"
-follow_up = ""
-removed = '''
-	s.acceptClosed = true
-'''
-added = '''
-	_ = s.acceptClosed
-'''
-
-[[survivor]]
 id = "b5f65a578309ca5715ed731c29bb8126"
 file = "internal/sshserver/server_lifecycle.go"
 symbol = "Server.Stop"
@@ -17388,6 +17356,5933 @@ removed = '''
 '''
 added = '''
 			return &InvalidBindPlanError{}
+'''
+
+[[closed]]
+id = "e8917ea8f825eb2609b045e08fe33073"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "e9b4f008ee7be8c068a557d88d7cad43"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "eb09c2dfb3e5934aeaebce1890d0e89d"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "db099bbd6baad66180eef2c08a8863d4"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "c11d7b831c4e90d6b1f4fb6324510361"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "d08903a41bc58b2cde3e466f808d1573"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "a3c918489613b2e151c69a70d35e5d1d"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "e97aa768b512edf4a381609ff7414452"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "5bbe206267301f4b8c496b569543f117"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "e08a8d55c3fd39a2129727f23a839863"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "9b3e9edfa56202eec1830814cc84ec50"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "324be4fe2a178ea1a57eed2a50b4243a"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "4bdb22abe70d5041e47cb279d7498a36"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "09c6ee89f2171343e105b0ee742e4da6"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "8386b0cdd3d70d806d141e110916c339"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "9a29fa35c1a422532f476846e14dc365"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "8919ef2d6a44e791252a857b12695ec5"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "053043d1979988b25c192564f4298abc"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "d026d3e81206595614bfbda81439bee0"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "035a4495d0ad7bf55beb7910163c746c"
+model = "Serverbase"
+
+[[closed]]
+id = "055592d8fb48880e3cec2f0f21679428"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "102f2579ed371df61b3c6e42092dffe6"
+model = "Serverbase"
+
+[[closed]]
+id = "198325605fd29a58402e4aa2a1b59c7f"
+model = "LockIntegrity"
+
+[[closed]]
+id = "1f09fe6b7d164358b6e9924802a9af28"
+model = "HostCallbackToken"
+
+[[closed]]
+id = "1f1be72781b132d18a6f35b6a077ca53"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "22860a41568e79a41049b0b9b502ea17"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "2b2788833f74f82180c0f25054e6414e"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "3112938aeab6d1eb0a0a4b90093ff80c"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "311fe584491ca9a43df8be2e326c6241"
+model = "VirtualPathHarness"
+
+[[closed]]
+id = "3162498bd99c172c62faf5dee2695f05"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "31687863358bee2bcacc7fd033e1ea8a"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "37bda3cb0baf5690e9485bf9259f40ae"
+model = "ScopeConstruction"
+
+[[closed]]
+id = "4279b1962e09d21b0ce2386824c21185"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "4358f1a88f1ec59e8ed1fba4e7ae89fa"
+model = "ConcurrentModuleEdits"
+
+[[closed]]
+id = "467c1b558e55cfd9176e46aeb3fc9a72"
+model = "ScopeConstruction"
+
+[[closed]]
+id = "477da8bf838a783193e108dab0e51ce0"
+model = "ScopeConstruction"
+
+[[closed]]
+id = "47e801025a9b259e45a55abe81b20480"
+model = "ScopeConstruction"
+
+[[closed]]
+id = "4d53ee350e3460add6bab269d30e78d9"
+model = "ScopeConstruction"
+
+[[closed]]
+id = "4e5a4cc3ebaeaca5965757564686a1c6"
+model = "LockIntegrity"
+
+[[closed]]
+id = "568961e31106744874f64c25198db80f"
+model = "HostCallbackToken"
+
+[[closed]]
+id = "5e9dd8d997c290fe9c2116a6775cbf43"
+model = "ScopeConstruction"
+
+[[closed]]
+id = "62db1d9255a1a38bbd630d0bb270e825"
+model = "ScopeConstruction"
+
+[[closed]]
+id = "68f9f909a90ede96afe185d002f2e181"
+model = "ScopeConstruction"
+
+[[closed]]
+id = "6949de92feccf28597edf3bc91e25980"
+model = "ScopeConstruction"
+
+[[closed]]
+id = "75948bea9e78ed21527fc2256b32757b"
+model = "ScopeConstruction"
+
+[[closed]]
+id = "7cc2090c263feda49ffb36a8e9276574"
+model = "Serverbase"
+
+[[closed]]
+id = "818a97aa16a5f2c663ff0af7e73dd31c"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "91caf9b72118414c884a2579ce0fedf2"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "91f34306a44186711686f9d65f6e955a"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "92f73cbef747933fdc21ae330b661ab7"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "95f7831e58a19adfc4df83025eb0a78a"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "9bb48ed533fcebcf055b123e649f41b0"
+model = "Serverbase"
+
+[[closed]]
+id = "9beb0f9a5f0939b4b70e559dd8ed9e9d"
+model = "AtomicWrite"
+
+[[closed]]
+id = "9dc28ac2a0ec2cf219d6fa5cd8af3a90"
+model = "Serverbase"
+
+[[closed]]
+id = "a2232fc09f7a16a88f372712c27cc887"
+model = "ScopeConstruction"
+
+[[closed]]
+id = "a24cf826f01bf32fce3718e67e74d151"
+model = "ScopeConstruction"
+
+[[closed]]
+id = "a599f316d03037342e1bf7589afcfac8"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "a868872863e2850ee3eca2c336357194"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "a9b89d75e91e6b1a5600e1b2316a1b6b"
+model = "Serverbase"
+
+[[closed]]
+id = "b4981b500368cef0321c2cb09353858c"
+model = "HostCallbackToken"
+
+[[closed]]
+id = "b4b146a45a548b648ea0d64fab7ba78d"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "b5880e7045570180d24594779fc7068b"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "b9776d5178183d31baa03d2f21bb0ca9"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "bc0fa89534de3881805c1195c35d7da6"
+model = "AtomicWrite"
+
+[[closed]]
+id = "c686ba6ad4651eba4c44fd6237351609"
+model = "AtomicWrite"
+
+[[closed]]
+id = "d993ddb176bd9d7b750e54d4322206f3"
+model = "Serverbase"
+
+[[closed]]
+id = "ded3e05453c085499f1dfeef47bd7fb2"
+model = "ScopeConstruction"
+
+[[closed]]
+id = "e420c5878474235b476a71eca4c9f468"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "e5c9979e40913a5114cd855ff51ae787"
+model = "ModulePathContainment"
+
+[[closed]]
+id = "ea8d8d18e4ba5efa5e75af5a0fcc5cc0"
+model = "Serverbase"
+
+[[closed]]
+id = "f454f2d571cb2ca6829c1ac03f873431"
+model = "Serverbase"
+
+[[closed]]
+id = "f54b45c40ca3f01015ab7a873752f013"
+model = "Serverbase"
+
+[[survivor]]
+id = "1100b173144561e6be12a337505ceebf"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.publish"
+model = "HostCallbackToken"
+element = "Publish"
+class = "abstraction"
+reason = "defer unlock timing, gate field storage, and error return on stop race are outside the model"
+follow_up = ""
+removed = '''
+	defer s.srvMu.Unlock()
+'''
+added = '''
+	s.srvMu.Unlock()
+'''
+
+[[survivor]]
+id = "060ba466896450bfa8460186ff6827a7"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.publish"
+model = "HostCallbackToken"
+element = "Publish"
+class = "abstraction"
+reason = "defer unlock timing, gate field storage, and error return on stop race are outside the model"
+follow_up = ""
+removed = '''
+	s.gate = gate
+'''
+added = '''
+	_, _ = s.gate, gate
+'''
+
+[[survivor]]
+id = "7de42f3236454177a52d82355035bf3c"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.failStart"
+model = "HostCallbackToken"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, logging, recorded-error check, and teardown error handling are outside the model"
+follow_up = ""
+removed = '''
+		cause = errStoppedDuringStartup
+'''
+added = '''
+		_, _ = cause, errStoppedDuringStartup
+'''
+
+[[survivor]]
+id = "68472564bb80be76a66f0371fe107506"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.failStart"
+model = "HostCallbackToken"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, logging, recorded-error check, and teardown error handling are outside the model"
+follow_up = ""
+removed = '''
+	if err := s.teardown(context.WithoutCancel(ctx)); err != nil {
+'''
+added = '''
+	if err := s.teardown(context.WithoutCancel(ctx)); err == nil {
+'''
+
+[[survivor]]
+id = "8affae8e9ce5d9d9c34c42488abc7925"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.failStart"
+model = "HostCallbackToken"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, logging, recorded-error check, and teardown error handling are outside the model"
+follow_up = ""
+removed = '''
+	if err := s.teardown(context.WithoutCancel(ctx)); err != nil {
+'''
+added = '''
+	if err := s.teardown(context.WithoutCancel(ctx)); false {
+'''
+
+[[survivor]]
+id = "b96e4082d90648cff4d2d4de35a71aaa"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.failStart"
+model = "HostCallbackToken"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, logging, recorded-error check, and teardown error handling are outside the model"
+follow_up = ""
+removed = '''
+		s.logger.Error("teardown after failed start", "error", err)
+'''
+added = '''
+		_, _ = s.logger.Error, err
+'''
+
+[[survivor]]
+id = "5b2ef317136f4114aa908b3683431664"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.failStart"
+model = "HostCallbackToken"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, logging, recorded-error check, and teardown error handling are outside the model"
+follow_up = ""
+removed = '''
+	if recorded != nil {
+'''
+added = '''
+	if false {
+'''
+
+[[survivor]]
+id = "c8c526010535a78c3b05f78ba10e1cb1"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.failStart"
+model = "HostCallbackToken"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, logging, recorded-error check, and teardown error handling are outside the model"
+follow_up = ""
+removed = '''
+	if recorded != nil {
+'''
+added = '''
+	if recorded == nil {
+'''
+
+[[survivor]]
+id = "8c6d923cb163e55850d65f5e7a629944"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.failStart"
+model = "HostCallbackToken"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, logging, recorded-error check, and teardown error handling are outside the model"
+follow_up = ""
+removed = '''
+		return recorded
+'''
+added = '''
+		_ = recorded
+'''
+
+[[survivor]]
+id = "8b86cec01d6761122ca98d7ea6fe1f40"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.failStart"
+model = "HostCallbackToken"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, logging, recorded-error check, and teardown error handling are outside the model"
+follow_up = ""
+removed = '''
+		return cause
+'''
+added = '''
+		_ = cause
+'''
+
+[[survivor]]
+id = "fb353e78b011f315f76ce17a1ba91811"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.failStart"
+model = "HostCallbackToken"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, logging, recorded-error check, and teardown error handling are outside the model"
+follow_up = ""
+removed = '''
+		return cause
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "07d0e1436925a51d576e750b96e232e8"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.failStart"
+model = "HostCallbackToken"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, logging, recorded-error check, and teardown error handling are outside the model"
+follow_up = ""
+removed = '''
+	return fmt.Errorf("%w: %w", errStoppedDuringStartup, cause)
+'''
+added = '''
+	return nil
+'''
+
+[[survivor]]
+id = "6cfe51dfd01bf19791e8d9e6ce209fcc"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.failStart"
+model = "HostCallbackToken"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, logging, recorded-error check, and teardown error handling are outside the model"
+follow_up = ""
+removed = '''
+	return fmt.Errorf("%w: %w", errStoppedDuringStartup, cause)
+'''
+added = '''
+	return fmt.Errorf("%v: %w", errStoppedDuringStartup, cause)
+'''
+
+[[survivor]]
+id = "99ee6b06fd2697d94f6b0147bc14cc58"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.failStart"
+model = "HostCallbackToken"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, logging, recorded-error check, and teardown error handling are outside the model"
+follow_up = ""
+removed = '''
+	return fmt.Errorf("%w: %w", errStoppedDuringStartup, cause)
+'''
+added = '''
+	return fmt.Errorf("%w: %v", errStoppedDuringStartup, cause)
+'''
+
+[[survivor]]
+id = "61080795d350dc3a86bf50c44e7c2487"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.teardown"
+model = "HostCallbackToken"
+element = "TeardownGate"
+class = "abstraction"
+reason = "field clearing, logging, and closed-conn error filtering are outside the model"
+follow_up = ""
+removed = '''
+		s.srvMu.Unlock()
+'''
+added = '''
+		_ = s.srvMu.Unlock
+'''
+
+[[survivor]]
+id = "66d9add3ee1df13dc223a45f862fbb52"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.teardown"
+model = "HostCallbackToken"
+element = "TeardownGate"
+class = "abstraction"
+reason = "field clearing, logging, and closed-conn error filtering are outside the model"
+follow_up = ""
+removed = '''
+		s.srvMu.Unlock()
+		return nil
+'''
+added = '''
+		_ = s.srvMu.Unlock
+
+'''
+
+[[survivor]]
+id = "04b339c766065c2cee71447a0438242f"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.teardown"
+model = "HostCallbackToken"
+element = "TeardownGate"
+class = "abstraction"
+reason = "field clearing, logging, and closed-conn error filtering are outside the model"
+follow_up = ""
+removed = '''
+	s.listener = nil
+'''
+added = '''
+	_ = s.listener
+'''
+
+[[survivor]]
+id = "aca1bc33e551b522ea8180980681319f"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.teardown"
+model = "HostCallbackToken"
+element = "TeardownGate"
+class = "abstraction"
+reason = "field clearing, logging, and closed-conn error filtering are outside the model"
+follow_up = ""
+removed = '''
+	s.gate = nil
+'''
+added = '''
+	_ = s.gate
+'''
+
+[[survivor]]
+id = "d7e6f9e54422e68364c3bfaa8d75d077"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.teardown"
+model = "HostCallbackToken"
+element = "TeardownGate"
+class = "abstraction"
+reason = "field clearing, logging, and closed-conn error filtering are outside the model"
+follow_up = ""
+removed = '''
+		s.logger.Error("serve loop did not start before the shutdown timeout; skipping graceful shutdown")
+'''
+added = '''
+		_ = s.logger.Error
+'''
+
+[[survivor]]
+id = "1e0e508995067ffbf13cc69c062b657d"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.teardown"
+model = "HostCallbackToken"
+element = "TeardownGate"
+class = "abstraction"
+reason = "field clearing, logging, and closed-conn error filtering are outside the model"
+follow_up = ""
+removed = '''
+		s.logger.Error("shutdown error", "error", closeErr)
+'''
+added = '''
+		_, _ = s.logger.Error, closeErr
+'''
+
+[[survivor]]
+id = "23c775f2dabbf37e3423c0056154ca27"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.teardown"
+model = "HostCallbackToken"
+element = "TeardownGate"
+class = "abstraction"
+reason = "field clearing, logging, and closed-conn error filtering are outside the model"
+follow_up = ""
+removed = '''
+		s.logger.Error("shutdown error", "error", closeErr)
+		return closeErr
+'''
+added = '''
+		_, _, _ = s.logger.Error, closeErr, closeErr
+
+'''
+
+[[survivor]]
+id = "b55f4a86ffe8b4023c05f8e267b3bb80"
+file = "internal/sshserver/server_lifecycle.go"
+symbol = "Server.teardown"
+model = "HostCallbackToken"
+element = "TeardownGate"
+class = "abstraction"
+reason = "field clearing, logging, and closed-conn error filtering are outside the model"
+follow_up = ""
+removed = '''
+		return closeErr
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "f101b7fa179114bdd23a67272ec24796"
+file = "internal/acpclient/client.go"
+symbol = "RunPrompt"
+model = "ACPClientLifecycle"
+element = "RunPrompt"
+class = "abstraction"
+reason = "stdio pipe, input validation errors, and JSON-RPC framing abstracted to phase transitions"
+follow_up = ""
+removed = '''
+	if validateErr := opts.Validate(); validateErr != nil {
+'''
+added = '''
+	if validateErr := opts.Validate(); false {
+'''
+
+[[survivor]]
+id = "bf4b1f03d788128f9a9965627eff0a70"
+file = "internal/acpclient/client.go"
+symbol = "RunPrompt"
+model = "ACPClientLifecycle"
+element = "RunPrompt"
+class = "abstraction"
+reason = "stdio pipe, input validation errors, and JSON-RPC framing abstracted to phase transitions"
+follow_up = ""
+removed = '''
+		return Result{}, validateErr
+'''
+added = '''
+		_ = validateErr
+'''
+
+[[survivor]]
+id = "d05dc3d87ce99677c8c97d9791453df2"
+file = "internal/acpclient/client.go"
+symbol = "RunPrompt"
+model = "ACPClientLifecycle"
+element = "RunPrompt"
+class = "abstraction"
+reason = "stdio pipe, input validation errors, and JSON-RPC framing abstracted to phase transitions"
+follow_up = ""
+removed = '''
+	if validateErr := prompt.Validate(); validateErr != nil {
+'''
+added = '''
+	if validateErr := prompt.Validate(); false {
+'''
+
+[[survivor]]
+id = "eda5cb32d6ffa8b6b3487ec15d98957b"
+file = "internal/acpclient/client.go"
+symbol = "startAgent"
+model = "ACPClientLifecycle"
+element = "StartAgent"
+class = "abstraction"
+reason = "OS exec command setup, workdir/WaitDelay, stderr MultiWriter, and start failure cleanup abstracted to processRunning and wait channel"
+follow_up = ""
+removed = '''
+	cmd.Dir = opts.WorkDir.String()
+'''
+added = '''
+	_, _ = cmd.Dir, opts.WorkDir.String
+'''
+
+[[survivor]]
+id = "8494b2c3337b9076c6f2608c0bcc9d5a"
+file = "internal/acpclient/client.go"
+symbol = "startAgent"
+model = "ACPClientLifecycle"
+element = "StartAgent"
+class = "abstraction"
+reason = "OS exec command setup, workdir/WaitDelay, stderr MultiWriter, and start failure cleanup abstracted to processRunning and wait channel"
+follow_up = ""
+removed = '''
+	cmd.WaitDelay = opts.ShutdownDuration()
+'''
+added = '''
+	_, _ = cmd.WaitDelay, opts.ShutdownDuration
+'''
+
+[[survivor]]
+id = "bf0f1b1ba95042ff0cca32ec3f35a5eb"
+file = "internal/acpclient/client.go"
+symbol = "startAgent"
+model = "ACPClientLifecycle"
+element = "StartAgent"
+class = "abstraction"
+reason = "OS exec command setup, workdir/WaitDelay, stderr MultiWriter, and start failure cleanup abstracted to processRunning and wait channel"
+follow_up = ""
+removed = '''
+	if opts.Stderr != nil {
+'''
+added = '''
+	if opts.Stderr == nil {
+'''
+
+[[survivor]]
+id = "963fa81f129234936b2fac18fca142ee"
+file = "internal/acpclient/client.go"
+symbol = "startAgent"
+model = "ACPClientLifecycle"
+element = "StartAgent"
+class = "abstraction"
+reason = "OS exec command setup, workdir/WaitDelay, stderr MultiWriter, and start failure cleanup abstracted to processRunning and wait channel"
+follow_up = ""
+removed = '''
+		cmd.Stderr = io.MultiWriter(stderr, opts.Stderr)
+'''
+added = '''
+		_, _, _, _ = cmd.Stderr, io.MultiWriter, stderr, opts.Stderr
+'''
+
+[[survivor]]
+id = "3019e131e9b97c6bf7cbb02ef899e3fc"
+file = "internal/acpclient/client.go"
+symbol = "startAgent"
+model = "ACPClientLifecycle"
+element = "StartAgent"
+class = "abstraction"
+reason = "OS exec command setup, workdir/WaitDelay, stderr MultiWriter, and start failure cleanup abstracted to processRunning and wait channel"
+follow_up = ""
+removed = '''
+		cmd.Stderr = stderr
+'''
+added = '''
+		_, _ = cmd.Stderr, stderr
+'''
+
+[[survivor]]
+id = "88c265969f4f7bd249186648ed0b468c"
+file = "internal/acpclient/client.go"
+symbol = "startAgent"
+model = "ACPClientLifecycle"
+element = "StartAgent"
+class = "abstraction"
+reason = "OS exec command setup, workdir/WaitDelay, stderr MultiWriter, and start failure cleanup abstracted to processRunning and wait channel"
+follow_up = ""
+removed = '''
+	if err != nil {
+'''
+added = '''
+	if false {
+'''
+
+[[survivor]]
+id = "41faeee37d1479d49168e69ecea366ba"
+file = "internal/acpclient/client.go"
+symbol = "startAgent"
+model = "ACPClientLifecycle"
+element = "StartAgent"
+class = "abstraction"
+reason = "OS exec command setup, workdir/WaitDelay, stderr MultiWriter, and start failure cleanup abstracted to processRunning and wait channel"
+follow_up = ""
+removed = '''
+		cancelProcess()
+		return nil, nil, stderr, newOperationError(operationStart, ErrAgentProcess, err, stderr.String())
+'''
+added = '''
+		_, _, _, _, _ = cancelProcess, stderr, ErrAgentProcess, err, stderr.String
+
+'''
+
+[[survivor]]
+id = "e4ec4c2be4d6d9843c97260e6ce141d8"
+file = "internal/acpclient/client.go"
+symbol = "startAgent"
+model = "ACPClientLifecycle"
+element = "StartAgent"
+class = "abstraction"
+reason = "OS exec command setup, workdir/WaitDelay, stderr MultiWriter, and start failure cleanup abstracted to processRunning and wait channel"
+follow_up = ""
+removed = '''
+		cancelProcess()
+'''
+added = '''
+		_ = cancelProcess
+'''
+
+[[survivor]]
+id = "708b292e8b3a2af7054b57463d5b41da"
+file = "internal/acpclient/client.go"
+symbol = "startAgent"
+model = "ACPClientLifecycle"
+element = "StartAgent"
+class = "abstraction"
+reason = "OS exec command setup, workdir/WaitDelay, stderr MultiWriter, and start failure cleanup abstracted to processRunning and wait channel"
+follow_up = ""
+removed = '''
+		return nil, nil, stderr, newOperationError(operationStart, ErrAgentProcess, err, stderr.String())
+'''
+added = '''
+		return nil, nil, nil, newOperationError(operationStart, ErrAgentProcess, err, stderr.String())
+'''
+
+[[survivor]]
+id = "c55f5d58d79cde153f1211c0d8721205"
+file = "internal/acpclient/client.go"
+symbol = "startAgent"
+model = "ACPClientLifecycle"
+element = "StartAgent"
+class = "abstraction"
+reason = "OS exec command setup, workdir/WaitDelay, stderr MultiWriter, and start failure cleanup abstracted to processRunning and wait channel"
+follow_up = ""
+removed = '''
+		return nil, nil, stderr, newOperationError(operationStart, ErrAgentProcess, err, stderr.String())
+'''
+added = '''
+		return nil, nil, stderr, nil
+'''
+
+[[survivor]]
+id = "182f01b98d9760f650e527593b03ee55"
+file = "internal/acpclient/client.go"
+symbol = "startAgent"
+model = "ACPClientLifecycle"
+element = "StartAgent"
+class = "abstraction"
+reason = "OS exec command setup, workdir/WaitDelay, stderr MultiWriter, and start failure cleanup abstracted to processRunning and wait channel"
+follow_up = ""
+removed = '''
+	wait := make(chan error, 1)
+'''
+added = '''
+	wait := make(chan error, 0)
+'''
+
+[[survivor]]
+id = "a39716a4d9df9ccac87e6e612323cbf5"
+file = "internal/acpclient/client.go"
+symbol = "startAgent"
+model = "ACPClientLifecycle"
+element = "StartAgent"
+class = "equivalent"
+reason = "buffered chan capacity 2 equals capacity 1 for a single Wait send"
+follow_up = ""
+removed = '''
+	wait := make(chan error, 1)
+'''
+added = '''
+	wait := make(chan error, 2)
+'''
+
+[[survivor]]
+id = "8750fdeab25468c9f3732ff0925ad9e4"
+file = "internal/acpclient/client.go"
+symbol = "startAgent"
+model = "ACPClientLifecycle"
+element = "StartAgent"
+class = "abstraction"
+reason = "OS exec command setup, workdir/WaitDelay, stderr MultiWriter, and start failure cleanup abstracted to processRunning and wait channel"
+follow_up = ""
+removed = '''
+	}, stdout, stderr, nil
+'''
+added = '''
+	}, stdout, nil, nil
+'''
+
+[[survivor]]
+id = "98eefea046b0cb01fc070880c3d5a89b"
+file = "internal/acpclient/client.go"
+symbol = "sendCancel"
+model = "ACPClientLifecycle"
+element = "SendCancel"
+class = "abstraction"
+reason = "nil context fallback, cancelNotifyTimeout, cancelDrainTimeout, and error wrapping abstracted to cancelSent"
+follow_up = ""
+removed = '''
+	if ctx == nil {
+'''
+added = '''
+	if ctx != nil {
+'''
+
+[[survivor]]
+id = "b1ffbb29ce142137c8f53d85abb38b16"
+file = "internal/acpclient/client.go"
+symbol = "sendCancel"
+model = "ACPClientLifecycle"
+element = "SendCancel"
+class = "abstraction"
+reason = "nil context fallback, cancelNotifyTimeout, cancelDrainTimeout, and error wrapping abstracted to cancelSent"
+follow_up = ""
+removed = '''
+		ctx = context.Background() //nolint:contextcheck // nil context is a boundary fallback for legacy callers.
+'''
+added = '''
+		_, _ = ctx, context.Background //nolint:contextcheck // nil context is a boundary fallback for legacy callers.
+'''
+
+[[survivor]]
+id = "2ae781c4b3d6ab98cef8f3db30ebc4ff"
+file = "internal/acpclient/client.go"
+symbol = "sendCancel"
+model = "ACPClientLifecycle"
+element = "SendCancel"
+class = "abstraction"
+reason = "nil context fallback, cancelNotifyTimeout, cancelDrainTimeout, and error wrapping abstracted to cancelSent"
+follow_up = ""
+removed = '''
+	defer cancel()
+'''
+added = '''
+	cancel()
+'''
+
+[[survivor]]
+id = "19ed41431c9edcbcc7d90f305064b8dc"
+file = "internal/acpclient/client.go"
+symbol = "sendCancel"
+model = "ACPClientLifecycle"
+element = "SendCancel"
+class = "abstraction"
+reason = "nil context fallback, cancelNotifyTimeout, cancelDrainTimeout, and error wrapping abstracted to cancelSent"
+follow_up = ""
+removed = '''
+	err := conn.Cancel(cancelCtx, acp.CancelNotification{SessionId: sessionID})
+'''
+added = '''
+	err := conn.Cancel(cancelCtx, acp.CancelNotification{})
+'''
+
+[[survivor]]
+id = "8cf63dc1ac53b49724fb35cd7efcb8c5"
+file = "internal/acpclient/client.go"
+symbol = "sendCancel"
+model = "ACPClientLifecycle"
+element = "SendCancel"
+class = "abstraction"
+reason = "nil context fallback, cancelNotifyTimeout, cancelDrainTimeout, and error wrapping abstracted to cancelSent"
+follow_up = ""
+removed = '''
+	case <-conn.Done():
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "8c30222a09309d091932784b1bbae80b"
+file = "internal/acpclient/client.go"
+symbol = "sendCancel"
+model = "ACPClientLifecycle"
+element = "SendCancel"
+class = "abstraction"
+reason = "nil context fallback, cancelNotifyTimeout, cancelDrainTimeout, and error wrapping abstracted to cancelSent"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("send ACP cancel notification: %w", err)
+'''
+added = '''
+		return fmt.Errorf("send ACP cancel notification: %v", err)
+'''
+
+[[survivor]]
+id = "e9105cd4269a15f0b574f485498b79ab"
+file = "internal/acpclient/client.go"
+symbol = "sendCancel"
+model = "ACPClientLifecycle"
+element = "SendCancel"
+class = "abstraction"
+reason = "nil context fallback, cancelNotifyTimeout, cancelDrainTimeout, and error wrapping abstracted to cancelSent"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("send ACP cancel notification: %w", err)
+'''
+added = '''
+		_, _ = fmt.Errorf, err
+'''
+
+[[survivor]]
+id = "ff79ddf4a84be8ce79d44ba3686d93ee"
+file = "internal/acpclient/client.go"
+symbol = "sendCancel"
+model = "ACPClientLifecycle"
+element = "SendCancel"
+class = "abstraction"
+reason = "nil context fallback, cancelNotifyTimeout, cancelDrainTimeout, and error wrapping abstracted to cancelSent"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("send ACP cancel notification: %w", err)
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "b8f9d7490f1126b952d6e5149619b9ce"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.RequestPermission"
+model = "ACPClientLifecycle"
+element = "CallbackPerm"
+class = "abstraction"
+reason = "parameter/outcome validation, context forwarding, DTO conversion, and error wrapping abstracted to callbackOutcome"
+follow_up = ""
+removed = '''
+	if err := params.Validate(); err != nil {
+'''
+added = '''
+	if err := params.Validate(); false {
+'''
+
+[[survivor]]
+id = "2a4917313792b062530660677ce961fd"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.RequestPermission"
+model = "ACPClientLifecycle"
+element = "CallbackPerm"
+class = "abstraction"
+reason = "parameter/outcome validation, context forwarding, DTO conversion, and error wrapping abstracted to callbackOutcome"
+follow_up = ""
+removed = '''
+		return acp.RequestPermissionResponse{}, newOperationError(operationRequestPermission, ErrACPProtocol, err, "")
+'''
+added = '''
+		_, _, _ = acp.RequestPermissionResponse{}, ErrACPProtocol, err
+'''
+
+[[survivor]]
+id = "7641dd926fbf0e4c10ee077a06687bd3"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.RequestPermission"
+model = "ACPClientLifecycle"
+element = "CallbackPerm"
+class = "abstraction"
+reason = "parameter/outcome validation, context forwarding, DTO conversion, and error wrapping abstracted to callbackOutcome"
+follow_up = ""
+removed = '''
+		return acp.RequestPermissionResponse{}, newOperationError(operationRequestPermission, ErrACPProtocol, err, "")
+'''
+added = '''
+		return acp.RequestPermissionResponse{}, nil
+'''
+
+[[survivor]]
+id = "6bc758004f7fde0737b4c55b4e9009c8"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.RequestPermission"
+model = "ACPClientLifecycle"
+element = "CallbackPerm"
+class = "abstraction"
+reason = "parameter/outcome validation, context forwarding, DTO conversion, and error wrapping abstracted to callbackOutcome"
+follow_up = ""
+removed = '''
+		return acp.RequestPermissionResponse{}, err
+'''
+added = '''
+		_, _ = acp.RequestPermissionResponse{}, err
+'''
+
+[[survivor]]
+id = "b9fc94d1ba70288c743395aed6913359"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.RequestPermission"
+model = "ACPClientLifecycle"
+element = "CallbackPerm"
+class = "abstraction"
+reason = "parameter/outcome validation, context forwarding, DTO conversion, and error wrapping abstracted to callbackOutcome"
+follow_up = ""
+removed = '''
+		return acp.RequestPermissionResponse{}, err
+'''
+added = '''
+		return acp.RequestPermissionResponse{}, nil
+'''
+
+[[survivor]]
+id = "85f2d1185733de3da6a2a94884af215b"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.RequestPermission"
+model = "ACPClientLifecycle"
+element = "CallbackPerm"
+class = "abstraction"
+reason = "parameter/outcome validation, context forwarding, DTO conversion, and error wrapping abstracted to callbackOutcome"
+follow_up = ""
+removed = '''
+		Options:   permissionOptionsFromACP(params.Options),
+'''
+added = ''
+
+[[survivor]]
+id = "f30975387e67d906c11262ba87eeb29c"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.RequestPermission"
+model = "ACPClientLifecycle"
+element = "CallbackPerm"
+class = "abstraction"
+reason = "parameter/outcome validation, context forwarding, DTO conversion, and error wrapping abstracted to callbackOutcome"
+follow_up = ""
+removed = '''
+	resp, err := c.policies.Permission.RequestPermission(ctx, req)
+'''
+added = '''
+	resp, err := c.policies.Permission.RequestPermission(nil, req)
+'''
+
+[[survivor]]
+id = "cd622ad489cd4a0a44ed615df98547e1"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.RequestPermission"
+model = "ACPClientLifecycle"
+element = "CallbackPerm"
+class = "abstraction"
+reason = "parameter/outcome validation, context forwarding, DTO conversion, and error wrapping abstracted to callbackOutcome"
+follow_up = ""
+removed = '''
+	if err := resp.Outcome.Validate(); err != nil {
+'''
+added = '''
+	if err := resp.Outcome.Validate(); false {
+'''
+
+[[survivor]]
+id = "0438adb71fa89740867e2725d66d8af3"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.ReadTextFile"
+model = "ACPClientLifecycle"
+element = "CallbackFS (read)"
+class = "abstraction"
+reason = "path/line/limit parsing, context forwarding, SessionID metadata, and error wrapping abstracted to fs callback outcome"
+follow_up = ""
+removed = '''
+		return acp.ReadTextFileResponse{}, newOperationError(operationReadTextFile, ErrACPProtocol, err, "")
+'''
+added = '''
+		return acp.ReadTextFileResponse{}, nil
+'''
+
+[[survivor]]
+id = "6618ae5c607a005fd29df81591789f9f"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.ReadTextFile"
+model = "ACPClientLifecycle"
+element = "CallbackFS (read)"
+class = "abstraction"
+reason = "path/line/limit parsing, context forwarding, SessionID metadata, and error wrapping abstracted to fs callback outcome"
+follow_up = ""
+removed = '''
+		return acp.ReadTextFileResponse{}, newOperationError(operationReadTextFile, ErrACPProtocol, err, "")
+'''
+added = '''
+		_, _, _ = acp.ReadTextFileResponse{}, ErrACPProtocol, err
+'''
+
+[[survivor]]
+id = "b459b7036ffc8951d5083734e4d4e0c1"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.ReadTextFile"
+model = "ACPClientLifecycle"
+element = "CallbackFS (read)"
+class = "abstraction"
+reason = "path/line/limit parsing, context forwarding, SessionID metadata, and error wrapping abstracted to fs callback outcome"
+follow_up = ""
+removed = '''
+		return acp.ReadTextFileResponse{}, err
+'''
+added = '''
+		_, _ = acp.ReadTextFileResponse{}, err
+'''
+
+[[survivor]]
+id = "f2d3303e0d93446daae5d4d1fbe9686e"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.ReadTextFile"
+model = "ACPClientLifecycle"
+element = "CallbackFS (read)"
+class = "abstraction"
+reason = "path/line/limit parsing, context forwarding, SessionID metadata, and error wrapping abstracted to fs callback outcome"
+follow_up = ""
+removed = '''
+		return acp.ReadTextFileResponse{}, err
+'''
+added = '''
+		return acp.ReadTextFileResponse{}, nil
+'''
+
+[[survivor]]
+id = "260fdb900caed81916ea87e906563d54"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.ReadTextFile"
+model = "ACPClientLifecycle"
+element = "CallbackFS (read)"
+class = "abstraction"
+reason = "path/line/limit parsing, context forwarding, SessionID metadata, and error wrapping abstracted to fs callback outcome"
+follow_up = ""
+removed = '''
+		SessionID: SessionID(params.SessionId),
+		Path:      path,
+		Line:      line,
+		Limit:     limit,
+'''
+added = '''
+
+		Path:  path,
+		Line:  line,
+		Limit: limit,
+'''
+
+[[survivor]]
+id = "5b5d9c51045ab0861159ddf00ae331c5"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.ReadTextFile"
+model = "ACPClientLifecycle"
+element = "CallbackFS (read)"
+class = "abstraction"
+reason = "path/line/limit parsing, context forwarding, SessionID metadata, and error wrapping abstracted to fs callback outcome"
+follow_up = ""
+removed = '''
+	resp, err := c.policies.Filesystem.ReadTextFile(ctx, req)
+'''
+added = '''
+	resp, err := c.policies.Filesystem.ReadTextFile(nil, req)
+'''
+
+[[survivor]]
+id = "524122e57841f2db8366762fd5c7a70d"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.WriteTextFile"
+model = "ACPClientLifecycle"
+element = "CallbackFS (write)"
+class = "abstraction"
+reason = "path/content parsing, context forwarding, SessionID metadata, and error wrapping abstracted to fs callback outcome"
+follow_up = ""
+removed = '''
+		return acp.WriteTextFileResponse{}, newOperationError(operationWriteTextFile, ErrACPProtocol, err, "")
+'''
+added = '''
+		_, _, _ = acp.WriteTextFileResponse{}, ErrACPProtocol, err
+'''
+
+[[survivor]]
+id = "7b96a54d726808b4eb41950164c03d1f"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.WriteTextFile"
+model = "ACPClientLifecycle"
+element = "CallbackFS (write)"
+class = "abstraction"
+reason = "path/content parsing, context forwarding, SessionID metadata, and error wrapping abstracted to fs callback outcome"
+follow_up = ""
+removed = '''
+		return acp.WriteTextFileResponse{}, newOperationError(operationWriteTextFile, ErrACPProtocol, err, "")
+'''
+added = '''
+		return acp.WriteTextFileResponse{}, nil
+'''
+
+[[survivor]]
+id = "ae82d14aed536a47e72d3fc0bc253ac3"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.WriteTextFile"
+model = "ACPClientLifecycle"
+element = "CallbackFS (write)"
+class = "abstraction"
+reason = "path/content parsing, context forwarding, SessionID metadata, and error wrapping abstracted to fs callback outcome"
+follow_up = ""
+removed = '''
+		return acp.WriteTextFileResponse{}, err
+'''
+added = '''
+		return acp.WriteTextFileResponse{}, nil
+'''
+
+[[survivor]]
+id = "f09bffbd376deb8dbf1b4ebac9eccc4a"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.WriteTextFile"
+model = "ACPClientLifecycle"
+element = "CallbackFS (write)"
+class = "abstraction"
+reason = "path/content parsing, context forwarding, SessionID metadata, and error wrapping abstracted to fs callback outcome"
+follow_up = ""
+removed = '''
+		return acp.WriteTextFileResponse{}, err
+'''
+added = '''
+		_, _ = acp.WriteTextFileResponse{}, err
+'''
+
+[[survivor]]
+id = "a7843b0cebb3e59fe336ef1bc0ae7ab8"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.WriteTextFile"
+model = "ACPClientLifecycle"
+element = "CallbackFS (write)"
+class = "abstraction"
+reason = "path/content parsing, context forwarding, SessionID metadata, and error wrapping abstracted to fs callback outcome"
+follow_up = ""
+removed = '''
+		SessionID: SessionID(params.SessionId),
+		Path:      path,
+		Content:   FileContent(params.Content),
+'''
+added = '''
+
+		Path:    path,
+		Content: FileContent(params.Content),
+'''
+
+[[survivor]]
+id = "fe34248896e2c394753dec651e383acb"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.WriteTextFile"
+model = "ACPClientLifecycle"
+element = "CallbackFS (write)"
+class = "abstraction"
+reason = "path/content parsing, context forwarding, SessionID metadata, and error wrapping abstracted to fs callback outcome"
+follow_up = ""
+removed = '''
+	if _, err := c.policies.Filesystem.WriteTextFile(ctx, req); err != nil {
+'''
+added = '''
+	if _, err := c.policies.Filesystem.WriteTextFile(nil, req); err != nil {
+'''
+
+[[survivor]]
+id = "8d0a034817417e817cf4f0a89f051d8a"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.CreateTerminal"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (create)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return acp.CreateTerminalResponse{}, newOperationError(operationCreateTerminal, ErrACPProtocol, err, "")
+'''
+added = '''
+		return acp.CreateTerminalResponse{}, nil
+'''
+
+[[survivor]]
+id = "fb7743c545889195c4620a8914284c7d"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.CreateTerminal"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (create)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return acp.CreateTerminalResponse{}, newOperationError(operationCreateTerminal, ErrACPProtocol, err, "")
+'''
+added = '''
+		_, _, _ = acp.CreateTerminalResponse{}, ErrACPProtocol, err
+'''
+
+[[survivor]]
+id = "29aeaf60ce17467d04b3074c9a1bfd6b"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.CreateTerminal"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (create)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return acp.CreateTerminalResponse{}, err
+'''
+added = '''
+		return acp.CreateTerminalResponse{}, nil
+'''
+
+[[survivor]]
+id = "7ef24f89206a89e242a2ae26f0dd3189"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.CreateTerminal"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (create)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return acp.CreateTerminalResponse{}, err
+'''
+added = '''
+		_, _ = acp.CreateTerminalResponse{}, err
+'''
+
+[[survivor]]
+id = "3c164067a0cd1021a2bc7e24e5767159"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.CreateTerminal"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (create)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+	resp, err := policy.CreateTerminal(ctx, req)
+'''
+added = '''
+	resp, err := policy.CreateTerminal(nil, req)
+'''
+
+[[survivor]]
+id = "0ea6558bee1a983219516715c9fab461"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.TerminalOutput"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (output)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return acp.TerminalOutputResponse{}, newOperationError(operationTerminalOutput, ErrACPProtocol, err, "")
+'''
+added = '''
+		_, _, _ = acp.TerminalOutputResponse{}, ErrACPProtocol, err
+'''
+
+[[survivor]]
+id = "4a6f0de22128c5e3d1e7b1037f31d04a"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.TerminalOutput"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (output)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return acp.TerminalOutputResponse{}, newOperationError(operationTerminalOutput, ErrACPProtocol, err, "")
+'''
+added = '''
+		return acp.TerminalOutputResponse{}, nil
+'''
+
+[[survivor]]
+id = "8eef678179b0bfda3ec6cc3cf35450b1"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.TerminalOutput"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (output)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+	resp, err := policy.TerminalOutput(ctx, TerminalOutputRequest{
+'''
+added = '''
+	resp, err := policy.TerminalOutput(nil, TerminalOutputRequest{
+'''
+
+[[survivor]]
+id = "b479064b7fdff39644bb28ff1390ba97"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.TerminalOutput"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (output)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		SessionID:  SessionID(params.SessionId),
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "b48a4d34c0851d913352e3e4cbef1cd1"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.TerminalOutput"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (output)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		SessionID:  SessionID(params.SessionId),
+		TerminalID: TerminalID(params.TerminalId),
+'''
+added = '''
+		SessionID: SessionID(params.SessionId),
+'''
+
+[[survivor]]
+id = "9c81242a5ac9696c754cf1335dd15970"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.TerminalOutput"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (output)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		Output:    resp.Output.String(),
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "89bb50bcb4653f47240a7d298d950185"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.TerminalOutput"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (output)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		Output:    resp.Output.String(),
+		Truncated: bool(resp.Truncated),
+'''
+added = '''
+		Output: resp.Output.String(),
+'''
+
+[[survivor]]
+id = "10f33137b92e40e426ef9a960035f41e"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.ReleaseTerminal"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (release)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return acp.ReleaseTerminalResponse{}, newOperationError(operationReleaseTerminal, ErrACPProtocol, err, "")
+'''
+added = '''
+		return acp.ReleaseTerminalResponse{}, nil
+'''
+
+[[survivor]]
+id = "c15d61c5b6b451836680efe075651236"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.ReleaseTerminal"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (release)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return acp.ReleaseTerminalResponse{}, newOperationError(operationReleaseTerminal, ErrACPProtocol, err, "")
+'''
+added = '''
+		_, _, _ = acp.ReleaseTerminalResponse{}, ErrACPProtocol, err
+'''
+
+[[survivor]]
+id = "5ac6b88b1bb6664cfbfb5047764e760d"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.ReleaseTerminal"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (release)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+	_, err := policy.ReleaseTerminal(ctx, ReleaseTerminalRequest{
+'''
+added = '''
+	_, err := policy.ReleaseTerminal(nil, ReleaseTerminalRequest{
+'''
+
+[[survivor]]
+id = "457af1e3c78f9efb70ff580bdc23a284"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.WaitForTerminalExit"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (wait)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return acp.WaitForTerminalExitResponse{}, newOperationError(operationWaitForTerminalExit, ErrACPProtocol, err, "")
+'''
+added = '''
+		return acp.WaitForTerminalExitResponse{}, nil
+'''
+
+[[survivor]]
+id = "969f851c227ef57afef42153112ababd"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.WaitForTerminalExit"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (wait)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return acp.WaitForTerminalExitResponse{}, newOperationError(operationWaitForTerminalExit, ErrACPProtocol, err, "")
+'''
+added = '''
+		_, _, _ = acp.WaitForTerminalExitResponse{}, ErrACPProtocol, err
+'''
+
+[[survivor]]
+id = "535ee0eef16c7632df8040949f0d047f"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.WaitForTerminalExit"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (wait)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+	resp, err := policy.WaitForTerminalExit(ctx, WaitForTerminalExitRequest{
+'''
+added = '''
+	resp, err := policy.WaitForTerminalExit(nil, WaitForTerminalExitRequest{
+'''
+
+[[survivor]]
+id = "fb19bd5084ad57b84cc7236f098b05d2"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.WaitForTerminalExit"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (wait)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		ExitCode: exitCodeToPtr(resp.ExitCode),
+		Signal:   signalToPtr(resp.Signal),
+'''
+added = '''
+
+		Signal: signalToPtr(resp.Signal),
+'''
+
+[[survivor]]
+id = "de39a3acfbe90f561545ff801d8d8e5e"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.WaitForTerminalExit"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (wait)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		Signal:   signalToPtr(resp.Signal),
+'''
+added = ''
+
+[[survivor]]
+id = "0786f5cf116b226904a896c89fa387e6"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.KillTerminal"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (kill)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return acp.KillTerminalResponse{}, newOperationError(operationKillTerminal, ErrACPProtocol, err, "")
+'''
+added = '''
+		_, _, _ = acp.KillTerminalResponse{}, ErrACPProtocol, err
+'''
+
+[[survivor]]
+id = "3d2822af27b17344f02dd7ddb640d4d9"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.KillTerminal"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (kill)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return acp.KillTerminalResponse{}, newOperationError(operationKillTerminal, ErrACPProtocol, err, "")
+'''
+added = '''
+		return acp.KillTerminalResponse{}, nil
+'''
+
+[[survivor]]
+id = "4b41cef801788a0cce24831f178a4211"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.KillTerminal"
+model = "ACPClientLifecycle"
+element = "CallbackTerm (kill)"
+class = "abstraction"
+reason = "context forwarding, request fields, and error wrapping are outside the model"
+follow_up = ""
+removed = '''
+	_, err := policy.KillTerminal(ctx, KillTerminalRequest{
+'''
+added = '''
+	_, err := policy.KillTerminal(nil, KillTerminalRequest{
+'''
+
+[[survivor]]
+id = "b6c5d7dc62f2a28336ec2a4c2e1e8fda"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.terminalPolicy"
+model = "ACPClientLifecycle"
+element = "Spec"
+class = "abstraction"
+reason = "nil receiver/policy guard returns RestrictivePolicy"
+follow_up = ""
+removed = '''
+		return c.policies.Terminal
+'''
+added = '''
+		_ = c.policies.Terminal
+'''
+
+[[survivor]]
+id = "ea469466e93ec3867a17ed7ba4e0964d"
+file = "internal/acpclient/client.go"
+symbol = "callbackClient.terminalPolicy"
+model = "ACPClientLifecycle"
+element = "Spec"
+class = "abstraction"
+reason = "nil receiver/policy guard returns RestrictivePolicy"
+follow_up = ""
+removed = '''
+		return c.policies.Terminal
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "2fc895947abc162cb89813deef966252"
+file = "internal/agentcmd/create.go"
+symbol = "writeInvowkfileSafe"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (writeInvowkfileSafe)"
+class = "abstraction"
+reason = "lock error propagation and unlock timing/error joining are outside the model"
+follow_up = ""
+removed = '''
+	if err != nil {
+'''
+added = '''
+	if false {
+'''
+
+[[survivor]]
+id = "4888edda78479aca939953d9dd513d53"
+file = "internal/agentcmd/create.go"
+symbol = "writeInvowkfileSafe"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (writeInvowkfileSafe)"
+class = "abstraction"
+reason = "lock error propagation and unlock timing/error joining are outside the model"
+follow_up = ""
+removed = '''
+		return err
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "d154978e950ec1706266240b08aa34c1"
+file = "internal/agentcmd/create.go"
+symbol = "writeInvowkfileSafe"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (writeInvowkfileSafe)"
+class = "abstraction"
+reason = "lock error propagation and unlock timing/error joining are outside the model"
+follow_up = ""
+removed = '''
+		return err
+'''
+added = '''
+		_ = err
+'''
+
+[[survivor]]
+id = "0a96813e5bea3a315c97b52134144963"
+file = "internal/agentcmd/create.go"
+symbol = "writeInvowkfileSafe"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (writeInvowkfileSafe)"
+class = "abstraction"
+reason = "lock error propagation and unlock timing/error joining are outside the model"
+follow_up = ""
+removed = '''
+	defer func() {
+'''
+added = '''
+	func() {
+'''
+
+[[survivor]]
+id = "5047b4546c42813d66b3799cd7433fbd"
+file = "internal/agentcmd/create.go"
+symbol = "writeInvowkfileSafe"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (writeInvowkfileSafe)"
+class = "abstraction"
+reason = "lock error propagation and unlock timing/error joining are outside the model"
+follow_up = ""
+removed = '''
+		if unlockErr := unlock(); unlockErr != nil {
+'''
+added = '''
+		if unlockErr := unlock(); unlockErr == nil {
+'''
+
+[[survivor]]
+id = "bfee4c6d0260e3be51375cb530c3523f"
+file = "internal/agentcmd/create.go"
+symbol = "writeInvowkfileSafe"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (writeInvowkfileSafe)"
+class = "abstraction"
+reason = "lock error propagation and unlock timing/error joining are outside the model"
+follow_up = ""
+removed = '''
+		if unlockErr := unlock(); unlockErr != nil {
+'''
+added = '''
+		if unlockErr := unlock(); false {
+'''
+
+[[survivor]]
+id = "f5f722af13e66e0664bf96e3f034cf22"
+file = "internal/agentcmd/create.go"
+symbol = "writeInvowkfileSafe"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (writeInvowkfileSafe)"
+class = "abstraction"
+reason = "lock error propagation and unlock timing/error joining are outside the model"
+follow_up = ""
+removed = '''
+			err = errors.Join(err, unlockErr)
+'''
+added = '''
+			_, _, _, _ = err, errors.Join, err, unlockErr
+'''
+
+[[survivor]]
+id = "07dccb7a155787e59119a30c3e50ec86"
+file = "internal/agentcmd/create.go"
+symbol = "applyInvowkfileRemovalSafe"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (applyInvowkfileRemovalSafe)"
+class = "abstraction"
+reason = "symlink/remove error wrapping and NotExist guard are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("remove empty %s: %w", targetPath, err)
+'''
+added = '''
+		return fmt.Errorf("remove empty %s: %v", targetPath, err)
+'''
+
+[[survivor]]
+id = "52072af030099faf34de2a078555ea96"
+file = "internal/agentcmd/create.go"
+symbol = "applyInvowkfileRemovalSafe"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (applyInvowkfileRemovalSafe)"
+class = "abstraction"
+reason = "symlink/remove error wrapping and NotExist guard are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("remove empty %s: %w", targetPath, err)
+'''
+added = '''
+		_, _, _ = fmt.Errorf, targetPath, err
+'''
+
+[[survivor]]
+id = "f6b8dba6420d1017d781d4ac3f0b6356"
+file = "internal/agentcmd/create.go"
+symbol = "applyInvowkfileRemovalSafe"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (applyInvowkfileRemovalSafe)"
+class = "abstraction"
+reason = "symlink/remove error wrapping and NotExist guard are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("remove empty %s: %w", targetPath, err)
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "99efc7229b93fbc614bc7a3732b570be"
+file = "internal/agentcmd/create.go"
+symbol = "applyInvowkfileRemovalSafe"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (applyInvowkfileRemovalSafe)"
+class = "abstraction"
+reason = "symlink/remove error wrapping and NotExist guard are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("refusing to remove symlinked invowkfile %s", targetPath)
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "ab8912f2b656ed5c6a69874fccde470f"
+file = "internal/agentcmd/create.go"
+symbol = "applyInvowkfileRemovalSafe"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (applyInvowkfileRemovalSafe)"
+class = "abstraction"
+reason = "symlink/remove error wrapping and NotExist guard are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("refusing to remove symlinked invowkfile %s", targetPath)
+'''
+added = '''
+		_, _ = fmt.Errorf, targetPath
+'''
+
+[[survivor]]
+id = "6973e788f156f2ee8eacf194d16f3b64"
+file = "internal/agentcmd/create.go"
+symbol = "applyInvowkfileRemovalSafe"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (applyInvowkfileRemovalSafe)"
+class = "abstraction"
+reason = "symlink/remove error wrapping and NotExist guard are outside the model"
+follow_up = ""
+removed = '''
+	if err := os.Remove(targetPath); err != nil && !os.IsNotExist(err) {
+'''
+added = '''
+	if err := os.Remove(targetPath); err != nil && true {
+'''
+
+[[survivor]]
+id = "f15a19c13f8f7f59823d0c0de31559e1"
+file = "internal/agentcmd/create.go"
+symbol = "applyInvowkfileRemovalSafe"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (applyInvowkfileRemovalSafe)"
+class = "abstraction"
+reason = "symlink/remove error wrapping and NotExist guard are outside the model"
+follow_up = ""
+removed = '''
+	if err := os.Remove(targetPath); err != nil && !os.IsNotExist(err) {
+'''
+added = '''
+	if err := os.Remove(targetPath); err != nil && os.IsNotExist(err) {
+'''
+
+[[survivor]]
+id = "7ea20cafca18a6ac2c0b9c83ef34fd4a"
+file = "internal/agentcmd/create.go"
+symbol = "lockTargetProjectIfConfigured"
+model = "ConcurrentModuleEdits"
+element = "Acquire (agentcmd)"
+class = "abstraction"
+reason = "target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return nil, fmt.Errorf("resolve %s for project lock: %w", targetPath, err)
+'''
+added = '''
+		_, _, _ = fmt.Errorf, targetPath, err
+'''
+
+[[survivor]]
+id = "b56397efe084c12f92e9405ed4e80aca"
+file = "internal/agentcmd/create.go"
+symbol = "lockTargetProjectIfConfigured"
+model = "ConcurrentModuleEdits"
+element = "Acquire (agentcmd)"
+class = "abstraction"
+reason = "target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return nil, fmt.Errorf("resolve %s for project lock: %w", targetPath, err)
+'''
+added = '''
+		return nil, fmt.Errorf("resolve %s for project lock: %v", targetPath, err)
+'''
+
+[[survivor]]
+id = "b8163f4b2d61fc519016f9c5d61ca495"
+file = "internal/agentcmd/create.go"
+symbol = "lockTargetProjectIfConfigured"
+model = "ConcurrentModuleEdits"
+element = "Acquire (agentcmd)"
+class = "abstraction"
+reason = "target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return nil, fmt.Errorf("resolve %s for project lock: %w", targetPath, err)
+'''
+added = '''
+		return nil, nil
+'''
+
+[[survivor]]
+id = "23b412760a5d840f9306baac436d7c52"
+file = "internal/agentcmd/create.go"
+symbol = "lockTargetProjectIfConfigured"
+model = "ConcurrentModuleEdits"
+element = "Acquire (agentcmd)"
+class = "abstraction"
+reason = "target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model"
+follow_up = ""
+removed = '''
+	if mkdirErr := os.MkdirAll(projectDir, 0o755); mkdirErr != nil {
+'''
+added = '''
+	if mkdirErr := os.MkdirAll(projectDir, 0o755); false {
+'''
+
+[[survivor]]
+id = "4d341434bb4499f8d6ff2c29f78cf4c1"
+file = "internal/agentcmd/create.go"
+symbol = "lockTargetProjectIfConfigured"
+model = "ConcurrentModuleEdits"
+element = "Acquire (agentcmd)"
+class = "abstraction"
+reason = "target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return nil, fmt.Errorf("create project directory %s for lock: %w", projectDir, mkdirErr)
+'''
+added = '''
+		return nil, fmt.Errorf("create project directory %s for lock: %v", projectDir, mkdirErr)
+'''
+
+[[survivor]]
+id = "59d9ca239989b558f703151737fed013"
+file = "internal/agentcmd/create.go"
+symbol = "lockTargetProjectIfConfigured"
+model = "ConcurrentModuleEdits"
+element = "Acquire (agentcmd)"
+class = "abstraction"
+reason = "target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return nil, fmt.Errorf("create project directory %s for lock: %w", projectDir, mkdirErr)
+'''
+added = '''
+		return nil, nil
+'''
+
+[[survivor]]
+id = "fee4bdd85a9c81ec14a56be8d3b775b2"
+file = "internal/agentcmd/create.go"
+symbol = "lockTargetProjectIfConfigured"
+model = "ConcurrentModuleEdits"
+element = "Acquire (agentcmd)"
+class = "abstraction"
+reason = "target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return nil, fmt.Errorf("create project directory %s for lock: %w", projectDir, mkdirErr)
+'''
+added = '''
+		_, _, _ = fmt.Errorf, projectDir, mkdirErr
+'''
+
+[[survivor]]
+id = "140a0d84c91839ad94173f656d0b7aac"
+file = "internal/agentcmd/create.go"
+symbol = "lockTargetProjectIfConfigured"
+model = "ConcurrentModuleEdits"
+element = "Acquire (agentcmd)"
+class = "abstraction"
+reason = "target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return nil, fmt.Errorf("prepare the project lock of %s: %w", projectDir, err)
+'''
+added = '''
+		_, _, _ = fmt.Errorf, projectDir, err
+'''
+
+[[survivor]]
+id = "d152e38425688d955ece2fe6771ba6bf"
+file = "internal/agentcmd/create.go"
+symbol = "lockTargetProjectIfConfigured"
+model = "ConcurrentModuleEdits"
+element = "Acquire (agentcmd)"
+class = "abstraction"
+reason = "target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return nil, fmt.Errorf("prepare the project lock of %s: %w", projectDir, err)
+'''
+added = '''
+		return nil, nil
+'''
+
+[[survivor]]
+id = "ddfedf1a5f6cc613b2850e640266e2fa"
+file = "internal/agentcmd/create.go"
+symbol = "lockTargetProjectIfConfigured"
+model = "ConcurrentModuleEdits"
+element = "Acquire (agentcmd)"
+class = "abstraction"
+reason = "target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return nil, fmt.Errorf("prepare the project lock of %s: %w", projectDir, err)
+'''
+added = '''
+		return nil, fmt.Errorf("prepare the project lock of %s: %v", projectDir, err)
+'''
+
+[[survivor]]
+id = "2aa21250660e902e132125f9b38ffd04"
+file = "internal/agentcmd/create.go"
+symbol = "lockTargetProjectIfConfigured"
+model = "ConcurrentModuleEdits"
+element = "Acquire (agentcmd)"
+class = "abstraction"
+reason = "target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return nil, fmt.Errorf("take the project lock of %s: %w", projectDir, err)
+'''
+added = '''
+		_, _, _ = fmt.Errorf, projectDir, err
+'''
+
+[[survivor]]
+id = "a74e5d226197427f81fd92f55a6bf822"
+file = "internal/agentcmd/create.go"
+symbol = "lockTargetProjectIfConfigured"
+model = "ConcurrentModuleEdits"
+element = "Acquire (agentcmd)"
+class = "abstraction"
+reason = "target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return nil, fmt.Errorf("take the project lock of %s: %w", projectDir, err)
+'''
+added = '''
+		return nil, nil
+'''
+
+[[survivor]]
+id = "f0410e351371b6f8f48185c3afb38fce"
+file = "internal/agentcmd/create.go"
+symbol = "lockTargetProjectIfConfigured"
+model = "ConcurrentModuleEdits"
+element = "Acquire (agentcmd)"
+class = "abstraction"
+reason = "target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return nil, fmt.Errorf("take the project lock of %s: %w", projectDir, err)
+'''
+added = '''
+		return nil, fmt.Errorf("take the project lock of %s: %v", projectDir, err)
+'''
+
+[[survivor]]
+id = "9b86b3aa86eb8df70d8d63f6fcd06c49"
+file = "internal/agentcmd/create.go"
+symbol = "lockTargetProjectIfConfigured"
+model = "ConcurrentModuleEdits"
+element = "Acquire (agentcmd)"
+class = "abstraction"
+reason = "target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model"
+follow_up = ""
+removed = '''
+			return fmt.Errorf("release the project lock of %s: %w", projectDir, unlockErr)
+'''
+added = '''
+			return fmt.Errorf("release the project lock of %s: %v", projectDir, unlockErr)
+'''
+
+[[survivor]]
+id = "c345b45844cc87816e8afbbedc91e70c"
+file = "internal/agentcmd/create.go"
+symbol = "lockTargetProjectIfConfigured"
+model = "ConcurrentModuleEdits"
+element = "Acquire (agentcmd)"
+class = "abstraction"
+reason = "target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model"
+follow_up = ""
+removed = '''
+			return fmt.Errorf("release the project lock of %s: %w", projectDir, unlockErr)
+'''
+added = '''
+			_, _, _ = fmt.Errorf, projectDir, unlockErr
+'''
+
+[[survivor]]
+id = "f82e789215fde24838844e12ff80a7aa"
+file = "internal/agentcmd/create.go"
+symbol = "lockTargetProjectIfConfigured"
+model = "ConcurrentModuleEdits"
+element = "Acquire (agentcmd)"
+class = "abstraction"
+reason = "target directory resolution, mkdir, resolver setup, and lock error wrapping are outside the model"
+follow_up = ""
+removed = '''
+			return fmt.Errorf("release the project lock of %s: %w", projectDir, unlockErr)
+'''
+added = '''
+			return nil
+'''
+
+[[survivor]]
+id = "a5b9ba1265bc3f54d9be1f15531af7d9"
+file = "internal/agentcmd/module.go"
+symbol = "writeChangedModuleFiles"
+model = "ConcurrentModuleEdits"
+element = "AgentProg"
+class = "abstraction"
+reason = "lock error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+	if err != nil {
+'''
+added = '''
+	if false {
+'''
+
+[[survivor]]
+id = "9ebad4148aa895835070910e5d459b72"
+file = "internal/agentcmd/module.go"
+symbol = "writeChangedModuleFiles"
+model = "ConcurrentModuleEdits"
+element = "AgentProg"
+class = "abstraction"
+reason = "lock error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("prepare the project lock of %s: %w", current.Path, err)
+'''
+added = '''
+		return fmt.Errorf("prepare the project lock of %s: %v", current.Path, err)
+'''
+
+[[survivor]]
+id = "aade2bf11178b766f844c657acab4ee6"
+file = "internal/agentcmd/module.go"
+symbol = "writeChangedModuleFiles"
+model = "ConcurrentModuleEdits"
+element = "AgentProg"
+class = "abstraction"
+reason = "lock error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("prepare the project lock of %s: %w", current.Path, err)
+'''
+added = '''
+		_, _, _ = fmt.Errorf, current.Path, err
+'''
+
+[[survivor]]
+id = "e22397176728ebbf8431ec6cf02de3a9"
+file = "internal/agentcmd/module.go"
+symbol = "writeChangedModuleFiles"
+model = "ConcurrentModuleEdits"
+element = "AgentProg"
+class = "abstraction"
+reason = "lock error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("prepare the project lock of %s: %w", current.Path, err)
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "0f890aa98dabb0b16ef8082b025c528f"
+file = "internal/agentcmd/module.go"
+symbol = "writeChangedModuleFiles"
+model = "ConcurrentModuleEdits"
+element = "AgentProg"
+class = "abstraction"
+reason = "lock error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("take the project lock of %s: %w", current.Path, err)
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "19643f64f3f98eb4e00f4618166eb643"
+file = "internal/agentcmd/module.go"
+symbol = "writeChangedModuleFiles"
+model = "ConcurrentModuleEdits"
+element = "AgentProg"
+class = "abstraction"
+reason = "lock error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("take the project lock of %s: %w", current.Path, err)
+'''
+added = '''
+		_, _, _ = fmt.Errorf, current.Path, err
+'''
+
+[[survivor]]
+id = "ebd4f9e1a7babf90d99764889db4ec43"
+file = "internal/agentcmd/module.go"
+symbol = "writeChangedModuleFiles"
+model = "ConcurrentModuleEdits"
+element = "AgentProg"
+class = "abstraction"
+reason = "lock error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("take the project lock of %s: %w", current.Path, err)
+'''
+added = '''
+		return fmt.Errorf("take the project lock of %s: %v", current.Path, err)
+'''
+
+[[survivor]]
+id = "6ae1d6ac0b746cd4a12caca5e400b5d3"
+file = "internal/agentcmd/module.go"
+symbol = "writeChangedModuleFiles"
+model = "ConcurrentModuleEdits"
+element = "AgentProg"
+class = "abstraction"
+reason = "lock error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		if unlockErr := unlock(); unlockErr != nil {
+'''
+added = '''
+		if unlockErr := unlock(); false {
+'''
+
+[[survivor]]
+id = "5fda3746b79d1e0d1d3224683b87b201"
+file = "internal/agentcmd/module.go"
+symbol = "writeChangedModuleFiles"
+model = "ConcurrentModuleEdits"
+element = "AgentProg"
+class = "abstraction"
+reason = "lock error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+			err = errors.Join(err, fmt.Errorf("release the project lock of %s: %w", current.Path, unlockErr))
+'''
+added = '''
+			_, _, _, _, _, _ = err, errors.Join, err, fmt.Errorf, current.Path, unlockErr
+'''
+
+[[survivor]]
+id = "ab17ff576ba7eeb01cfaaec51fa4ce16"
+file = "internal/agentcmd/module.go"
+symbol = "writeChangedModuleFiles"
+model = "ConcurrentModuleEdits"
+element = "AgentProg"
+class = "abstraction"
+reason = "lock error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+			err = errors.Join(err, fmt.Errorf("release the project lock of %s: %w", current.Path, unlockErr))
+'''
+added = '''
+			err = errors.Join(err, fmt.Errorf("release the project lock of %s: %v", current.Path, unlockErr))
+'''
+
+[[survivor]]
+id = "0d4989c41137cae6647e755a222c82fa"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+	if mkdirErr := os.MkdirAll(parentDir, 0o755); mkdirErr != nil {
+'''
+added = '''
+	if mkdirErr := os.MkdirAll(parentDir, 0o755); false {
+'''
+
+[[survivor]]
+id = "0140eeae9fbafca44e9c1e43826d31f6"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("create module parent directory: %w", mkdirErr)
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "74117e726ce90f7d9783ad37617c12ce"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("create module parent directory: %w", mkdirErr)
+'''
+added = '''
+		_, _ = fmt.Errorf, mkdirErr
+'''
+
+[[survivor]]
+id = "a7b144a89c563b895c0587f7866a3986"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("create module parent directory: %w", mkdirErr)
+'''
+added = '''
+		return fmt.Errorf("create module parent directory: %v", mkdirErr)
+'''
+
+[[survivor]]
+id = "3a16e1c3f61f438fc616fa151accd405"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+	if lockErr != nil {
+'''
+added = '''
+	if false {
+'''
+
+[[survivor]]
+id = "bfa518a944ce25c4a849bd3f73db1cf1"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return lockErr
+'''
+added = '''
+		_ = lockErr
+'''
+
+[[survivor]]
+id = "eca278510e2d947f311cff2fa2938f27"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return lockErr
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "1e97c68869a822b544967e79abf3e8e2"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+			err = errors.Join(err, unlockErr)
+'''
+added = '''
+			_, _, _, _ = err, errors.Join, err, unlockErr
+'''
+
+[[survivor]]
+id = "a9d75c692391702a15ece0f991f1d02a"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+	if mkdirErr := os.Mkdir(modulePath, 0o755); mkdirErr != nil {
+'''
+added = '''
+	if mkdirErr := os.Mkdir(modulePath, 0o755); false {
+'''
+
+[[survivor]]
+id = "f202994913a38beec5ac0e80724c24ee"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		if errors.Is(mkdirErr, os.ErrExist) {
+			return fmt.Errorf("module %q already exists at %s; use `invowk agent mod change %s` to modify it", moduleID, modulePath, moduleID)
+		}
+		return fmt.Errorf("create module directory: %w", mkdirErr)
+'''
+added = '''
+		_, _, _, _, _, _, _, _, _ = errors.Is, mkdirErr, os.ErrExist, fmt.Errorf, moduleID, modulePath, moduleID, fmt.Errorf, mkdirErr
+
+'''
+
+[[survivor]]
+id = "044a0c29ce48a3b50525a261042405c4"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+			return fmt.Errorf("module %q already exists at %s; use `invowk agent mod change %s` to modify it", moduleID, modulePath, moduleID)
+'''
+added = '''
+			_, _, _, _ = fmt.Errorf, moduleID, modulePath, moduleID
+'''
+
+[[survivor]]
+id = "1be798b5ac96ed18a3a6c10b528724e0"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+			return fmt.Errorf("module %q already exists at %s; use `invowk agent mod change %s` to modify it", moduleID, modulePath, moduleID)
+'''
+added = '''
+			return nil
+'''
+
+[[survivor]]
+id = "7520469bf729f4964bcee8196ba05004"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("create module directory: %w", mkdirErr)
+'''
+added = '''
+		return fmt.Errorf("create module directory: %v", mkdirErr)
+'''
+
+[[survivor]]
+id = "f0c1905924389fb8b7edb560e61847a9"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("create module directory: %w", mkdirErr)
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "dbe53fee0517b9cc4e30e73f48ad7f1b"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+	if err := writeModuleFiles(modulePath, invowkmodCUE, invowkfileCUE); err != nil {
+'''
+added = '''
+	if err := writeModuleFiles(modulePath, invowkmodCUE, invowkfileCUE); false {
+'''
+
+[[survivor]]
+id = "e91863732f416a15e9c0216cd11b57ad"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		_ = os.RemoveAll(modulePath)
+		return err
+'''
+added = '''
+		_, _, _ = os.RemoveAll, modulePath, err
+
+'''
+
+[[survivor]]
+id = "646f8c36350f53693e5fc600e654a474"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return nil
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "51c321ac5e068adc285d8768508ab6d2"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+	if err := os.MkdirAll(scriptsDir, 0o755); err != nil {
+'''
+added = '''
+	if err := os.MkdirAll(scriptsDir, 0o755); false {
+'''
+
+[[survivor]]
+id = "f366bb500cd5e1bc84e86d20720b3fa4"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		_ = os.RemoveAll(modulePath)
+		return fmt.Errorf("create scripts directory: %w", err)
+'''
+added = '''
+		_, _, _, _ = os.RemoveAll, modulePath, fmt.Errorf, err
+
+'''
+
+[[survivor]]
+id = "2ba1deb8ca3474782b3c2b8d1ae9eb74"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("create scripts directory: %w", err)
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "f50e5da43ec84c700661156a6343f89b"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("create scripts directory: %w", err)
+'''
+added = '''
+		return fmt.Errorf("create scripts directory: %v", err)
+'''
+
+[[survivor]]
+id = "cf435f8bfd9ba79c39ae9d1151d79f38"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+	if err := os.WriteFile(filepath.Join(scriptsDir, ".gitkeep"), nil, moduleFilePerm); err != nil {
+'''
+added = '''
+	if err := os.WriteFile(filepath.Join(scriptsDir, ".gitkeep"), nil, moduleFilePerm); false {
+'''
+
+[[survivor]]
+id = "8c58dccfb6c0f737345cf83116433ecf"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		_ = os.RemoveAll(modulePath)
+		return fmt.Errorf("create scripts .gitkeep: %w", err)
+'''
+added = '''
+		_, _, _, _ = os.RemoveAll, modulePath, fmt.Errorf, err
+
+'''
+
+[[survivor]]
+id = "3e364d02249b12871cabce587ea2bf6d"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("create scripts .gitkeep: %w", err)
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "92eeadda0d0cb0281413b220f2e38ebf"
+file = "internal/agentcmd/module.go"
+symbol = "writeModuleBundle"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (bundle)"
+class = "abstraction"
+reason = "filesystem I/O error wrapping, rollback cleanup, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("create scripts .gitkeep: %w", err)
+'''
+added = '''
+		return fmt.Errorf("create scripts .gitkeep: %v", err)
+'''
+
+[[survivor]]
+id = "4c31c368f566eeaa709b20a7a3d52f56"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		if resErr != nil {
+'''
+added = '''
+		if false {
+'''
+
+[[survivor]]
+id = "2dec7265b32b7418db42de8e4cb8e2ae"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+			return fmt.Errorf("prepare the project lock of %s: %w", modulePath, resErr)
+'''
+added = '''
+			_, _, _ = fmt.Errorf, modulePath, resErr
+'''
+
+[[survivor]]
+id = "3817c383344bf1ca79f49e87a48a81d2"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+			return fmt.Errorf("prepare the project lock of %s: %w", modulePath, resErr)
+'''
+added = '''
+			return fmt.Errorf("prepare the project lock of %s: %v", modulePath, resErr)
+'''
+
+[[survivor]]
+id = "81f00873cbeff58dd695a4b15817b0ab"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+			return fmt.Errorf("prepare the project lock of %s: %w", modulePath, resErr)
+'''
+added = '''
+			return nil
+'''
+
+[[survivor]]
+id = "62ae965f34dc5359fbe295689b059aa9"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		if lockErr != nil {
+'''
+added = '''
+		if false {
+'''
+
+[[survivor]]
+id = "9d1d196a73c9c1b52e8a84b6a6f5ac3f"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+			return fmt.Errorf("take the project lock of %s: %w", modulePath, lockErr)
+'''
+added = '''
+			return fmt.Errorf("take the project lock of %s: %v", modulePath, lockErr)
+'''
+
+[[survivor]]
+id = "a98a287be11af194b3b7ae9c7d695d14"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+			return fmt.Errorf("take the project lock of %s: %w", modulePath, lockErr)
+'''
+added = '''
+			return nil
+'''
+
+[[survivor]]
+id = "c56a847284b9231a5d2186d25c5e6e7f"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+			return fmt.Errorf("take the project lock of %s: %w", modulePath, lockErr)
+'''
+added = '''
+			_, _, _ = fmt.Errorf, modulePath, lockErr
+'''
+
+[[survivor]]
+id = "92051e035118eaf982120c2320c4de48"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		defer func() {
+'''
+added = '''
+		func() {
+'''
+
+[[survivor]]
+id = "293225e3207a8cb0e6dcd4988169b45a"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+			if unlockErr := unlock(); unlockErr != nil {
+'''
+added = '''
+			if unlockErr := unlock(); false {
+'''
+
+[[survivor]]
+id = "0cbc592025d355578d589ced01c280d6"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+				err = errors.Join(err, fmt.Errorf("release the project lock of %s: %w", modulePath, unlockErr))
+'''
+added = '''
+				err = errors.Join(err, fmt.Errorf("release the project lock of %s: %v", modulePath, unlockErr))
+'''
+
+[[survivor]]
+id = "14ff1c7f149e2833ceee49d96d6c6c14"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+				err = errors.Join(err, fmt.Errorf("release the project lock of %s: %w", modulePath, unlockErr))
+'''
+added = '''
+				_, _, _, _, _, _ = err, errors.Join, err, fmt.Errorf, modulePath, unlockErr
+'''
+
+[[survivor]]
+id = "762e07d4be7c37b2eb87a80639bb0980"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+	if lstatErr != nil {
+'''
+added = '''
+	if false {
+'''
+
+[[survivor]]
+id = "1fbabca210ee00627399750c6fcdaa14"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("check module path %s: %w", modulePath, lstatErr)
+'''
+added = '''
+		return fmt.Errorf("check module path %s: %v", modulePath, lstatErr)
+'''
+
+[[survivor]]
+id = "3275dab81703e39715c9dd0afdd1e10d"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("check module path %s: %w", modulePath, lstatErr)
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "d82879085ff7c46dbc4bd26426aeb60b"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("check module path %s: %w", modulePath, lstatErr)
+'''
+added = '''
+		_, _, _ = fmt.Errorf, modulePath, lstatErr
+'''
+
+[[survivor]]
+id = "8ce3c626e3099588ef50c7acad7e36a8"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("module path %s is a symlink; symlinked modules cannot be changed or removed", modulePath)
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "9358ca573b58df93e3b8296b682a9266"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("module path %s is a symlink; symlinked modules cannot be changed or removed", modulePath)
+'''
+added = '''
+		_, _ = fmt.Errorf, modulePath
+'''
+
+[[survivor]]
+id = "966aeb40fa3add815a695a8bd834b133"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("module path %s is not a directory", modulePath)
+'''
+added = '''
+		_, _ = fmt.Errorf, modulePath
+'''
+
+[[survivor]]
+id = "981e124e73a31819fd1a89197d61ebc5"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("module path %s is not a directory", modulePath)
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "035a40e1e1673bdcd34c20ae28545071"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+	if removeErr := os.RemoveAll(modulePath); removeErr != nil {
+'''
+added = '''
+	if removeErr := os.RemoveAll(modulePath); false {
+'''
+
+[[survivor]]
+id = "31b346c5e60a48404afe4c7496faf82b"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("remove module %s: %w", modulePath, removeErr)
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "840b2cf3f5a2d693ebeaea7a643beba9"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("remove module %s: %w", modulePath, removeErr)
+'''
+added = '''
+		_, _, _ = fmt.Errorf, modulePath, removeErr
+'''
+
+[[survivor]]
+id = "a1f30242ffb89b75224ce3a5ad240c4b"
+file = "internal/agentcmd/module.go"
+symbol = "removeValidatedModuleDir"
+model = "ConcurrentModuleEdits"
+element = "AgentProg (remove)"
+class = "abstraction"
+reason = "lstat/symlink/dir error checks, remove error wrapping, and unlock timing/error propagation are outside the model"
+follow_up = ""
+removed = '''
+		return fmt.Errorf("remove module %s: %w", modulePath, removeErr)
+'''
+added = '''
+		return fmt.Errorf("remove module %s: %v", modulePath, removeErr)
+'''
+
+[[survivor]]
+id = "547eeb395252b1408f493a43454e9613"
+file = "internal/containerplan/persistent.go"
+symbol = "ResolvePersistentTarget"
+model = "PersistentContainer"
+element = "ResolvePlan"
+class = "abstraction"
+reason = "command namespace, invowkfile path, nil request guards, and config fields abstracted to nameSource and createIfMissing"
+follow_up = ""
+removed = '''
+	case req.config != nil && req.config.Name != "":
+'''
+added = '''
+	case true && req.config.Name != "":
+'''
+
+[[survivor]]
+id = "1a4c0daa0e01e3d5a4949281011ed171"
+file = "internal/containerplan/persistent.go"
+symbol = "DerivePersistentName"
+model = "PersistentContainer"
+element = "DeriveName"
+class = "abstraction"
+reason = "SHA-256 slug truncation, length clamping, empty-slug fallback, and container-name validation fallback abstracted"
+follow_up = ""
+removed = '''
+	if namespace == "" && req.commandName != nil {
+'''
+added = '''
+	if true && req.commandName != nil {
+'''
+
+[[survivor]]
+id = "77313e3e5930eeaa5dbaaf62b69096ee"
+file = "internal/containerplan/persistent.go"
+symbol = "DerivePersistentName"
+model = "PersistentContainer"
+element = "DeriveName"
+class = "abstraction"
+reason = "SHA-256 slug truncation, length clamping, empty-slug fallback, and container-name validation fallback abstracted"
+follow_up = ""
+removed = '''
+	if namespace == "" && req.commandName != nil {
+'''
+added = '''
+	if namespace == "" && true {
+'''
+
+[[survivor]]
+id = "97d12df6fcabb5b45a9688d5ed3c9ded"
+file = "internal/containerplan/persistent.go"
+symbol = "DerivePersistentName"
+model = "PersistentContainer"
+element = "DeriveName"
+class = "abstraction"
+reason = "SHA-256 slug truncation, length clamping, empty-slug fallback, and container-name validation fallback abstracted"
+follow_up = ""
+removed = '''
+	if namespace == "" && req.commandName != nil {
+'''
+added = '''
+	if namespace != "" && req.commandName != nil {
+'''
+
+[[survivor]]
+id = "aa3c5d89680c612ace7cd94de5b0e0f7"
+file = "internal/containerplan/persistent.go"
+symbol = "DerivePersistentName"
+model = "PersistentContainer"
+element = "DeriveName"
+class = "abstraction"
+reason = "SHA-256 slug truncation, length clamping, empty-slug fallback, and container-name validation fallback abstracted"
+follow_up = ""
+removed = '''
+	if namespace == "" && req.commandName != nil {
+'''
+added = '''
+	if namespace == "" && req.commandName == nil {
+'''
+
+[[survivor]]
+id = "da08f082f1608a044ee25e4afc3bd480"
+file = "internal/containerplan/persistent.go"
+symbol = "DerivePersistentName"
+model = "PersistentContainer"
+element = "DeriveName"
+class = "abstraction"
+reason = "SHA-256 slug truncation, length clamping, empty-slug fallback, and container-name validation fallback abstracted"
+follow_up = ""
+removed = '''
+	if namespace == "" && req.commandName != nil {
+'''
+added = '''
+	if namespace == "" || req.commandName != nil {
+'''
+
+[[survivor]]
+id = "5f454483db52fe425d45be32e8940fb6"
+file = "internal/containerplan/persistent.go"
+symbol = "DerivePersistentName"
+model = "PersistentContainer"
+element = "DeriveName"
+class = "abstraction"
+reason = "SHA-256 slug truncation, length clamping, empty-slug fallback, and container-name validation fallback abstracted"
+follow_up = ""
+removed = '''
+		namespace = *req.commandName
+'''
+added = '''
+		_, _ = namespace, req.commandName
+'''
+
+[[survivor]]
+id = "0011adf72ac0105f0bba56daf7f0b100"
+file = "internal/containerplan/persistent.go"
+symbol = "DerivePersistentName"
+model = "PersistentContainer"
+element = "DeriveName"
+class = "abstraction"
+reason = "SHA-256 slug truncation, length clamping, empty-slug fallback, and container-name validation fallback abstracted"
+follow_up = ""
+removed = '''
+	maxSlugLen := max(containerargs.MaxContainerNameLength-len(persistentContainerNamePrefix)-len(hash)-1, 1)
+'''
+added = '''
+	maxSlugLen := max(containerargs.MaxContainerNameLength+len(persistentContainerNamePrefix)-len(hash)-1, 1)
+'''
+
+[[survivor]]
+id = "4c0b14ffdeb8825a13c0f5d2beff990f"
+file = "internal/containerplan/persistent.go"
+symbol = "DerivePersistentName"
+model = "PersistentContainer"
+element = "DeriveName"
+class = "abstraction"
+reason = "SHA-256 slug truncation, length clamping, empty-slug fallback, and container-name validation fallback abstracted"
+follow_up = ""
+removed = '''
+	maxSlugLen := max(containerargs.MaxContainerNameLength-len(persistentContainerNamePrefix)-len(hash)-1, 1)
+'''
+added = '''
+	maxSlugLen := max(containerargs.MaxContainerNameLength-len(persistentContainerNamePrefix)-len(hash)-0, 1)
+'''
+
+[[survivor]]
+id = "75a3b0b7882309cf8d4602edecf32bf8"
+file = "internal/containerplan/persistent.go"
+symbol = "DerivePersistentName"
+model = "PersistentContainer"
+element = "DeriveName"
+class = "abstraction"
+reason = "SHA-256 slug truncation, length clamping, empty-slug fallback, and container-name validation fallback abstracted"
+follow_up = ""
+removed = '''
+	maxSlugLen := max(containerargs.MaxContainerNameLength-len(persistentContainerNamePrefix)-len(hash)-1, 1)
+'''
+added = '''
+	maxSlugLen := max(containerargs.MaxContainerNameLength-len(persistentContainerNamePrefix)-len(hash)-2, 1)
+'''
+
+[[survivor]]
+id = "950ea0145105b15611324611a81c88cb"
+file = "internal/containerplan/persistent.go"
+symbol = "DerivePersistentName"
+model = "PersistentContainer"
+element = "DeriveName"
+class = "abstraction"
+reason = "SHA-256 slug truncation, length clamping, empty-slug fallback, and container-name validation fallback abstracted"
+follow_up = ""
+removed = '''
+	maxSlugLen := max(containerargs.MaxContainerNameLength-len(persistentContainerNamePrefix)-len(hash)-1, 1)
+'''
+added = '''
+	maxSlugLen := max(containerargs.MaxContainerNameLength-len(persistentContainerNamePrefix)+len(hash)-1, 1)
+'''
+
+[[survivor]]
+id = "a5c556b9eea9addcb9cac7bf3d6eac13"
+file = "internal/containerplan/persistent.go"
+symbol = "DerivePersistentName"
+model = "PersistentContainer"
+element = "DeriveName"
+class = "abstraction"
+reason = "SHA-256 slug truncation, length clamping, empty-slug fallback, and container-name validation fallback abstracted"
+follow_up = ""
+removed = '''
+	maxSlugLen := max(containerargs.MaxContainerNameLength-len(persistentContainerNamePrefix)-len(hash)-1, 1)
+'''
+added = '''
+	maxSlugLen := max(containerargs.MaxContainerNameLength-len(persistentContainerNamePrefix)-len(hash)+1, 1)
+'''
+
+[[survivor]]
+id = "c06e1417b40b496d2846cfcb366271b9"
+file = "internal/containerplan/persistent.go"
+symbol = "DerivePersistentName"
+model = "PersistentContainer"
+element = "DeriveName"
+class = "abstraction"
+reason = "SHA-256 slug truncation, length clamping, empty-slug fallback, and container-name validation fallback abstracted"
+follow_up = ""
+removed = '''
+	maxSlugLen := max(containerargs.MaxContainerNameLength-len(persistentContainerNamePrefix)-len(hash)-1, 1)
+'''
+added = '''
+	maxSlugLen := max(containerargs.MaxContainerNameLength-len(persistentContainerNamePrefix)-len(hash)-1, 2)
+'''
+
+[[survivor]]
+id = "e977a028ae4035ee7b5b46033cb6e96a"
+file = "internal/containerplan/persistent.go"
+symbol = "DerivePersistentName"
+model = "PersistentContainer"
+element = "DeriveName"
+class = "abstraction"
+reason = "SHA-256 slug truncation, length clamping, empty-slug fallback, and container-name validation fallback abstracted"
+follow_up = ""
+removed = '''
+	maxSlugLen := max(containerargs.MaxContainerNameLength-len(persistentContainerNamePrefix)-len(hash)-1, 1)
+'''
+added = '''
+	maxSlugLen := max(containerargs.MaxContainerNameLength-len(persistentContainerNamePrefix)-len(hash)-1, 0)
+'''
+
+[[survivor]]
+id = "a579a066b99f02b6a193dc4994600b5b"
+file = "internal/containerplan/persistent.go"
+symbol = "DerivePersistentName"
+model = "PersistentContainer"
+element = "DeriveName"
+class = "equivalent"
+reason = "containerNameSlug already trims separator edges so slicing at exact maxSlugLen is a no-op"
+follow_up = ""
+removed = '''
+	if len(slug) > maxSlugLen {
+'''
+added = '''
+	if len(slug) >= maxSlugLen {
+'''
+
+[[survivor]]
+id = "fa883096e69f6c7e4c7dde2dfa7c26f2"
+file = "internal/containerplan/persistent.go"
+symbol = "DerivePersistentName"
+model = "PersistentContainer"
+element = "DeriveName"
+class = "abstraction"
+reason = "SHA-256 slug truncation, length clamping, empty-slug fallback, and container-name validation fallback abstracted"
+follow_up = ""
+removed = '''
+		slug = strings.Trim(slug[:maxSlugLen], "-._")
+'''
+added = '''
+		_, _, _, _ = slug, strings.Trim, slug, maxSlugLen
+'''
+
+[[survivor]]
+id = "7153137de70598954a9e74471325a0a0"
+file = "internal/containerplan/persistent.go"
+symbol = "DerivePersistentName"
+model = "PersistentContainer"
+element = "DeriveName"
+class = "abstraction"
+reason = "SHA-256 slug truncation, length clamping, empty-slug fallback, and container-name validation fallback abstracted"
+follow_up = ""
+removed = '''
+		slug = "cmd"
+'''
+added = '''
+		_ = slug
+'''
+
+[[survivor]]
+id = "5c76ea6dd8af25455de3625daaef5419"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.ensurePersistentContainer"
+model = "PersistentContainer"
+element = "EnsureContainer"
+class = "abstraction"
+reason = "CreateOptions volume/port/env cloning, request validation guard, context forwarding, return container ID, and create/inspect/start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+	if err != nil {
+'''
+added = '''
+	if false {
+'''
+
+[[survivor]]
+id = "2a37f76ef46baad6f9aab5f114449acd"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.ensurePersistentContainer"
+model = "PersistentContainer"
+element = "EnsureContainer"
+class = "abstraction"
+reason = "CreateOptions volume/port/env cloning, request validation guard, context forwarding, return container ID, and create/inspect/start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return "", err
+'''
+added = '''
+		_ = err
+'''
+
+[[survivor]]
+id = "be202e559aabcb1a6d355f5e4f83997f"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.ensurePersistentContainer"
+model = "PersistentContainer"
+element = "EnsureContainer"
+class = "abstraction"
+reason = "CreateOptions volume/port/env cloning, request validation guard, context forwarding, return container ID, and create/inspect/start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return "", err
+'''
+added = '''
+		return "", nil
+'''
+
+[[survivor]]
+id = "00afb50ccde7c55ee5438f8f76e00025"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.ensurePersistentContainer"
+model = "PersistentContainer"
+element = "EnsureContainer"
+class = "abstraction"
+reason = "CreateOptions volume/port/env cloning, request validation guard, context forwarding, return container ID, and create/inspect/start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return "", errors.New("persistent container target was not requested")
+'''
+added = '''
+		_ = errors.New
+'''
+
+[[survivor]]
+id = "aa5f85bd267056ea985f4712f0432ac5"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.ensurePersistentContainer"
+model = "PersistentContainer"
+element = "EnsureContainer"
+class = "abstraction"
+reason = "CreateOptions volume/port/env cloning, request validation guard, context forwarding, return container ID, and create/inspect/start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return "", errors.New("persistent container target was not requested")
+'''
+added = '''
+		return "", nil
+'''
+
+[[survivor]]
+id = "1e7d756bde78cb757a8eac6b8f3bbe5b"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.ensurePersistentContainer"
+model = "PersistentContainer"
+element = "EnsureContainer"
+class = "abstraction"
+reason = "CreateOptions volume/port/env cloning, request validation guard, context forwarding, return container ID, and create/inspect/start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		info, err := r.engine.InspectContainer(ctx.Context, target.name)
+'''
+added = '''
+		info, err := r.engine.InspectContainer(nil, target.name)
+'''
+
+[[survivor]]
+id = "26e6861a53d17b4e706eda5614d1e4c6"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.ensurePersistentContainer"
+model = "PersistentContainer"
+element = "EnsureContainer"
+class = "abstraction"
+reason = "CreateOptions volume/port/env cloning, request validation guard, context forwarding, return container ID, and create/inspect/start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+			return "", missingPersistentContainerError(target.name)
+'''
+added = '''
+			_ = target.name
+'''
+
+[[survivor]]
+id = "640f0dcb23b172c66e4fdd0e9886d43c"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.ensurePersistentContainer"
+model = "PersistentContainer"
+element = "EnsureContainer"
+class = "abstraction"
+reason = "CreateOptions volume/port/env cloning, request validation guard, context forwarding, return container ID, and create/inspect/start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+			return "", missingPersistentContainerError(target.name)
+'''
+added = '''
+			return "", nil
+'''
+
+[[survivor]]
+id = "5f954b50176d41d294115bc5a726e6eb"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.ensurePersistentContainer"
+model = "PersistentContainer"
+element = "EnsureContainer"
+class = "abstraction"
+reason = "CreateOptions volume/port/env cloning, request validation guard, context forwarding, return container ID, and create/inspect/start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		created, createErr := r.engine.Create(ctx.Context, createOpts)
+'''
+added = '''
+		created, createErr := r.engine.Create(nil, createOpts)
+'''
+
+[[survivor]]
+id = "9cc2b07d8a0c392f7f8edd8560bd23ba"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.ensurePersistentContainer"
+model = "PersistentContainer"
+element = "EnsureContainer"
+class = "abstraction"
+reason = "CreateOptions volume/port/env cloning, request validation guard, context forwarding, return container ID, and create/inspect/start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+				info, inspectErr := r.engine.InspectContainer(ctx.Context, target.name)
+'''
+added = '''
+				info, inspectErr := r.engine.InspectContainer(nil, target.name)
+'''
+
+[[survivor]]
+id = "5c953e7f7c1d10453b167aff86858d91"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.ensurePersistentContainer"
+model = "PersistentContainer"
+element = "EnsureContainer"
+class = "abstraction"
+reason = "CreateOptions volume/port/env cloning, request validation guard, context forwarding, return container ID, and create/inspect/start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		if err := r.engine.Start(ctx.Context, created.ContainerID); err != nil {
+'''
+added = '''
+		if err := r.engine.Start(nil, created.ContainerID); err != nil {
+'''
+
+[[survivor]]
+id = "61695d86a845db12bd15de04ef4702b0"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.ensurePersistentContainer"
+model = "PersistentContainer"
+element = "EnsureContainer"
+class = "abstraction"
+reason = "CreateOptions volume/port/env cloning, request validation guard, context forwarding, return container ID, and create/inspect/start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		if err := r.engine.Start(ctx.Context, created.ContainerID); err != nil {
+'''
+added = '''
+		if err := r.engine.Start(ctx.Context, created.ContainerID); false {
+'''
+
+[[survivor]]
+id = "443069882383bd21ce3612da11a1c9d2"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.ensurePersistentContainer"
+model = "PersistentContainer"
+element = "EnsureContainer"
+class = "abstraction"
+reason = "CreateOptions volume/port/env cloning, request validation guard, context forwarding, return container ID, and create/inspect/start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+			return "", fmt.Errorf("start persistent container %q: %w", target.name, err)
+'''
+added = '''
+			return "", fmt.Errorf("start persistent container %q: %v", target.name, err)
+'''
+
+[[survivor]]
+id = "47aadacc01309e0c99f8143a85090820"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.ensurePersistentContainer"
+model = "PersistentContainer"
+element = "EnsureContainer"
+class = "abstraction"
+reason = "CreateOptions volume/port/env cloning, request validation guard, context forwarding, return container ID, and create/inspect/start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+			return "", fmt.Errorf("start persistent container %q: %w", target.name, err)
+'''
+added = '''
+			_, _, _ = fmt.Errorf, target.name, err
+'''
+
+[[survivor]]
+id = "51c794c8e3bb8dd01751ea267f36b8db"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.ensurePersistentContainer"
+model = "PersistentContainer"
+element = "EnsureContainer"
+class = "abstraction"
+reason = "CreateOptions volume/port/env cloning, request validation guard, context forwarding, return container ID, and create/inspect/start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+			return "", fmt.Errorf("start persistent container %q: %w", target.name, err)
+'''
+added = '''
+			return "", nil
+'''
+
+[[survivor]]
+id = "e3a67ecabb46b8f9578458acc0af7678"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.ensurePersistentContainer"
+model = "PersistentContainer"
+element = "EnsureContainer"
+class = "abstraction"
+reason = "CreateOptions volume/port/env cloning, request validation guard, context forwarding, return container ID, and create/inspect/start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return created.ContainerID, nil
+'''
+added = '''
+		return "", nil
+'''
+
+[[survivor]]
+id = "8932b7f3a8efe4403d11b4516ec8b5e3"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.reusePersistentContainer"
+model = "PersistentContainer"
+element = "ReuseContainer"
+class = "abstraction"
+reason = "nil ContainerInfo / empty ContainerID guard, context forwarding, return container ID, and Start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		return "", errors.New("persistent container inspect returned empty container ID")
+'''
+added = '''
+		_ = errors.New
+'''
+
+[[survivor]]
+id = "0c9485c27cfcf20ef62d0972cd9cdc66"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.reusePersistentContainer"
+model = "PersistentContainer"
+element = "ReuseContainer"
+class = "equivalent"
+reason = "unmanaged target branch already returned before the managed restart check"
+follow_up = ""
+removed = '''
+	if managed && !info.Running {
+'''
+added = '''
+	if true && !info.Running {
+'''
+
+[[survivor]]
+id = "1208495adf91378a1a0da997e5c9f9d2"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.reusePersistentContainer"
+model = "PersistentContainer"
+element = "ReuseContainer"
+class = "abstraction"
+reason = "nil ContainerInfo / empty ContainerID guard, context forwarding, return container ID, and Start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+	if managed && !info.Running {
+'''
+added = '''
+	if managed || !info.Running {
+'''
+
+[[survivor]]
+id = "4c9c1a4fa8338e3e2823128724aaca90"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.reusePersistentContainer"
+model = "PersistentContainer"
+element = "ReuseContainer"
+class = "abstraction"
+reason = "nil ContainerInfo / empty ContainerID guard, context forwarding, return container ID, and Start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+	if managed && !info.Running {
+'''
+added = '''
+	if managed && true {
+'''
+
+[[survivor]]
+id = "18c03244e543748ffcac411007671a20"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.reusePersistentContainer"
+model = "PersistentContainer"
+element = "ReuseContainer"
+class = "abstraction"
+reason = "nil ContainerInfo / empty ContainerID guard, context forwarding, return container ID, and Start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+		if err := r.engine.Start(ctx.Context, info.ContainerID); err != nil {
+'''
+added = '''
+		if err := r.engine.Start(nil, info.ContainerID); err != nil {
+'''
+
+[[survivor]]
+id = "4176eedb47ad3b59eb7f7943a181d0e4"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.reusePersistentContainer"
+model = "PersistentContainer"
+element = "ReuseContainer"
+class = "abstraction"
+reason = "nil ContainerInfo / empty ContainerID guard, context forwarding, return container ID, and Start error wrapping are outside the model"
+follow_up = ""
+removed = '''
+	return info.ContainerID, nil
+'''
+added = '''
+	return "", nil
+'''
+
+[[survivor]]
+id = "b20618d6a23e5b44fe949f62e573520a"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.shouldSkipPersistentImagePreparation"
+model = "PersistentContainer"
+element = "PrepInspect"
+class = "abstraction"
+reason = "context forwarding, engine InspectContainer error propagation, and non-managed CLI label expression abstracted"
+follow_up = ""
+removed = '''
+		return false, false, err
+'''
+added = '''
+		return false, false, nil
+'''
+
+[[survivor]]
+id = "b698342d761863c022d11958134072e1"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.shouldSkipPersistentImagePreparation"
+model = "PersistentContainer"
+element = "PrepInspect"
+class = "abstraction"
+reason = "context forwarding, engine InspectContainer error propagation, and non-managed CLI label expression abstracted"
+follow_up = ""
+removed = '''
+		return false, false, err
+'''
+added = '''
+		_ = err
+'''
+
+[[survivor]]
+id = "031199e343045bf8e91500c070676480"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.shouldSkipPersistentImagePreparation"
+model = "PersistentContainer"
+element = "PrepInspect"
+class = "abstraction"
+reason = "context forwarding, engine InspectContainer error propagation, and non-managed CLI label expression abstracted"
+follow_up = ""
+removed = '''
+		return false, false, nil
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "bee8a658f436c1c85889489ea0c2238c"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.shouldSkipPersistentImagePreparation"
+model = "PersistentContainer"
+element = "PrepInspect"
+class = "abstraction"
+reason = "context forwarding, engine InspectContainer error propagation, and non-managed CLI label expression abstracted"
+follow_up = ""
+removed = '''
+	info, err := r.engine.InspectContainer(ctx.Context, target.name)
+'''
+added = '''
+	info, err := r.engine.InspectContainer(nil, target.name)
+'''
+
+[[survivor]]
+id = "4e1eb4464531d9daa0c14659396e85fb"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.shouldSkipPersistentImagePreparation"
+model = "PersistentContainer"
+element = "PrepInspect"
+class = "abstraction"
+reason = "context forwarding, engine InspectContainer error propagation, and non-managed CLI label expression abstracted"
+follow_up = ""
+removed = '''
+		externalCLI := target.nameSource == containerplan.PersistentNameSourceCLI && !isManagedPersistentContainer(info)
+'''
+added = '''
+		externalCLI := target.nameSource == containerplan.PersistentNameSourceCLI || !isManagedPersistentContainer(info)
+'''
+
+[[survivor]]
+id = "98996f21e9b5d44243cf083bc9f1b0d9"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.shouldSkipPersistentImagePreparation"
+model = "PersistentContainer"
+element = "PrepInspect"
+class = "abstraction"
+reason = "context forwarding, engine InspectContainer error propagation, and non-managed CLI label expression abstracted"
+follow_up = ""
+removed = '''
+		externalCLI := target.nameSource == containerplan.PersistentNameSourceCLI && !isManagedPersistentContainer(info)
+'''
+added = '''
+		externalCLI := true && !isManagedPersistentContainer(info)
+'''
+
+[[survivor]]
+id = "529e452767c9a807e4271661b45abfd7"
+file = "internal/runtime/container_persistent.go"
+symbol = "isManagedPersistentContainer"
+model = "PersistentContainer"
+element = "IsManaged"
+class = "abstraction"
+reason = "partial label conjunction outside the model"
+follow_up = ""
+removed = '''
+	return info.Labels[persistentContainerLabelManaged] == persistentContainerManagedLabelTrue &&
+'''
+added = '''
+	return true &&
+'''
+
+[[survivor]]
+id = "a057f9751783052c1a5fbd96d985153b"
+file = "internal/runtime/container_persistent.go"
+symbol = "ContainerRuntime.withPersistentContainerLock"
+model = "PersistentContainer"
+element = "AcquireLock"
+class = "abstraction"
+reason = "nil coordinator direct-call fallback is outside the model"
+follow_up = ""
+removed = '''
+		return fn()
+'''
+added = '''
+		_ = fn
+'''
+
+[[survivor]]
+id = "a272b87737d0e401381fd859277b99f1"
+file = "internal/sshserver/server_conns.go"
+symbol = "Server.acceptConn"
+model = "HostCallbackToken"
+element = "AcceptConn"
+class = "abstraction"
+reason = "defer unlock timing is outside the model"
+follow_up = ""
+removed = '''
+	defer s.connMu.Unlock()
+'''
+added = '''
+	s.connMu.Unlock()
+'''
+
+[[survivor]]
+id = "1326a55f0d007e68893515e2e5fed433"
+file = "internal/sshserver/server_conns.go"
+symbol = "Server.forgetConn"
+model = "HostCallbackToken"
+element = "ForgetConn"
+class = "abstraction"
+reason = "closed flag update and token-map compaction are outside the model"
+follow_up = ""
+removed = '''
+	conn.closed = true
+'''
+added = '''
+	_ = conn.closed
+'''
+
+[[survivor]]
+id = "58c6621ee64535e2243ba68be84e4958"
+file = "internal/sshserver/server_conns.go"
+symbol = "Server.forgetConn"
+model = "HostCallbackToken"
+element = "ForgetConn"
+class = "abstraction"
+reason = "closed flag update and token-map compaction are outside the model"
+follow_up = ""
+removed = '''
+	conn.closed = true
+'''
+added = '''
+	conn.closed = false
+'''
+
+[[survivor]]
+id = "2c97aaf07a431395f4ccc9991cb5b0c4"
+file = "internal/sshserver/server_conns.go"
+symbol = "Server.forgetConn"
+model = "HostCallbackToken"
+element = "ForgetConn"
+class = "abstraction"
+reason = "closed flag update and token-map compaction are outside the model"
+follow_up = ""
+removed = '''
+		if len(conns) == 0 {
+'''
+added = '''
+		if len(conns) == -1 {
+'''
+
+[[survivor]]
+id = "349dc9d5b906a23e7c53094f4846db5b"
+file = "internal/sshserver/server_conns.go"
+symbol = "Server.forgetConn"
+model = "HostCallbackToken"
+element = "ForgetConn"
+class = "abstraction"
+reason = "closed flag update and token-map compaction are outside the model"
+follow_up = ""
+removed = '''
+		if len(conns) == 0 {
+'''
+added = '''
+		if len(conns) == 1 {
+'''
+
+[[survivor]]
+id = "a0d6fce17210c8aff74664823ecb8e1b"
+file = "internal/sshserver/server_conns.go"
+symbol = "Server.forgetConn"
+model = "HostCallbackToken"
+element = "ForgetConn"
+class = "abstraction"
+reason = "closed flag update and token-map compaction are outside the model"
+follow_up = ""
+removed = '''
+		if len(conns) == 0 {
+'''
+added = '''
+		if len(conns) != 0 {
+'''
+
+[[survivor]]
+id = "17bf8bf3cbf5916bdab2a82774bd7a90"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		if m.state == stateExecuting {
+			m.screen.paste(msg)
+			return m, nil
+		}
+'''
+added = '''
+		_, _, _, _ = m.state, m.screen.paste, msg, m
+'''
+
+[[survivor]]
+id = "2e196638d8addfaec54f71719e430e9a"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		if m.state == stateExecuting {
+'''
+added = '''
+		if m.state != stateExecuting {
+'''
+
+[[survivor]]
+id = "2073cbd3db8fc55b0f6915026514b252"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+			m.screen.paste(msg)
+'''
+added = '''
+			_, _ = m.screen.paste, msg
+'''
+
+[[survivor]]
+id = "aa8719ee4bcd87b36bc96eca7e368470"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+			m.screen.paste(msg)
+			return m, nil
+'''
+added = '''
+			_, _, _ = m.screen.paste, msg, m
+
+'''
+
+[[survivor]]
+id = "152e2f64c17e636234808f15ca386b80"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+			return m, nil
+'''
+added = '''
+			return nil, nil
+'''
+
+[[survivor]]
+id = "3112c27aa18e4c2df99232b5364bcb29"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		return m, cmd
+'''
+added = '''
+		return nil, cmd
+'''
+
+[[survivor]]
+id = "32fe822f52720343e264fe8fd4f45b68"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		if msg.seq != m.ansiBuf.seq {
+			return m, nil
+		}
+		cmd := m.flushPendingOutput()
+		return m, cmd
+'''
+added = '''
+		_, _, _, _, _ = msg.seq, m.ansiBuf.seq, m, m.flushPendingOutput, m
+'''
+
+[[survivor]]
+id = "6e1f2c318d329798b19a43498714a7b2"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		if msg.seq != m.ansiBuf.seq {
+'''
+added = '''
+		if msg.seq == m.ansiBuf.seq {
+'''
+
+[[survivor]]
+id = "29bdb3a6ac46366b0711d2fcbd01212e"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+			return m, nil
+'''
+added = '''
+			_ = m
+'''
+
+[[survivor]]
+id = "87f5dbe1f383745f605f13eb8ac24291"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		cmd := m.flushPendingOutput()
+		return m, cmd
+'''
+added = '''
+		_, _ = m.flushPendingOutput, m
+'''
+
+[[survivor]]
+id = "1b7f712c75ee7921c48b502ea113acb0"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		m.rebuildPending = false
+		m.rebuildCompletedView(false)
+		return m, nil
+'''
+added = '''
+		_, _, _ = m.rebuildPending, m.rebuildCompletedView, m
+'''
+
+[[survivor]]
+id = "90cb645d45bd39a78c656250153abf40"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		m.rebuildPending = false
+'''
+added = '''
+		m.rebuildPending = true
+'''
+
+[[survivor]]
+id = "cf0193dd5eaaab758e78cec50f3e90c1"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		m.rebuildPending = false
+'''
+added = '''
+		_ = m.rebuildPending
+'''
+
+[[survivor]]
+id = "ddfb297ab66ab23761d6e8ded0a3c825"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		m.rebuildCompletedView(false)
+'''
+added = '''
+		_ = m.rebuildCompletedView
+'''
+
+[[survivor]]
+id = "e3a63f0e697c3dc99745ebd0088e068b"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		m.rebuildCompletedView(false)
+'''
+added = '''
+		m.rebuildCompletedView(true)
+'''
+
+[[survivor]]
+id = "3819cd4f7c63c38ad411647cd5200bef"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		return m, nil
+'''
+added = '''
+		return nil, nil
+'''
+
+[[survivor]]
+id = "2b516ca03821bc800f12141ca86934e9"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		if pending := m.ansiBuf.flush(); len(pending) > 0 {
+'''
+added = '''
+		if pending := m.ansiBuf.flush(); len(pending) >= 0 {
+'''
+
+[[survivor]]
+id = "8187fe0ded9131462d832ca62e6332db"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		if pending := m.ansiBuf.flush(); len(pending) > 0 {
+'''
+added = '''
+		if pending := m.ansiBuf.flush(); len(pending) <= 0 {
+'''
+
+[[survivor]]
+id = "df6be87ccdb0b621a31df0f16b864d92"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		if pending := m.ansiBuf.flush(); len(pending) > 0 {
+'''
+added = '''
+		if pending := m.ansiBuf.flush(); len(pending) > -1 {
+'''
+
+[[survivor]]
+id = "e4de0f308ea99639ceaae6bfbb94e16b"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		if pending := m.ansiBuf.flush(); len(pending) > 0 {
+'''
+added = '''
+		if pending := m.ansiBuf.flush(); len(pending) > 1 {
+'''
+
+[[survivor]]
+id = "1676c47ae2077f56b6e0e46d8a2cde1a"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+			m.writeScreen(outputMsg{data: pending})
+'''
+added = '''
+			m.writeScreen(outputMsg{})
+'''
+
+[[survivor]]
+id = "88584f3f0f4b3066fb2501d652bb30d2"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+			m.writeScreen(outputMsg{data: pending})
+'''
+added = '''
+			_, _ = m.writeScreen, pending
+'''
+
+[[survivor]]
+id = "55c557b101efe939fcfee013f0108502"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		m.activeComponentType = ""
+'''
+added = '''
+		_ = m.activeComponentType
+'''
+
+[[survivor]]
+id = "35580a42e61feb5c52bdb292dc0cbf41"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+			m.ensureEmulatorGroundState()
+'''
+added = '''
+			_ = m.ensureEmulatorGroundState
+'''
+
+[[survivor]]
+id = "38bf292d3c8355780f654ee1f22c40d4"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+			m.ensureEmulatorGroundState()
+			m.writeScreen(outputMsg{data: []byte(leaveAltScreen)})
+'''
+added = '''
+			_, _ = m.ensureEmulatorGroundState, m.writeScreen
+
+'''
+
+[[survivor]]
+id = "afc69ac65168a4c74054e00e34a6d544"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+			m.writeScreen(outputMsg{data: []byte(leaveAltScreen)})
+'''
+added = '''
+			m.writeScreen(outputMsg{})
+'''
+
+[[survivor]]
+id = "c7d786b4177501c5160108e6b86a468f"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+			m.writeScreen(outputMsg{data: []byte(leaveAltScreen)})
+'''
+added = '''
+			_ = m.writeScreen
+'''
+
+[[survivor]]
+id = "768e808f263f6a95fb4aa86000e8695a"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		m.rebuildCompletedView(true)
+'''
+added = '''
+		_ = m.rebuildCompletedView
+'''
+
+[[survivor]]
+id = "d374420f39ccd150708001a26cfa0c42"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		m.rebuildCompletedView(true)
+'''
+added = '''
+		m.rebuildCompletedView(false)
+'''
+
+[[survivor]]
+id = "6c62051a86b1ab048226aa51697e0679"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+	if m.state == stateTUI && m.activeComponent != nil {
+'''
+added = '''
+	if m.state == stateTUI && m.activeComponent == nil {
+'''
+
+[[survivor]]
+id = "73d3c33abf02de0989556443eac7ec81"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+	if m.state == stateTUI && m.activeComponent != nil {
+'''
+added = '''
+	if m.state == stateTUI || m.activeComponent != nil {
+'''
+
+[[survivor]]
+id = "7d7d03d31ca46792444eeea456bef23e"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+	if m.state == stateTUI && m.activeComponent != nil {
+'''
+added = '''
+	if true && m.activeComponent != nil {
+'''
+
+[[survivor]]
+id = "aad9fa7ac793263f80973a6c01aaf9b3"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+	if m.state == stateTUI && m.activeComponent != nil {
+'''
+added = '''
+	if m.state == stateTUI && true {
+'''
+
+[[survivor]]
+id = "f5152a0b5b2d7ad37a18f8887cd9feac"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+	if m.state == stateTUI && m.activeComponent != nil {
+'''
+added = '''
+	if m.state != stateTUI && m.activeComponent != nil {
+'''
+
+[[survivor]]
+id = "f6fa9ba92e29373de657e585e1968c07"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+			m.activeComponent = ec
+'''
+added = '''
+			_, _ = m.activeComponent, ec
+'''
+
+[[survivor]]
+id = "088b6b23d80a20805ff1254a62bd718f"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		if doneCmd := m.componentDoneCmd(cmd); doneCmd != nil {
+'''
+added = '''
+		if doneCmd := m.componentDoneCmd(cmd); doneCmd == nil {
+'''
+
+[[survivor]]
+id = "6cde4ea0b877cda39d41057cec363506"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+			cmds = append(cmds, doneCmd)
+'''
+added = '''
+			_, _, _ = cmds, cmds, doneCmd
+'''
+
+[[survivor]]
+id = "12a97c4775d96595e2ba408c4afb25a9"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+	if m.ready && m.state == stateCompleted {
+'''
+added = '''
+	if m.ready && true {
+'''
+
+[[survivor]]
+id = "2a52863bcbe9943d2fad1e0a449f5fc0"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+	if m.ready && m.state == stateCompleted {
+'''
+added = '''
+	if m.ready || m.state == stateCompleted {
+'''
+
+[[survivor]]
+id = "be770dc9df6d4b12ced2ea75f6d6ebd5"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+	if m.ready && m.state == stateCompleted {
+'''
+added = '''
+	if m.ready && m.state != stateCompleted {
+'''
+
+[[survivor]]
+id = "e188b82558868343ca22699d7dee1fab"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+	if m.ready && m.state == stateCompleted {
+'''
+added = '''
+	if true && m.state == stateCompleted {
+'''
+
+[[survivor]]
+id = "08d480941da8247f07144b9652335d0b"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+		cmds = append(cmds, cmd)
+'''
+added = '''
+		_, _, _ = cmds, cmds, cmd
+'''
+
+[[survivor]]
+id = "255eb7f22b714e940834f178bbfff281"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+	return m, tea.Batch(cmds...)
+'''
+added = '''
+	return m, nil
+'''
+
+[[survivor]]
+id = "35962929ba2d51818a636f7401e419c4"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.Update"
+model = "TUIServerLifecycle"
+element = "ModelUpdate"
+class = "abstraction"
+reason = "PTY output buffering, ansiBuf flushing, paste forwarding, viewport rebuild, completion view rendering, alt-screen recovery, and Bubble Tea model/cmd return plumbing are outside the model"
+follow_up = ""
+removed = '''
+	return m, tea.Batch(cmds...)
+'''
+added = '''
+	return nil, tea.Batch(cmds...)
+'''
+
+[[survivor]]
+id = "d058780a777d7e27913806ac05412065"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.handleTUIComponentRequest"
+model = "TUIServerLifecycle"
+element = "ModelRequest"
+class = "abstraction"
+reason = "modal sizing, styled-text synchronous fast-path, and error reply on invalid component options are outside the model"
+follow_up = ""
+removed = '''
+		go func() {
+'''
+added = '''
+		func() {
+'''
+
+[[survivor]]
+id = "cc62054bb198c30139cdc01e35d7f992"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.handleTUIComponentRequest"
+model = "TUIServerLifecycle"
+element = "ModelRequest"
+class = "abstraction"
+reason = "modal sizing, styled-text synchronous fast-path, and error reply on invalid component options are outside the model"
+follow_up = ""
+removed = '''
+			msg.ResponseCh <- ComponentResponse{Err: fmt.Errorf("failed to create component: %w", err)}
+'''
+added = '''
+			msg.ResponseCh <- ComponentResponse{Err: fmt.Errorf("failed to create component: %v", err)}
+'''
+
+[[survivor]]
+id = "0bde05196d3f7635b365d4d9f16de349"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.handleTUIComponentRequest"
+model = "TUIServerLifecycle"
+element = "ModelRequest"
+class = "abstraction"
+reason = "modal sizing, styled-text synchronous fast-path, and error reply on invalid component options are outside the model"
+follow_up = ""
+removed = '''
+	return m, m.activeComponent.Init()
+'''
+added = '''
+	return m, nil
+'''
+
+[[survivor]]
+id = "065b2024133c2be321bc9ffee22fe06b"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.handleTUIComponentDone"
+model = "TUIServerLifecycle"
+element = "ModelDone"
+class = "abstraction"
+reason = "result/error/cancelled payload fields, alt-screen clearing, and error-to-result conversion abstracted to respReady"
+follow_up = ""
+removed = '''
+		return m, nil
+'''
+added = '''
+		_ = m
+'''
+
+[[survivor]]
+id = "46a499ccec4d34a6959abf2ede75de68"
+file = "internal/tui/interactive_model.go"
+symbol = "interactiveModel.handleTUIComponentDone"
+model = "TUIServerLifecycle"
+element = "ModelDone"
+class = "abstraction"
+reason = "result/error/cancelled payload fields, alt-screen clearing, and error-to-result conversion abstracted to respReady"
+follow_up = ""
+removed = '''
+	go func() {
+'''
+added = '''
+	func() {
+'''
+
+[[survivor]]
+id = "40f271d4d7f8a1af30d6ab81085c1fc0"
+file = "internal/tui/interactive_model.go"
+symbol = "cancelComponentResponse"
+model = "TUIServerLifecycle"
+element = "CancelResp"
+class = "abstraction"
+reason = "buffered vs goroutine send and select non-blocking send abstracted to respReady"
+follow_up = ""
+removed = '''
+	case ch <- resp:
+		return
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "4fe45124807971a403124d436a7be14b"
+file = "internal/tuiserver/server.go"
+symbol = "Server.Start"
+model = "TUIServerLifecycle"
+element = "StartBind"
+class = "abstraction"
+reason = "error propagation, and failStart cause forwarding abstracted to single bind step"
+follow_up = ""
+removed = '''
+	if err := s.base.TransitionToStarting(ctx); err != nil {
+'''
+added = '''
+	if err := s.base.TransitionToStarting(ctx); false {
+'''
+
+[[survivor]]
+id = "df81b7ef83e5c226011e9acd0b4d02d5"
+file = "internal/tuiserver/server.go"
+symbol = "Server.Start"
+model = "TUIServerLifecycle"
+element = "StartBind"
+class = "abstraction"
+reason = "error propagation, and failStart cause forwarding abstracted to single bind step"
+follow_up = ""
+removed = '''
+		return err
+'''
+added = '''
+		_ = err
+'''
+
+[[survivor]]
+id = "3d6f70c183283e8a1a74850f0c597ce1"
+file = "internal/tuiserver/server.go"
+symbol = "Server.Start"
+model = "TUIServerLifecycle"
+element = "StartBind"
+class = "abstraction"
+reason = "error propagation, and failStart cause forwarding abstracted to single bind step"
+follow_up = ""
+removed = '''
+		return s.failStart(ctx, errServerStoppedDuringStart)
+'''
+added = '''
+		return s.failStart(nil, errServerStoppedDuringStart)
+'''
+
+[[survivor]]
+id = "66507854e2c7e17ae502c44aa2aaa534"
+file = "internal/tuiserver/server.go"
+symbol = "Server.Start"
+model = "TUIServerLifecycle"
+element = "StartBind"
+class = "abstraction"
+reason = "error propagation, and failStart cause forwarding abstracted to single bind step"
+follow_up = ""
+removed = '''
+		return s.failStart(ctx, errServerStoppedDuringStart)
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "7ba063b3ce9bb4cd68b6f9db16af67e2"
+file = "internal/tuiserver/server.go"
+symbol = "Server.Start"
+model = "TUIServerLifecycle"
+element = "StartBind"
+class = "abstraction"
+reason = "error propagation, and failStart cause forwarding abstracted to single bind step"
+follow_up = ""
+removed = '''
+		return s.failStart(ctx, errServerStoppedDuringStart)
+'''
+added = '''
+		_, _, _ = s.failStart, ctx, errServerStoppedDuringStart
+'''
+
+[[survivor]]
+id = "bd21b719302567628bc2c37ce25a315f"
+file = "internal/tuiserver/server.go"
+symbol = "Server.Stop"
+model = "TUIServerLifecycle"
+element = "StopTeardown"
+class = "abstraction"
+reason = "transition guard, teardown/WaitForShutdown/closeRequestChannel ordering, defer unlock timing, and error propagation are outside the model"
+follow_up = ""
+removed = '''
+	defer s.stopMu.Unlock()
+'''
+added = '''
+	s.stopMu.Unlock()
+'''
+
+[[survivor]]
+id = "ae98c93c03ab51c036bc2ce80662d7b0"
+file = "internal/tuiserver/server.go"
+symbol = "Server.Stop"
+model = "TUIServerLifecycle"
+element = "StopTeardown"
+class = "abstraction"
+reason = "transition guard, teardown/WaitForShutdown/closeRequestChannel ordering, defer unlock timing, and error propagation are outside the model"
+follow_up = ""
+removed = '''
+	if !s.base.TransitionToStopping() {
+'''
+added = '''
+	if s.base.TransitionToStopping() {
+'''
+
+[[survivor]]
+id = "2a4ccabe8a46f111ece1cd3167414298"
+file = "internal/tuiserver/server.go"
+symbol = "Server.Stop"
+model = "TUIServerLifecycle"
+element = "StopTeardown"
+class = "abstraction"
+reason = "transition guard, teardown/WaitForShutdown/closeRequestChannel ordering, defer unlock timing, and error propagation are outside the model"
+follow_up = ""
+removed = '''
+		err := s.teardown(context.Background())
+		s.base.WaitForShutdown()
+		s.closeRequestChannel()
+		return err
+'''
+added = '''
+		_, _, _, _ = s.teardown, context.Background, s.base.WaitForShutdown, s.closeRequestChannel
+
+'''
+
+[[survivor]]
+id = "01a626a8f2c6baf6e953c9f3e561f851"
+file = "internal/tuiserver/server.go"
+symbol = "Server.Stop"
+model = "TUIServerLifecycle"
+element = "StopTeardown"
+class = "abstraction"
+reason = "transition guard, teardown/WaitForShutdown/closeRequestChannel ordering, defer unlock timing, and error propagation are outside the model"
+follow_up = ""
+removed = '''
+		s.base.WaitForShutdown()
+'''
+added = '''
+		_ = s.base.WaitForShutdown
+'''
+
+[[survivor]]
+id = "afefb298f4d2da636ff94dafda446cfd"
+file = "internal/tuiserver/server.go"
+symbol = "Server.Stop"
+model = "TUIServerLifecycle"
+element = "StopTeardown"
+class = "abstraction"
+reason = "transition guard, teardown/WaitForShutdown/closeRequestChannel ordering, defer unlock timing, and error propagation are outside the model"
+follow_up = ""
+removed = '''
+	s.base.WaitForShutdown()
+'''
+added = '''
+	_ = s.base.WaitForShutdown
+'''
+
+[[survivor]]
+id = "d1395791796d277810e3e2632130fc14"
+file = "internal/tuiserver/server.go"
+symbol = "Server.Stop"
+model = "TUIServerLifecycle"
+element = "StopTeardown"
+class = "abstraction"
+reason = "transition guard, teardown/WaitForShutdown/closeRequestChannel ordering, defer unlock timing, and error propagation are outside the model"
+follow_up = ""
+removed = '''
+	s.closeRequestChannel()
+'''
+added = '''
+	_ = s.closeRequestChannel
+'''
+
+[[survivor]]
+id = "1e271272e067a939fc971804e6ef8b69"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListeners"
+model = "TUIServerLifecycle"
+element = "StartPublish"
+class = "abstraction"
+reason = "port assignment, goroutine/WaitGroup scheduling, listener cleanup, and failStart error forwarding are outside the model"
+follow_up = ""
+removed = '''
+		closeListeners(listeners)
+'''
+added = '''
+		_ = listeners
+'''
+
+[[survivor]]
+id = "fd057cf256811109c15baa2d384a405d"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListeners"
+model = "TUIServerLifecycle"
+element = "StartPublish"
+class = "abstraction"
+reason = "port assignment, goroutine/WaitGroup scheduling, listener cleanup, and failStart error forwarding are outside the model"
+follow_up = ""
+removed = '''
+		closeListeners(listeners)
+		return s.failStart(ctx, err)
+'''
+added = '''
+		_, _, _, _ = listeners, s.failStart, ctx, err
+
+'''
+
+[[survivor]]
+id = "f1e90ec3230b7b66b273eff63937bbb2"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListeners"
+model = "TUIServerLifecycle"
+element = "StartPublish"
+class = "abstraction"
+reason = "port assignment, goroutine/WaitGroup scheduling, listener cleanup, and failStart error forwarding are outside the model"
+follow_up = ""
+removed = '''
+		s.srvMu.Unlock()
+		closeListeners(listeners)
+		return s.failStart(ctx, errServerStoppedDuringStart)
+'''
+added = '''
+		_, _, _, _, _ = s.srvMu.Unlock, listeners, s.failStart, ctx, errServerStoppedDuringStart
+
+'''
+
+[[survivor]]
+id = "ee6dbb8cafaadb5d5ceaab7dd3a80fc1"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListeners"
+model = "TUIServerLifecycle"
+element = "StartPublish"
+class = "abstraction"
+reason = "port assignment, goroutine/WaitGroup scheduling, listener cleanup, and failStart error forwarding are outside the model"
+follow_up = ""
+removed = '''
+	s.base.TransitionToRunning()
+'''
+added = '''
+	_ = s.base.TransitionToRunning
+'''
+
+[[survivor]]
+id = "2f3bef3a0b263c8f2775dd85f009590a"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListeners"
+model = "TUIServerLifecycle"
+element = "StartPublish"
+class = "abstraction"
+reason = "port assignment, goroutine/WaitGroup scheduling, listener cleanup, and failStart error forwarding are outside the model"
+follow_up = ""
+removed = '''
+		if lastErr := s.base.LastError(); lastErr != nil {
+'''
+added = '''
+		if lastErr := s.base.LastError(); false {
+'''
+
+[[survivor]]
+id = "a38bb3c49675b80349e8075626aa85a5"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListeners"
+model = "TUIServerLifecycle"
+element = "StartPublish"
+class = "abstraction"
+reason = "port assignment, goroutine/WaitGroup scheduling, listener cleanup, and failStart error forwarding are outside the model"
+follow_up = ""
+removed = '''
+			return s.failStart(ctx, lastErr)
+'''
+added = '''
+			_, _, _ = s.failStart, ctx, lastErr
+'''
+
+[[survivor]]
+id = "c14ec8338dcefc0ff1c1836ba3ea3f81"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListeners"
+model = "TUIServerLifecycle"
+element = "StartPublish"
+class = "abstraction"
+reason = "port assignment, goroutine/WaitGroup scheduling, listener cleanup, and failStart error forwarding are outside the model"
+follow_up = ""
+removed = '''
+			return s.failStart(ctx, lastErr)
+'''
+added = '''
+			return s.failStart(nil, lastErr)
+'''
+
+[[survivor]]
+id = "cac32f161b112279fb0272298eb0c311"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListeners"
+model = "TUIServerLifecycle"
+element = "StartPublish"
+class = "abstraction"
+reason = "port assignment, goroutine/WaitGroup scheduling, listener cleanup, and failStart error forwarding are outside the model"
+follow_up = ""
+removed = '''
+			return s.failStart(ctx, lastErr)
+'''
+added = '''
+			return nil
+'''
+
+[[survivor]]
+id = "91ba39f36c39ce412fed8a0850c69009"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListeners"
+model = "TUIServerLifecycle"
+element = "StartPublish"
+class = "abstraction"
+reason = "port assignment, goroutine/WaitGroup scheduling, listener cleanup, and failStart error forwarding are outside the model"
+follow_up = ""
+removed = '''
+	s.port = port
+'''
+added = '''
+	_, _ = s.port, port
+'''
+
+[[survivor]]
+id = "1587bfbfa2d461c383443305c210d693"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListeners"
+model = "TUIServerLifecycle"
+element = "StartPublish"
+class = "abstraction"
+reason = "port assignment, goroutine/WaitGroup scheduling, listener cleanup, and failStart error forwarding are outside the model"
+follow_up = ""
+removed = '''
+	s.activeServe.Store(int32(len(listeners)))
+'''
+added = '''
+	_, _ = s.activeServe.Store, listeners
+'''
+
+[[survivor]]
+id = "58abf64f25b8859a3353d4fccaf03d57"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListeners"
+model = "TUIServerLifecycle"
+element = "StartPublish"
+class = "abstraction"
+reason = "port assignment, goroutine/WaitGroup scheduling, listener cleanup, and failStart error forwarding are outside the model"
+follow_up = ""
+removed = '''
+		go s.serveListener(ctx, listener)
+'''
+added = '''
+		s.serveListener(ctx, listener)
+'''
+
+[[survivor]]
+id = "f489badd0223763601a89cbe875c9594"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListeners"
+model = "TUIServerLifecycle"
+element = "StartPublish"
+class = "abstraction"
+reason = "port assignment, goroutine/WaitGroup scheduling, listener cleanup, and failStart error forwarding are outside the model"
+follow_up = ""
+removed = '''
+		go s.serveListener(ctx, listener)
+'''
+added = '''
+		go s.serveListener(nil, listener)
+'''
+
+[[survivor]]
+id = "785cd8eed63a84f43505dd6de34031b3"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListener"
+model = "TUIServerLifecycle"
+element = "ServeLoop"
+class = "abstraction"
+reason = "error wrapping, activeServe decrement condition, HTTP server Shutdown fallback, and context cancellation are outside the model"
+follow_up = ""
+removed = '''
+	defer s.base.DoneGoroutine()
+'''
+added = '''
+	s.base.DoneGoroutine()
+'''
+
+[[survivor]]
+id = "1a7869c446f193c5d4eb3f592d2f38f0"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListener"
+model = "TUIServerLifecycle"
+element = "ServeLoop"
+class = "abstraction"
+reason = "error wrapping, activeServe decrement condition, HTTP server Shutdown fallback, and context cancellation are outside the model"
+follow_up = ""
+removed = '''
+		if s.activeServe.Add(-1) == 0 && s.base.State() == serverbase.StateFailed {
+'''
+added = '''
+		if s.activeServe.Add(-1) == 0 || s.base.State() == serverbase.StateFailed {
+'''
+
+[[survivor]]
+id = "96d073a038ba378a0671c94b7a3067b4"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListener"
+model = "TUIServerLifecycle"
+element = "ServeLoop"
+class = "abstraction"
+reason = "error wrapping, activeServe decrement condition, HTTP server Shutdown fallback, and context cancellation are outside the model"
+follow_up = ""
+removed = '''
+		if s.activeServe.Add(-1) == 0 && s.base.State() == serverbase.StateFailed {
+'''
+added = '''
+		if s.activeServe.Add(-1) == 0 && true {
+'''
+
+[[survivor]]
+id = "f08d1fc0d1426ac1e79452e876902329"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListener"
+model = "TUIServerLifecycle"
+element = "ServeLoop"
+class = "abstraction"
+reason = "error wrapping, activeServe decrement condition, HTTP server Shutdown fallback, and context cancellation are outside the model"
+follow_up = ""
+removed = '''
+		if s.activeServe.Add(-1) == 0 && s.base.State() == serverbase.StateFailed {
+'''
+added = '''
+		if true && s.base.State() == serverbase.StateFailed {
+'''
+
+[[survivor]]
+id = "52f26a43ab79c118156c203a6a69fb95"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListener"
+model = "TUIServerLifecycle"
+element = "ServeLoop"
+class = "abstraction"
+reason = "error wrapping, activeServe decrement condition, HTTP server Shutdown fallback, and context cancellation are outside the model"
+follow_up = ""
+removed = '''
+		if s.base.TransitionToFailed(fmt.Errorf("serve error: %w", serveErr)) != nil {
+'''
+added = '''
+		if s.base.TransitionToFailed(fmt.Errorf("serve error: %w", serveErr)) == nil {
+'''
+
+[[survivor]]
+id = "5bb69503bc9e959ac1986ef5495c5ffb"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListener"
+model = "TUIServerLifecycle"
+element = "ServeLoop"
+class = "abstraction"
+reason = "error wrapping, activeServe decrement condition, HTTP server Shutdown fallback, and context cancellation are outside the model"
+follow_up = ""
+removed = '''
+		if s.base.TransitionToFailed(fmt.Errorf("serve error: %w", serveErr)) != nil {
+'''
+added = '''
+		if s.base.TransitionToFailed(fmt.Errorf("serve error: %v", serveErr)) != nil {
+'''
+
+[[survivor]]
+id = "166c8f79e18b248bdc3cce4b9e685982"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListener"
+model = "TUIServerLifecycle"
+element = "ServeLoop"
+class = "abstraction"
+reason = "error wrapping, activeServe decrement condition, HTTP server Shutdown fallback, and context cancellation are outside the model"
+follow_up = ""
+removed = '''
+			shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownTimeout)
+			if err := s.httpServer.Shutdown(shutdownCtx); err != nil {
+				_ = s.httpServer.Close()
+			}
+			cancel()
+'''
+added = '''
+			_, _, _, _, _ = context.WithTimeout, context.WithoutCancel, ctx, s.httpServer.Shutdown, s.httpServer.Close
+
+'''
+
+[[survivor]]
+id = "fd3f8f1b58a241e2c957ad7acd69c16a"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListener"
+model = "TUIServerLifecycle"
+element = "ServeLoop"
+class = "abstraction"
+reason = "error wrapping, activeServe decrement condition, HTTP server Shutdown fallback, and context cancellation are outside the model"
+follow_up = ""
+removed = '''
+			if err := s.httpServer.Shutdown(shutdownCtx); err != nil {
+'''
+added = '''
+			if err := s.httpServer.Shutdown(shutdownCtx); err == nil {
+'''
+
+[[survivor]]
+id = "d312a85a42e12383c6f41861a12a1189"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListener"
+model = "TUIServerLifecycle"
+element = "ServeLoop"
+class = "abstraction"
+reason = "error wrapping, activeServe decrement condition, HTTP server Shutdown fallback, and context cancellation are outside the model"
+follow_up = ""
+removed = '''
+				_ = s.httpServer.Close()
+'''
+added = '''
+				_ = s.httpServer.Close
+'''
+
+[[survivor]]
+id = "a122ae8dbaa1e74be05456fed5572691"
+file = "internal/tuiserver/server.go"
+symbol = "Server.serveListener"
+model = "TUIServerLifecycle"
+element = "ServeLoop"
+class = "abstraction"
+reason = "error wrapping, activeServe decrement condition, HTTP server Shutdown fallback, and context cancellation are outside the model"
+follow_up = ""
+removed = '''
+			cancel()
+'''
+added = '''
+			_ = cancel
+'''
+
+[[survivor]]
+id = "48af03d5d507013965960b2d938a6b43"
+file = "internal/tuiserver/server.go"
+symbol = "Server.failStart"
+model = "TUIServerLifecycle"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, teardown error handling, errors.Join return, and recorded-error selection are outside the model"
+follow_up = ""
+removed = '''
+	if teardownErr := s.teardown(context.WithoutCancel(ctx)); teardownErr != nil && recorded == nil {
+'''
+added = '''
+	if teardownErr := s.teardown(context.WithoutCancel(ctx)); teardownErr == nil && recorded == nil {
+'''
+
+[[survivor]]
+id = "60c590d00efa5845eb45b4c750fe596c"
+file = "internal/tuiserver/server.go"
+symbol = "Server.failStart"
+model = "TUIServerLifecycle"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, teardown error handling, errors.Join return, and recorded-error selection are outside the model"
+follow_up = ""
+removed = '''
+	if teardownErr := s.teardown(context.WithoutCancel(ctx)); teardownErr != nil && recorded == nil {
+'''
+added = '''
+	if teardownErr := s.teardown(context.WithoutCancel(ctx)); teardownErr != nil && recorded != nil {
+'''
+
+[[survivor]]
+id = "6ff8db6bc3960e01bb8182c430ece50e"
+file = "internal/tuiserver/server.go"
+symbol = "Server.failStart"
+model = "TUIServerLifecycle"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, teardown error handling, errors.Join return, and recorded-error selection are outside the model"
+follow_up = ""
+removed = '''
+	if teardownErr := s.teardown(context.WithoutCancel(ctx)); teardownErr != nil && recorded == nil {
+'''
+added = '''
+	if teardownErr := s.teardown(context.WithoutCancel(ctx)); teardownErr != nil && true {
+'''
+
+[[survivor]]
+id = "8911b318517e10be31f7090ef6cd07c4"
+file = "internal/tuiserver/server.go"
+symbol = "Server.failStart"
+model = "TUIServerLifecycle"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, teardown error handling, errors.Join return, and recorded-error selection are outside the model"
+follow_up = ""
+removed = '''
+	if teardownErr := s.teardown(context.WithoutCancel(ctx)); teardownErr != nil && recorded == nil {
+'''
+added = '''
+	if teardownErr := s.teardown(context.WithoutCancel(ctx)); true && recorded == nil {
+'''
+
+[[survivor]]
+id = "8fbcdc128242894da9ff1f7240ac8456"
+file = "internal/tuiserver/server.go"
+symbol = "Server.failStart"
+model = "TUIServerLifecycle"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, teardown error handling, errors.Join return, and recorded-error selection are outside the model"
+follow_up = ""
+removed = '''
+	if teardownErr := s.teardown(context.WithoutCancel(ctx)); teardownErr != nil && recorded == nil {
+'''
+added = '''
+	if teardownErr := s.teardown(context.WithoutCancel(ctx)); teardownErr != nil || recorded == nil {
+'''
+
+[[survivor]]
+id = "5bd3a1bf536d1ba7f5c029fb19833c95"
+file = "internal/tuiserver/server.go"
+symbol = "Server.failStart"
+model = "TUIServerLifecycle"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, teardown error handling, errors.Join return, and recorded-error selection are outside the model"
+follow_up = ""
+removed = '''
+		return errors.Join(cause, teardownErr)
+'''
+added = '''
+		_, _, _ = errors.Join, cause, teardownErr
+'''
+
+[[survivor]]
+id = "688894867e42b31452605c5991118c65"
+file = "internal/tuiserver/server.go"
+symbol = "Server.failStart"
+model = "TUIServerLifecycle"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, teardown error handling, errors.Join return, and recorded-error selection are outside the model"
+follow_up = ""
+removed = '''
+		return errors.Join(cause, teardownErr)
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "b23a647735a2fba98cd8242081dda1ee"
+file = "internal/tuiserver/server.go"
+symbol = "Server.failStart"
+model = "TUIServerLifecycle"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, teardown error handling, errors.Join return, and recorded-error selection are outside the model"
+follow_up = ""
+removed = '''
+	if recorded != nil {
+'''
+added = '''
+	if false {
+'''
+
+[[survivor]]
+id = "56f9ab8f59dee33c2fefd84fa232bdfa"
+file = "internal/tuiserver/server.go"
+symbol = "Server.failStart"
+model = "TUIServerLifecycle"
+element = "FailStart"
+class = "abstraction"
+reason = "cause error wrapping, teardown error handling, errors.Join return, and recorded-error selection are outside the model"
+follow_up = ""
+removed = '''
+		return recorded
+'''
+added = '''
+		_ = recorded
+'''
+
+[[survivor]]
+id = "973936140638ae0f52f2219456e3c264"
+file = "internal/tuiserver/server.go"
+symbol = "Server.teardown"
+model = "TUIServerLifecycle"
+element = "Teardown"
+class = "abstraction"
+reason = "tornDown state update, HTTP server close, and listener cleanup are outside the model"
+follow_up = ""
+removed = '''
+		s.srvMu.Unlock()
+		return nil
+'''
+added = '''
+		_ = s.srvMu.Unlock
+
+'''
+
+[[survivor]]
+id = "9fb41c02f23bbab8a67f751cb633f8b3"
+file = "internal/tuiserver/server.go"
+symbol = "Server.teardown"
+model = "TUIServerLifecycle"
+element = "Teardown"
+class = "abstraction"
+reason = "tornDown state update, HTTP server close, and listener cleanup are outside the model"
+follow_up = ""
+removed = '''
+	s.tornDown = true
+'''
+added = '''
+	_ = s.tornDown
+'''
+
+[[survivor]]
+id = "d597b962f4d7434aead0a0c5fc9dcb8e"
+file = "internal/tuiserver/server.go"
+symbol = "Server.teardown"
+model = "TUIServerLifecycle"
+element = "Teardown"
+class = "abstraction"
+reason = "tornDown state update, HTTP server close, and listener cleanup are outside the model"
+follow_up = ""
+removed = '''
+	s.tornDown = true
+'''
+added = '''
+	s.tornDown = false
+'''
+
+[[survivor]]
+id = "fefe144e133b5f7d647fa7a9a507638f"
+file = "internal/tuiserver/server.go"
+symbol = "Server.teardown"
+model = "TUIServerLifecycle"
+element = "Teardown"
+class = "abstraction"
+reason = "tornDown state update, HTTP server close, and listener cleanup are outside the model"
+follow_up = ""
+removed = '''
+	defer cancel()
+'''
+added = '''
+	cancel()
+'''
+
+[[survivor]]
+id = "0baa9121db59545d9ecd8ee0bc2a6732"
+file = "internal/tuiserver/server.go"
+symbol = "Server.teardown"
+model = "TUIServerLifecycle"
+element = "Teardown"
+class = "abstraction"
+reason = "tornDown state update, HTTP server close, and listener cleanup are outside the model"
+follow_up = ""
+removed = '''
+		_ = s.httpServer.Close()
+'''
+added = '''
+		_ = s.httpServer.Close
+'''
+
+[[survivor]]
+id = "93107cdbe37ddd8557e746dff92e6c69"
+file = "internal/tuiserver/server.go"
+symbol = "Server.teardown"
+model = "TUIServerLifecycle"
+element = "Teardown"
+class = "abstraction"
+reason = "tornDown state update, HTTP server close, and listener cleanup are outside the model"
+follow_up = ""
+removed = '''
+	closeListeners(listeners)
+'''
+added = '''
+	_ = listeners
+'''
+
+[[survivor]]
+id = "7287fc21fdb5ae2628db2cf099415e3d"
+file = "internal/tuiserver/server.go"
+symbol = "Server.closeRequestChannel"
+model = "TUIServerLifecycle"
+element = "CloseRequestCh"
+class = "abstraction"
+reason = "requestChClosed flag and mutex unlock are outside the model"
+follow_up = ""
+removed = '''
+		s.requestChClosed = true
+'''
+added = '''
+		_ = s.requestChClosed
+'''
+
+[[survivor]]
+id = "95755682c865177de8a712c1b8c3545d"
+file = "internal/tuiserver/server.go"
+symbol = "Server.closeRequestChannel"
+model = "TUIServerLifecycle"
+element = "CloseRequestCh"
+class = "abstraction"
+reason = "requestChClosed flag and mutex unlock are outside the model"
+follow_up = ""
+removed = '''
+		s.requestChClosed = true
+'''
+added = '''
+		s.requestChClosed = false
+'''
+
+[[survivor]]
+id = "58c624bbdd531fd95504db5ff513d3df"
+file = "internal/tuiserver/server.go"
+symbol = "Server.closeRequestChannel"
+model = "TUIServerLifecycle"
+element = "CloseRequestCh"
+class = "abstraction"
+reason = "requestChClosed flag and mutex unlock are outside the model"
+follow_up = ""
+removed = '''
+		s.requestChMu.Unlock()
+'''
+added = '''
+		_ = s.requestChMu.Unlock
+'''
+
+[[survivor]]
+id = "54a8504f32fc432cda9a884bc26bfded"
+file = "internal/tuiserver/server.go"
+symbol = "Server.handleTUI"
+model = "TUIServerLifecycle"
+element = "HandleTUIBegin"
+class = "abstraction"
+reason = "body read / JSON unmarshalling, request field forwarding, HTTP response encoding, and context/shutdown select error paths are outside the model"
+follow_up = ""
+removed = '''
+		s.sendError(w, "failed to read request body", http.StatusBadRequest)
+'''
+added = '''
+		_, _, _ = s.sendError, w, http.StatusBadRequest
+'''
+
+[[survivor]]
+id = "91824061c67d7644814bf650c3e65bf4"
+file = "internal/tuiserver/server.go"
+symbol = "Server.handleTUI"
+model = "TUIServerLifecycle"
+element = "HandleTUIBegin"
+class = "abstraction"
+reason = "body read / JSON unmarshalling, request field forwarding, HTTP response encoding, and context/shutdown select error paths are outside the model"
+follow_up = ""
+removed = '''
+		s.sendError(w, "failed to read request body", http.StatusBadRequest)
+		return
+'''
+added = '''
+		_, _, _ = s.sendError, w, http.StatusBadRequest
+
+'''
+
+[[survivor]]
+id = "3bb632e1bf662b28e1515488e1b2280a"
+file = "internal/tuiserver/server.go"
+symbol = "Server.handleTUI"
+model = "TUIServerLifecycle"
+element = "HandleTUIBegin"
+class = "abstraction"
+reason = "body read / JSON unmarshalling, request field forwarding, HTTP response encoding, and context/shutdown select error paths are outside the model"
+follow_up = ""
+removed = '''
+	if err := json.Unmarshal(body, &req); err != nil {
+'''
+added = '''
+	if err := json.Unmarshal(body, &req); false {
+'''
+
+[[survivor]]
+id = "578f8385edfa2d6c3cd182f13b75fb2a"
+file = "internal/tuiserver/server.go"
+symbol = "Server.handleTUI"
+model = "TUIServerLifecycle"
+element = "HandleTUIBegin"
+class = "abstraction"
+reason = "body read / JSON unmarshalling, request field forwarding, HTTP response encoding, and context/shutdown select error paths are outside the model"
+follow_up = ""
+removed = '''
+		s.sendError(w, "invalid JSON: "+err.Error(), http.StatusBadRequest)
+		return
+'''
+added = '''
+		_, _, _, _ = s.sendError, w, err.Error, http.StatusBadRequest
+
+'''
+
+[[survivor]]
+id = "f345136b39e65f4c895d73f8b645a24e"
+file = "internal/tuiserver/server.go"
+symbol = "Server.handleTUI"
+model = "TUIServerLifecycle"
+element = "HandleTUIBegin"
+class = "abstraction"
+reason = "body read / JSON unmarshalling, request field forwarding, HTTP response encoding, and context/shutdown select error paths are outside the model"
+follow_up = ""
+removed = '''
+	responseCh := make(chan Response, 1)
+'''
+added = '''
+	responseCh := make(chan Response, 0)
+'''
+
+[[survivor]]
+id = "f82aa77b966440b0372d8348a2b5c196"
+file = "internal/tuiserver/server.go"
+symbol = "Server.handleTUI"
+model = "TUIServerLifecycle"
+element = "HandleTUIBegin"
+class = "equivalent"
+reason = "buffered chan capacity 2 equals capacity 1 for a single response send"
+follow_up = ""
+removed = '''
+	responseCh := make(chan Response, 1)
+'''
+added = '''
+	responseCh := make(chan Response, 2)
+'''
+
+[[survivor]]
+id = "b6a12c06b5c3f5bb57cd77fe016ef3bb"
+file = "internal/tuiserver/server.go"
+symbol = "Server.handleTUI"
+model = "TUIServerLifecycle"
+element = "HandleTUIBegin"
+class = "abstraction"
+reason = "body read / JSON unmarshalling, request field forwarding, HTTP response encoding, and context/shutdown select error paths are outside the model"
+follow_up = ""
+removed = '''
+		Component:  req.Component,
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "c9d10b9005f61d869f1014f3ef69713f"
+file = "internal/tuiserver/server.go"
+symbol = "Server.handleTUI"
+model = "TUIServerLifecycle"
+element = "HandleTUIBegin"
+class = "abstraction"
+reason = "body read / JSON unmarshalling, request field forwarding, HTTP response encoding, and context/shutdown select error paths are outside the model"
+follow_up = ""
+removed = '''
+		Component:  req.Component,
+		Options:    req.Options,
+'''
+added = '''
+		Component: req.Component,
+
+'''
+
+[[survivor]]
+id = "13e9df048551c6768f44955ea9425498"
+file = "internal/tuiserver/server.go"
+symbol = "Server.handleTUI"
+model = "TUIServerLifecycle"
+element = "HandleTUIBegin"
+class = "abstraction"
+reason = "body read / JSON unmarshalling, request field forwarding, HTTP response encoding, and context/shutdown select error paths are outside the model"
+follow_up = ""
+removed = '''
+		s.requestChMu.RUnlock()
+'''
+added = '''
+		_ = s.requestChMu.RUnlock
+'''
+
+[[survivor]]
+id = "f10aa10ec09f9ba7b7df8727dbbb4014"
+file = "internal/tuiserver/server.go"
+symbol = "Server.handleTUI"
+model = "TUIServerLifecycle"
+element = "HandleTUIBegin"
+class = "abstraction"
+reason = "body read / JSON unmarshalling, request field forwarding, HTTP response encoding, and context/shutdown select error paths are outside the model"
+follow_up = ""
+removed = '''
+		s.requestChMu.RUnlock()
+		s.sendError(w, errMsgServerShuttingDown, http.StatusServiceUnavailable)
+		return
+'''
+added = '''
+		_, _, _, _ = s.requestChMu.RUnlock, s.sendError, w, http.StatusServiceUnavailable
+
+'''
+
+[[survivor]]
+id = "7d9284b6c4d49347089933eb98955328"
+file = "internal/tuiserver/server.go"
+symbol = "Server.handleTUI"
+model = "TUIServerLifecycle"
+element = "HandleTUIBegin"
+class = "abstraction"
+reason = "body read / JSON unmarshalling, request field forwarding, HTTP response encoding, and context/shutdown select error paths are outside the model"
+follow_up = ""
+removed = '''
+		s.sendError(w, errMsgServerShuttingDown, http.StatusServiceUnavailable)
+'''
+added = '''
+		_, _, _ = s.sendError, w, http.StatusServiceUnavailable
+'''
+
+[[survivor]]
+id = "abec774d187141d1eb1d1d407f9beadb"
+file = "internal/tuiserver/server.go"
+symbol = "Server.handleTUI"
+model = "TUIServerLifecycle"
+element = "HandleTUIBegin"
+class = "abstraction"
+reason = "body read / JSON unmarshalling, request field forwarding, HTTP response encoding, and context/shutdown select error paths are outside the model"
+follow_up = ""
+removed = '''
+	case <-r.Context().Done():
+		s.requestChMu.RUnlock()
+		s.sendError(w, "request cancelled", http.StatusRequestTimeout)
+		return
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "9850506a64f583c12c3cf16394871fc7"
+file = "internal/tuiserver/server.go"
+symbol = "Server.handleTUI"
+model = "TUIServerLifecycle"
+element = "HandleTUIBegin"
+class = "abstraction"
+reason = "body read / JSON unmarshalling, request field forwarding, HTTP response encoding, and context/shutdown select error paths are outside the model"
+follow_up = ""
+removed = '''
+	case <-s.shutdownCh:
+		s.sendError(w, errMsgServerShuttingDown, http.StatusServiceUnavailable)
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "28d7d4d660efc3d1ea1a9f34a5a81af8"
+file = "internal/tuiserver/server.go"
+symbol = "Server.handleTUI"
+model = "TUIServerLifecycle"
+element = "HandleTUIBegin"
+class = "abstraction"
+reason = "body read / JSON unmarshalling, request field forwarding, HTTP response encoding, and context/shutdown select error paths are outside the model"
+follow_up = ""
+removed = '''
+	case <-r.Context().Done():
+		s.sendError(w, "request cancelled", http.StatusRequestTimeout)
+'''
+added = '''
+
 '''
 
 [[closed]]
