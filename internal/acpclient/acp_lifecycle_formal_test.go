@@ -209,6 +209,12 @@ func TestACPClientLifecycle_RunPromptBinding(t *testing.T) {
 	if _, err := RunPrompt(canceledCtx, pipedTestOptions(t, nil), Prompt{Text: PromptText("hi")}); !errors.Is(err, context.Canceled) {
 		t.Fatalf("RunPrompt(canceled) error = %v, want context.Canceled", err)
 	}
+	if _, err := RunPrompt(t.Context(), Options{}, Prompt{Text: PromptText("hi")}); err == nil {
+		t.Fatal("RunPrompt(invalid options) expected error, got nil")
+	}
+	if _, err := RunPrompt(t.Context(), pipedTestOptions(t, nil), Prompt{}); err == nil {
+		t.Fatal("RunPrompt(empty prompt) expected error, got nil")
+	}
 
 	missingOpts := pipedTestOptions(t, nil)
 	missingOpts.Command = Command{Name: CommandName("invowk-nonexistent-acp-agent-binary")}

@@ -4,8 +4,10 @@ package containerplan
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 
+	"github.com/invowk/invowk/pkg/containerargs"
 	"github.com/invowk/invowk/pkg/invowkfile"
 	"pgregory.net/rapid"
 )
@@ -80,6 +82,46 @@ func TestPersistentContainer_PlanBinding(t *testing.T) {
 			if plan.NameSource() != PersistentNameSourceDerived || plan.Name() != DerivePersistentName(req) {
 				rt.Fatalf("derived plan = (%q, %q), want derived %q", plan.NameSource(), plan.Name(), DerivePersistentName(req))
 			}
+			if len(plan.Name()) > containerargs.MaxContainerNameLength {
+				rt.Fatalf("derived name %q exceeds max length %d", plan.Name(), containerargs.MaxContainerNameLength)
+			}
 		}
 	})
+
+	cmdOnly := CommandNamespace("build")
+	invA := invowkfile.FilesystemPath(filepath.Join("ws-a", "invowkfile.cue"))
+	invB := invowkfile.FilesystemPath(filepath.Join("ws-b", "invowkfile.cue"))
+	reqA, err := NewPersistentRequest(WithCommandName(&cmdOnly), WithInvowkfilePath(&invA))
+	if err != nil {
+		t.Fatalf("NewPersistentRequest(reqA) error = %v", err)
+	}
+	reqB, err := NewPersistentRequest(WithCommandName(&cmdOnly), WithInvowkfilePath(&invB))
+	if err != nil {
+		t.Fatalf("NewPersistentRequest(reqB) error = %v", err)
+	}
+	if DerivePersistentName(reqA) == DerivePersistentName(reqB) {
+		t.Fatalf("DerivePersistentName failed to distinguish invowkfile paths: %q", DerivePersistentName(reqA))
+	}
+
+	punctOnly := CommandNamespace("!!!")
+	reqEmptySlug, err := NewPersistentRequest(WithCommandFullName(&punctOnly))
+	if err != nil {
+		t.Fatalf("NewPersistentRequest(punctOnly) error = %v", err)
+	}
+	if got := string(DerivePersistentName(reqEmptySlug)); !strings.Contains(got, "-cmd-") {
+		t.Fatalf("DerivePersistentName(empty slug) = %q, want -cmd- fallback", got)
+	}
+
+	longNS := CommandNamespace(strings.Repeat("segment.", 20) + "run")
+	reqLong, err := NewPersistentRequest(WithCommandFullName(&longNS), WithInvowkfilePath(&invA))
+	if err != nil {
+		t.Fatalf("NewPersistentRequest(longNS) error = %v", err)
+	}
+	longName := DerivePersistentName(reqLong)
+	if len(longName) > containerargs.MaxContainerNameLength {
+		t.Fatalf("DerivePersistentName(long) len = %d, want <= %d", len(longName), containerargs.MaxContainerNameLength)
+	}
+	if err := longName.Validate(); err != nil {
+		t.Fatalf("DerivePersistentName(long).Validate() error = %v", err)
+	}
 }
