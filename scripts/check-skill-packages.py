@@ -12,6 +12,7 @@ from pathlib import Path
 SKILL_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 TOP_LEVEL_KEY_RE = re.compile(r"^([A-Za-z0-9_-]+):(?:\s|$)")
 INTERFACE_FIELD_RE = re.compile(r"^  ([A-Za-z0-9_-]+):\s*(.*)$")
+EXCLUDED_NAMES = frozenset({"openspec"})
 EXCLUDED_PREFIXES = ("openspec-", "speckit.")
 MAX_SKILL_LINES = 500
 
@@ -122,7 +123,7 @@ def validate_root(root: Path) -> list[str]:
     skills_root = root / ".agents" / "skills"
     errors: list[str] = []
     for skill_dir in sorted(path for path in skills_root.iterdir() if path.is_dir()):
-        if skill_dir.name.startswith(EXCLUDED_PREFIXES):
+        if skill_dir.name in EXCLUDED_NAMES or skill_dir.name.startswith(EXCLUDED_PREFIXES):
             continue
         for error in validate_skill(skill_dir):
             errors.append(f"{skill_dir.relative_to(root)}: {error}")

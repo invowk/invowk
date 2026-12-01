@@ -15,6 +15,7 @@ paths:
   - ".goreleaser.yaml"
   - "website/package.json"
   - "openspec/config.yaml"
+  - ".agents/skills/openspec/**"
   - ".agents/skills/openspec-*/**"
 ---
 
@@ -58,9 +59,9 @@ build configuration. The exceptions below are deliberate. User-facing install in
 - When upgrading, update the version in ALL workflow files that reference it.
 - **Current pinned versions:**
   - `gotestsum`: `v1.13.0` (`.github/workflows/ci.yml`, `.github/workflows/release.yml`)
-  - `govulncheck`: `v1.7.0` (`.github/workflows/ci.yml`)
-  - `cosign`: `v3.1.4` (`cosign-release` input in `.github/workflows/release-signing.yml` and `.github/workflows/release.yml`)
-  - UPX: `5.2.0` (`UPX_VERSION` in `.github/workflows/ci.yml`, `.github/workflows/release-signing.yml` and `.github/workflows/release.yml`)
+  - `govulncheck`: `v1.10.0` (`.github/workflows/ci.yml`)
+  - `cosign`: `v3.1.6` (`cosign-release` input in `.github/workflows/release-signing.yml` and `.github/workflows/release.yml`)
+  - UPX: `5.3.1` (`UPX_VERSION` in `.github/workflows/ci.yml`, `.github/workflows/release-signing.yml` and `.github/workflows/release.yml`)
   - D2: `v0.10.1` (`.github/workflows/validate-diagrams.yml`)
 
 ### Formal-Verification Tools (`formal/manifest.toml`)
@@ -76,14 +77,14 @@ build configuration. The exceptions below are deliberate. User-facing install in
 ### MCP Servers (`.mcp.json`)
 - MUST pin to an exact version: `@upstash/context7-mcp@X.Y.Z` (never `@latest`).
 - **Current pinned versions:**
-  - `@upstash/context7-mcp`: `4.0.3`
+  - `@upstash/context7-mcp`: `4.9.2`
   - `@modelcontextprotocol/server-github`: `2025.4.8`
 
 ### GitHub Actions
 - Pin to major version tags (e.g., `@v6`). Dependabot manages minor/patch bumps weekly.
 - All workflows MUST use the same major version for a given action (no stale pins like `@v4` when others use `@v6`).
-- **Exception**: `sigstore/cosign-installer` is pinned to `@v4.1.3` (exact version) because the floating `@v4` major tag has not been published yet. Switch to `@v4` when available.
-- **Exception**: `bencherdev/bencher` is pinned to the exact release tag `@v0.6.17` with CLI `version: 0.6.17` because upstream has no stable major tag for the action.
+- **Exception**: `sigstore/cosign-installer` is pinned to `@v4.1.4` (exact version) because the floating `@v4` major tag has not been published yet. Switch to `@v4` when available.
+- **Exception**: `bencherdev/bencher` is pinned to the exact release tag `@v0.6.19` with CLI `version: 0.6.19` because upstream has no stable major tag for the action.
 
 ### Container Images
 - NEVER use Alpine or Windows container images.
@@ -93,11 +94,11 @@ build configuration. The exceptions below are deliberate. User-facing install in
 - The image policy for docs, tests, CUE snippets and examples (`debian:stable-slim` only; no Alpine, Windows or `ubuntu:*` images) lives in `AGENTS.md` "Hard invariants".
 
 ### GoReleaser
-- Pin via semver range in the goreleaser-action `version` input (current track: `~> v2.16`).
+- Pin via semver range in the goreleaser-action `version` input (current track: `~> v2.20`).
 
 ### OpenSpec CLI
-- `@fission-ai/openspec` is a local developer tool (no CI use). Current version: `2.0.0`, recorded as `generatedBy` in `.agents/skills/openspec-*/SKILL.md`.
-- Upgrade with `npm install -g @fission-ai/openspec@X.Y.Z`, then `openspec update --dry-run` and `openspec update` in the repo, and commit the regenerated skills and `.agents/skills/.openspec-target`. Never hand-edit `openspec-*` skills: `openspec update` overwrites them. Customise through `openspec/config.yaml`.
+- `@fission-ai/openspec` is a local developer tool (no CI use). Current version: `2.2.0` (`openspec 2.2.0+` no longer emits `generatedBy` in skill frontmatter).
+- Upgrade with `npm install -g @fission-ai/openspec@X.Y.Z`, then `openspec update --dry-run` and `openspec update` in the repo, and commit the regenerated skills and `.agents/skills/.openspec-target`. Never hand-edit `openspec` or `openspec-*` skills: `openspec update` overwrites them. Customise through `openspec/config.yaml`.
 
 ### npm Dependencies (website)
 - Pinned via `package-lock.json`. Core Docusaurus packages use exact versions; others may use caret/tilde ranges (the lockfile provides determinism).

@@ -1,5 +1,7 @@
 # invowk™
 
+[![Bencher](https://api.bencher.dev/v0/projects/invowk/badge?branch=main)](https://bencher.dev/perf/invowk)
+
 A dynamically extensible, CLI-based command runner similar to [just](https://github.com/casey/just), written in Go.
 
 ## Features

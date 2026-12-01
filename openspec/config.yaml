@@ -9,10 +9,14 @@ context: |
 
 rules:
   proposal:
-    - If the change is breaking, mark it **BREAKING** and add a "Migration notes" section ready for release notes.
+    - If the change is breaking, mark it **BREAKING** and add a "Migration
+      notes" section ready for release notes.
   design:
     - Cite file:line for every claim about current behavior.
-    - Record maintainer decisions in a dated "Maintainer decisions" section; keep unresolved items under "Open questions".
+    - Record maintainer decisions in a dated "Maintainer decisions" section;
+      keep unresolved items under "Open questions".
   tasks:
-    - End each task group with the narrowest check that proves it (a named test or one make target).
+    - End each task group with the narrowest check that proves it (a named test
+      or one make target).
     - The final group runs the completion gates in .agents/rules/checklist.md.
+skillsScope: project
