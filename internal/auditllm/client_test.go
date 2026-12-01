@@ -304,6 +304,50 @@ func TestLLMClient_VerifyModel_ServerError(t *testing.T) {
 	}
 }
 
+func TestLLMClient_VerifyModel_MethodPathAuthAndTrailingSlash(t *testing.T) {
+	t.Parallel()
+
+	var gotMethod, gotPath, gotAuth string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotMethod = r.Method
+		gotPath = r.URL.Path
+		gotAuth = r.Header.Get("Authorization")
+		resp := map[string]any{
+			"object": "list",
+			"data": []map[string]any{
+				{"id": "qwen2.5-coder:7b", "object": "model"},
+			},
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(resp)
+	}))
+	defer srv.Close()
+
+	client, err := NewLLMClient(LLMClientConfig{ //nolint:gosec // Test credential, not a real API key.
+		BaseURL: srv.URL + "/",
+		Model:   "qwen2.5-coder:7b",
+		APIKey:  "sk-verify-key",
+		Timeout: 5 * time.Second,
+	})
+	if err != nil {
+		t.Fatalf("NewLLMClient: %v", err)
+	}
+
+	if err := client.VerifyModel(t.Context()); err != nil {
+		t.Fatalf("VerifyModel: %v", err)
+	}
+
+	if gotMethod != http.MethodGet {
+		t.Errorf("Method = %q, want %q", gotMethod, http.MethodGet)
+	}
+	if gotPath != "/models" {
+		t.Errorf("Path = %q, want %q", gotPath, "/models")
+	}
+	if gotAuth != "Bearer sk-verify-key" {
+		t.Errorf("Authorization = %q, want %q", gotAuth, "Bearer sk-verify-key")
+	}
+}
+
 func TestSuggestCodeModel(t *testing.T) {
 	t.Parallel()
 

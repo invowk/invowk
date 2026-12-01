@@ -3500,9 +3500,6 @@ Invowk requires Go 1.27+. Exact direct and transitive dependency versions are pi
 **File Watching:**
 - [fsnotify](https://github.com/fsnotify/fsnotify) - Cross-platform file system notifications for `--ivk-watch` mode
 
-**Security:**
-- [openai-go](https://github.com/openai/openai-go) - OpenAI API client for `invowk audit --llm` LLM-powered analysis
-
 **Virtual Shell:**
 - [u-root](https://github.com/u-root/u-root) - Core utilities for virtual shell built-ins (28 utilities: cat, cp, ls, grep, sort, tar, seq, etc.)
 

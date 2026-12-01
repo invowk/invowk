@@ -473,6 +473,104 @@ func TestLLMClient_CompleteJSONSchema_NonOpenAIHostNoRequest(t *testing.T) {
 	}
 }
 
+func TestLLMClient_Complete_TrailingSlashBaseURL(t *testing.T) {
+	t.Parallel()
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		req := readChatCompletionRequest(t, r)
+		assertChatCompletionCoreRequest(t, req, "test-model", "sys", "user")
+
+		resp := map[string]any{
+			"choices": []map[string]any{
+				{
+					"finish_reason": "stop",
+					"message":       map[string]any{"role": "assistant", "content": "ok"},
+				},
+			},
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(resp)
+	}))
+	defer srv.Close()
+
+	client, err := NewLLMClient(LLMClientConfig{
+		BaseURL: srv.URL + "/",
+		Model:   "test-model",
+		Timeout: 5 * time.Second,
+	})
+	if err != nil {
+		t.Fatalf("NewLLMClient: %v", err)
+	}
+
+	content, err := client.Complete(t.Context(), "sys", "user")
+	if err != nil {
+		t.Fatalf("Complete: %v", err)
+	}
+	if content != "ok" {
+		t.Errorf("content = %q, want %q", content, "ok")
+	}
+}
+
+func TestLLMClient_Complete_NonJSONErrorResponse(t *testing.T) {
+	t.Parallel()
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/plain")
+		w.WriteHeader(http.StatusBadGateway)
+		_, _ = w.Write([]byte("upstream unavailable\n"))
+	}))
+	defer srv.Close()
+
+	client, err := NewLLMClient(LLMClientConfig{
+		BaseURL: srv.URL,
+		Model:   "test-model",
+		Timeout: 5 * time.Second,
+	})
+	if err != nil {
+		t.Fatalf("NewLLMClient: %v", err)
+	}
+
+	_, err = client.Complete(t.Context(), "sys", "user")
+	if !errors.Is(err, llm.ErrLLMRequestFailed) {
+		t.Fatalf("expected llm.ErrLLMRequestFailed, got %v", err)
+	}
+
+	var reqErr *LLMRequestError
+	if !errors.As(err, &reqErr) {
+		t.Fatalf("expected LLMRequestError, got %T", err)
+	}
+	if reqErr.StatusCode != http.StatusBadGateway {
+		t.Errorf("StatusCode = %d, want %d", reqErr.StatusCode, http.StatusBadGateway)
+	}
+	if reqErr.Body != "upstream unavailable" {
+		t.Errorf("Body = %q, want %q", reqErr.Body, "upstream unavailable")
+	}
+}
+
+func TestLLMClient_Complete_MalformedJSONResponse(t *testing.T) {
+	t.Parallel()
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte("{not-json"))
+	}))
+	defer srv.Close()
+
+	client, err := NewLLMClient(LLMClientConfig{
+		BaseURL: srv.URL,
+		Model:   "test-model",
+		Timeout: 5 * time.Second,
+	})
+	if err != nil {
+		t.Fatalf("NewLLMClient: %v", err)
+	}
+
+	_, err = client.Complete(t.Context(), "sys", "user")
+	if !errors.Is(err, llm.ErrLLMRequestFailed) {
+		t.Errorf("expected llm.ErrLLMRequestFailed, got %v", err)
+	}
+}
+
 func readChatCompletionRequest(t *testing.T, r *http.Request) map[string]any {
 	t.Helper()
 
