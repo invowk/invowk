@@ -16,11 +16,11 @@
 //
 // | model element | Go symbol | file | binding | abstraction |
 // |---|---|---|---|---|
-// | diagKeys | CheckMissingTransitiveDeps | pkg/invowkmod/transitive_policy.go | TestDependencyClosureGoldenVectors | diagnostics compared as a key set; attribution order ignored |
-// | diagKeys | CheckMissingVendoredTransitiveDeps | pkg/invowkmod/transitive_policy.go | TestDependencyClosureGoldenVectors | vendored metadata requires modelled as the same relation |
-// | tidyResult | tidyToFixedPoint | internal/app/modulesync/resolver_tidy.go | TestTidyToFixedPoint_GoldenVectors, TestTidyToFixedPoint_MatchesClosure | round count and termination checked by rapid |
-// | resolved | Resolver.resolveAll | internal/app/modulesync/resolver_deps.go | - | every declared key resolves to exactly one module |
-// | Mod.key | ModuleRef.Key | pkg/invowkmod/dependency_types.go | - | version is not part of the key |
+// | diagKeys | CheckMissingTransitiveDeps | pkg/invowkmod/transitive_policy.go | TestDependencyClosureGoldenVectors | diagnostics compared as a key set; attribution order ignored; nil-module defensive guards are outside the model |
+// | diagKeys | CheckMissingVendoredTransitiveDeps | pkg/invowkmod/transitive_policy.go | TestDependencyClosureGoldenVectors | vendored metadata requires modelled as the same relation; nil-module and nil-metadata defensive guards are outside the model |
+// | tidyResult | tidyToFixedPoint | internal/app/modulesync/resolver_tidy.go | TestTidyToFixedPoint_GoldenVectors, TestTidyToFixedPoint_MatchesClosure | round count, context forwarding, initial key seeding, already-known deduplication, empty-diagnostic shortcut, and fixed-point convergence flag are checked by rapid and unit tests, outside the model |
+// | resolved | Resolver.resolveAll | internal/app/modulesync/resolver_deps.go | TestSyncUsesInjectedFetcher, TestSyncExplicitSubpathPreservesLockKeyAndAlias | every declared key resolves to exactly one module; error wrapping, context forwarding, lock-hash lookup guards, and version-resolution details are outside the model |
+// | Mod.key | ModuleRef.Key | pkg/invowkmod/dependency_types.go | TestModuleRefKey_NormalizesSubdirectorySeparators, TestModuleRefKey | version is not part of the key; separator normalization and cache-key formatting are outside the model |
 
 module DependencyClosure
 

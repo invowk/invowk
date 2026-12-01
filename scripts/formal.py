@@ -1155,13 +1155,48 @@ def correspondence_rows(source: str) -> list[list[str]]:
 
 
 SKIP_DIRS = {".git", "node_modules", "bin", "artifacts", "website"}
-GO_DECL_RE = r"^(?:func (?:\([^)]*\) )?{name}\b|type {name}\b|\s+{name}\s+(?:=|[A-Za-z*\[])|(?:var|const) {name}\b)"
-# A top-level function or method declaration: its receiver type (generic
-# parameters dropped) and name. scripts/formal_mutation.py shares it.
-FUNC_DECL_RE = re.compile(
-    r"^func (?:\((?:\w+\s+)?\*?(?P<recv>\w+)(?:\[[^\]]*\])?\)\s*)?(?P<name>\w+)\s*(?:\[[^\]]*\])?\(",
-    re.M,
-)
+
+
+def extract_go_ast(paths: Iterable[Path] = (), sources: dict[str, str] | None = None) -> dict[str, dict]:
+    """Batch-extract Go AST declarations, receivers, test names, and function
+    spans via tools/formalast. Returns a mapping from each requested path or
+    source key to its FileInfo dict."""
+    path_list = [str(p) for p in paths]
+    source_map = dict(sources or {})
+    if not path_list and not source_map:
+        return {}
+    go_cmd = os.environ.get("GO_CMD", "go")
+    payload = json.dumps({"paths": path_list, "sources": source_map})
+    result = subprocess.run(
+        [go_cmd, "run", "./tools/formalast", "-batch-stdin"],
+        cwd=REPO_ROOT,
+        input=payload,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        detail = result.stderr.strip() or result.stdout.strip() or f"exit {result.returncode}"
+        raise FormalError(f"tools/formalast failed: {detail}")
+    try:
+        data = json.loads(result.stdout)
+    except json.JSONDecodeError as err:
+        raise FormalError(f"tools/formalast returned invalid JSON: {err}") from err
+    files = data.get("files")
+    if not isinstance(files, dict):
+        raise FormalError("tools/formalast response missing 'files' object")
+    return files
+
+
+def declared_symbol_names(info: dict) -> set[str]:
+    """Every top-level declared identifier (functions, types, struct fields,
+    interface methods, constants, and variables) in an extracted FileInfo."""
+    names = {f["name"] for f in info.get("functions", ())}
+    for typ in info.get("types", ()):
+        names.add(typ["name"])
+        names.update(typ.get("members") or ())
+    names.update(info.get("values", ()))
+    return names
 
 
 def receiver_mismatch(symbol: str, receivers: Iterable[str]) -> list[str] | None:
@@ -1179,7 +1214,6 @@ def receiver_mismatch(symbol: str, receivers: Iterable[str]) -> list[str] | None
 
 def describe_receivers(receivers: list[str]) -> str:
     return ", ".join(r or "(none: a plain function)" for r in receivers)
-TEST_FUNC_RE = re.compile(r"^func (Test\w+)\(", re.M)
 # Files whose tests bind a model; every test in them must be accounted for.
 BINDING_TEST_SUFFIXES = ("_formal_test.go", "_golden_test.go", "_rapid_test.go", "_trace_test.go")
 TRACE_HARNESS_SUFFIX = "_TraceHarness"
@@ -1203,12 +1237,21 @@ def is_trace_harness(test: str) -> bool:
     return test.startswith("Test") and test.endswith(TRACE_HARNESS_SUFFIX)
 
 
-def test_function_files(root: Path) -> dict[str, list[Path]]:
+def test_function_files(root: Path, ast_cache: dict[str, dict] | None = None) -> dict[str, list[Path]]:
     """Each Go test function name, with the repository-relative files that
     declare it."""
+    paths = list(go_test_files(root))
+    missing = [p for p in paths if ast_cache is None or str(p) not in ast_cache]
+    extracted = extract_go_ast(paths=missing) if missing else {}
+    if ast_cache is not None:
+        ast_cache.update(extracted)
     files: dict[str, list[Path]] = {}
-    for path in go_test_files(root):
-        for name in TEST_FUNC_RE.findall(path.read_text()):
+    for path in paths:
+        key = str(path)
+        info = ast_cache[key] if ast_cache is not None else extracted[key]
+        if info.get("error"):
+            raise FormalError(f"{path.relative_to(root)}: {info['error']}")
+        for name in info.get("test_functions", ()):
             files.setdefault(name, []).append(path.relative_to(root))
     return files
 
@@ -1254,19 +1297,29 @@ def direct_skips(rel: Path, source: str) -> list[str]:
     return failures
 
 
-def check_binding_completeness(tabled: set[str], suites: list[TraceSuite], root: Path) -> list[str]:
+def check_binding_completeness(
+    tabled: set[str],
+    suites: list[TraceSuite],
+    root: Path,
+    ast_cache: dict[str, dict] | None = None,
+) -> list[str]:
     """Every test in a binding-test file is either a trace harness in a
     `[[trace]]` suite's package or named by some correspondence row, and no
     binding-test file skips directly."""
     failures = []
     suite_dirs = {os.path.normpath(suite.package) for suite in suites}
-    for path in go_test_files(root):
-        if not path.name.endswith(BINDING_TEST_SUFFIXES):
-            continue
+    binding_paths = [p for p in go_test_files(root) if p.name.endswith(BINDING_TEST_SUFFIXES)]
+    missing = [p for p in binding_paths if ast_cache is None or str(p) not in ast_cache]
+    extracted = extract_go_ast(paths=missing) if missing else {}
+    for path in binding_paths:
         rel = path.relative_to(root)
         source = path.read_text()
         failures += direct_skips(rel, source)
-        for test in TEST_FUNC_RE.findall(source):
+        info = ast_cache[str(path)] if ast_cache is not None and str(path) in ast_cache else extracted[str(path)]
+        if info.get("error"):
+            failures.append(f"{rel}: Go parse error: {info['error']}")
+            continue
+        for test in info.get("test_functions", ()):
             if is_trace_harness(test):
                 if os.path.normpath(rel.parent.as_posix()) not in suite_dirs:
                     failures.append(f"{rel}: trace harness {test} is not in a package declared by a [[trace]] suite")
@@ -1294,13 +1347,11 @@ def element_resolves(element: str, haystack: str) -> bool:
     return re.search(rf"(?<![A-Za-z0-9_]){re.escape(token)}(?![A-Za-z0-9_])", haystack) is not None
 
 
-def check_model_elements(models: list[Model], root: Path, unresolved: list[str]) -> tuple[list[str], list[str]]:
-    """Failures for rows naming a model element that does not exist, and the
-    listed (`[correspondence] unresolved_elements`) pairs, reported instead of
-    failed. A listed pair that resolves or names no row is stale."""
+def check_model_elements(models: list[Model], root: Path, unresolved: list[str]) -> list[str]:
+    """Failures for rows naming a model element that does not exist, and for
+    any non-empty `[correspondence] unresolved_elements` entry (the list must
+    stay empty once closed)."""
     failures = []
-    listed = set(unresolved)
-    reported = []
     rows_by_pair: dict[str, list[bool]] = {}
     for model in models:
         source = (root / model.file).read_text()
@@ -1309,21 +1360,19 @@ def check_model_elements(models: list[Model], root: Path, unresolved: list[str])
             pair = f"{model.name}: {element}"
             resolves = element_resolves(element, haystack)
             rows_by_pair.setdefault(pair, []).append(resolves)
-            if resolves:
-                continue
-            if pair in listed:
-                reported.append(pair)
-            else:
+            if not resolves:
                 failures.append(
                     f"{model.name}: row {element!r} names a model element that is not in {model.file} or its manifest commands"
                 )
     for pair in unresolved:
         resolved = rows_by_pair.get(pair)
         if resolved is None:
-            failures.append(f"[correspondence] unresolved_elements: stale entry {pair!r} names no correspondence row")
+            failures.append(f"[correspondence] unresolved_elements: must be empty; stale entry {pair!r} names no correspondence row")
         elif any(resolved):
-            failures.append(f"[correspondence] unresolved_elements: stale entry {pair!r} now resolves; remove it")
-    return failures, sorted(set(reported))
+            failures.append(f"[correspondence] unresolved_elements: must be empty; stale entry {pair!r} now resolves; remove it")
+        else:
+            failures.append(f"[correspondence] unresolved_elements: must be empty; remove {pair!r} and fix the row")
+    return failures
 
 
 def check_correspondence(
@@ -1340,17 +1389,36 @@ def check_correspondence(
     `unresolved` defaults to the repository manifest's list for the
     repository root and to none for any other root."""
     failures = []
-    tests = test_function_files(root) if files is None else files
+    ast_cache: dict[str, dict] = {}
+    model_rows_list = [(model, correspondence_rows((root / model.file).read_text())) for model in models]
+    go_paths: list[Path] = []
+    seen_paths: set[str] = set()
+    for _model, rows in model_rows_list:
+        for _element, symbol, file, _binding, _abstraction in rows:
+            if symbol in {"", "-"}:
+                continue
+            path = root / file
+            if path.is_file() and str(path) not in seen_paths:
+                seen_paths.add(str(path))
+                go_paths.append(path)
+    if files is None:
+        for path in go_test_files(root):
+            if str(path) not in seen_paths:
+                seen_paths.add(str(path))
+                go_paths.append(path)
+    else:
+        for path in go_test_files(root):
+            if path.name.endswith(BINDING_TEST_SUFFIXES) and str(path) not in seen_paths:
+                seen_paths.add(str(path))
+                go_paths.append(path)
+    if go_paths:
+        ast_cache.update(extract_go_ast(paths=go_paths))
+    tests = test_function_files(root, ast_cache=ast_cache) if files is None else files
     if unresolved is None:
         unresolved = load_unresolved_elements() if root == REPO_ROOT else []
-    element_failures, reported = check_model_elements(models, root, unresolved)
-    failures += element_failures
-    if reported:
-        print(f"correspondence: {len(reported)} listed pairs name unresolved model elements "
-              "([correspondence] unresolved_elements, shrink-only)", file=sys.stderr)
+    failures += check_model_elements(models, root, unresolved)
     tabled: set[str] = set()
-    for model in models:
-        rows = correspondence_rows((root / model.file).read_text())
+    for model, rows in model_rows_list:
         if not rows:
             failures.append(f"{model.name}: no correspondence table in {model.file}")
         for element, symbol, file, binding, _abstraction in rows:
@@ -1366,17 +1434,20 @@ def check_correspondence(
             if not path.is_file():
                 failures.append(f"{model.name}: row {element!r} names missing file {file}")
                 continue
+            info = ast_cache[str(path)]
+            if info.get("error"):
+                failures.append(f"{model.name}: row {element!r} cannot parse {file}: {info['error']}")
+                continue
             leaf = symbol.split(".")[-1]
-            source = path.read_text()
-            if not re.search(GO_DECL_RE.format(name=re.escape(leaf)), source, re.M):
+            if leaf not in declared_symbol_names(info):
                 failures.append(f"{model.name}: row {element!r} names {symbol}, which is not declared in {file}")
                 continue
-            declared = receiver_mismatch(symbol, (m["recv"] or "" for m in FUNC_DECL_RE.finditer(source) if m["name"] == leaf))
+            declared = receiver_mismatch(symbol, (f["receiver"] for f in info.get("functions", ()) if f["name"] == leaf))
             if declared is not None:
                 failures.append(f"{model.name}: row {element!r} names {symbol}, but {file} declares {leaf} only with "
                                 f"receiver {describe_receivers(declared)}")
     suites = load_trace_suites() if suites is None else suites
-    return failures + check_binding_completeness(tabled, suites, root)
+    return failures + check_binding_completeness(tabled, suites, root, ast_cache=ast_cache)
 
 
 # ---------------------------------------------------------------------------

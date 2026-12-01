@@ -204,12 +204,12 @@ test-cli-cover:
 # test, and lint targets do not. scripts/formal.py fetches and SHA-256 verifies
 # the pinned jars into bin/formal/ and fails closed on any unexpected verdict.
 FORMAL_RAPID_CHECKS ?= 10000
-# Derived, not hand-kept: the test files importing pgregory.net/rapid, their
-# packages, and the tests they declare. formal-rapid-deep runs only those
-# tests, so the deep lane does not rerun whole packages (container tests
-# included) that make test already covers. Recursive (=) so the git grep runs
-# only when the target does.
-FORMAL_RAPID_FILES = $(shell git grep -l pgregory.net/rapid -- '*_test.go')
+# Derived, not hand-kept: the formal-binding test files (*_formal_test.go and
+# *_rapid_test.go) importing pgregory.net/rapid, their packages, and the tests
+# they declare. Standalone property tests (*_prop_test.go) stay outside
+# formal-rapid-deep so the deep lane runs only formal-model bindings.
+# Recursive (=) so the git grep runs only when the target does.
+FORMAL_RAPID_FILES = $(shell git grep -l pgregory.net/rapid -- '*_formal_test.go' '*_rapid_test.go')
 FORMAL_RAPID_PACKAGES = $(sort $(addprefix ./,$(dir $(FORMAL_RAPID_FILES))))
 FORMAL_RAPID_TESTS = $(shell sed -n 's/^func \(Test[A-Za-z0-9_]*\).*/\1/p' $(FORMAL_RAPID_FILES) | sort -u | paste -sd'|' -)
 .PHONY: formal formal-alloy formal-tla formal-traces formal-golden formal-rapid-deep formal-reach formal-promotion-gate

@@ -52,6 +52,13 @@ func TestReadModuleEnvFile_PanicIsReadError(t *testing.T) {
 	if !errors.Is(err, errRootResolverPanic) || errors.Is(err, errEnvFileEscapes) || absent {
 		t.Fatalf("ReadFile panic: absent=%v err=%v, want a read error wrapping the panic", absent, err)
 	}
+	_, absent, err = readModuleEnvFileWith(root, "app.env",
+		root.Stat, func(string) ([]byte, error) {
+			return nil, &fs.PathError{Op: "readat", Path: "app.env", Err: errors.New("path escapes from parent")}
+		})
+	if !errors.Is(err, errEnvFileEscapes) || absent {
+		t.Fatalf("ReadFile escape: absent=%v err=%v, want errEnvFileEscapes", absent, err)
+	}
 }
 
 // TestLoadEnvFile_ModuleLinkToOwnDirectory: sub/self -> "." names a directory

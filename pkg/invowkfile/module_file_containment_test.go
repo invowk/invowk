@@ -159,6 +159,9 @@ func TestCheckModuleFilePhysicalContainment_RootIsFile(t *testing.T) {
 	if errors.Is(err, ErrScriptPathTraversal) {
 		t.Fatalf("root is a file: got a traversal error, want the OS error: %v", err)
 	}
+	if _, ok := errors.AsType[*fs.PathError](err); !ok {
+		t.Fatalf("root is a file: err = %T (%v), want wrapped *fs.PathError", err, err)
+	}
 }
 
 // TestCheckModuleFilePhysicalContainment_RelFailure: a script path that

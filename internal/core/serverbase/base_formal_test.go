@@ -115,6 +115,44 @@ func applyServerbaseOp(ctx context.Context, b *Base, op serverbaseOp) (stopWon b
 	return false
 }
 
+func applyServerbaseOpChecked(ctx context.Context, rt *rapid.T, b *Base, from State, op serverbaseOp) (stopWon bool) {
+	switch op {
+	case opFail:
+		gotErr := b.TransitionToFailed(errFormalTest)
+		if !from.IsTerminal() {
+			if !errors.Is(gotErr, errFormalTest) {
+				rt.Fatalf("TransitionToFailed() from %s returned %v, want %v", from, gotErr, errFormalTest)
+			}
+			if !errors.Is(b.LastError(), errFormalTest) {
+				rt.Fatalf("LastError() after TransitionToFailed from %s = %v, want %v", from, b.LastError(), errFormalTest)
+			}
+			if from == StateStarting || from == StateRunning {
+				if b.Context().Err() == nil {
+					rt.Fatalf("TransitionToFailed() from %s did not cancel server context", from)
+				}
+			}
+		} else if from == StateStopped && gotErr != nil {
+			rt.Fatalf("TransitionToFailed() from Stopped = %v, want nil", gotErr)
+		}
+		return false
+	case opStop:
+		won := b.TransitionToStopping()
+		if won && b.Context().Err() == nil {
+			rt.Fatalf("TransitionToStopping() won from %s without cancelling context", from)
+		}
+		return won
+	case opStopped:
+		won := b.TransitionToStopped()
+		if won != !from.IsTerminal() {
+			rt.Fatalf("TransitionToStopped() from %s returned %v, want %v", from, won, !from.IsTerminal())
+		}
+		return false
+	case opStart, opStartCancelled, opRun, opSend:
+		return applyServerbaseOp(ctx, b, op)
+	}
+	return false
+}
+
 // errChannelClosed drains buffered errors and reports whether Err() is closed.
 func errChannelClosed(b *Base) bool {
 	for {
@@ -149,7 +187,7 @@ func TestServerbase_SequentialMatchesModel(t *testing.T) {
 		for i, raw := range steps {
 			op := serverbaseOp(raw)
 			want, wantWon := sequentialStep(ref, op)
-			gotWon := applyServerbaseOp(t.Context(), b, op)
+			gotWon := applyServerbaseOpChecked(t.Context(), rt, b, ref, op)
 			if got := b.State(); got != want {
 				rt.Fatalf("step %d op %d: state %s, model %s", i, op, got, want)
 			}
@@ -192,6 +230,9 @@ func TestServerbase_ConcurrentSafetyInvariants(t *testing.T) {
 				wg.Wait()
 				if startedChannelClosed(b) && b.State() == StateCreated {
 					t.Fatalf("ops %d/%d: started channel closed although Running was never reached", first, second)
+				}
+				if b.State().IsTerminal() && !errChannelClosed(b) {
+					t.Fatalf("ops %d/%d: terminal state %s left errCh open", first, second, b.State())
 				}
 			}
 		}

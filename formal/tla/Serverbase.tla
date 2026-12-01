@@ -15,14 +15,14 @@
 \*
 \* | model element | Go symbol | file | binding | abstraction |
 \* |---|---|---|---|---|
-\* | Starting steps | Base.TransitionToStarting | internal/core/serverbase/base.go | TestServerbase_SequentialMatchesModel, TestTransitionToStarting_NotCreatedChangesNothing, TestTransitionToStarting_CancelledOnCreatedFails, TestTransitionToStarting_CancelledRacesStop | parent-context cancellation is a nondeterministic boolean; the state check precedes every effect of the context check |
+\* | Starting steps | Base.TransitionToStarting | internal/core/serverbase/base.go | TestServerbase_SequentialMatchesModel, TestTransitionToStarting_NotCreatedChangesNothing, TestTransitionToStarting_CancelledOnCreatedFails, TestTransitionToStarting_CancelledRacesStop | parent-context cancellation is a nondeterministic boolean; the state check precedes every effect of the context check; deferred mutex unlock on panic is outside the model |
 \* | Running steps | Base.TransitionToRunning | internal/core/serverbase/base.go | TestServerbase_SequentialMatchesModel | - |
-\* | Failed steps | Base.TransitionToFailed | internal/core/serverbase/base.go | TestServerbase_SequentialMatchesModel | error values abstracted |
-\* | Stopping steps | Base.TransitionToStopping | internal/core/serverbase/base.go | TestServerbase_SequentialMatchesModel | CAS retry loop modelled as a back edge |
-\* | Stopped steps | Base.TransitionToStopped | internal/core/serverbase/base.go | TestServerbase_SequentialMatchesModel | - |
+\* | Failed steps | Base.TransitionToFailed | internal/core/serverbase/base.go | TestServerbase_SequentialMatchesModel | error values abstracted; idempotent error preservation, error recording, async notification, context cancellation, and error return value are outside the model |
+\* | Stopping steps | Base.TransitionToStopping | internal/core/serverbase/base.go | TestServerbase_SequentialMatchesModel | CAS retry loop modelled as a back edge; CAS retry scheduling, nil-cancel guard, cancel invocation, and boolean return value are outside the model |
+\* | Stopped steps | Base.TransitionToStopped | internal/core/serverbase/base.go | TestServerbase_SequentialMatchesModel | mutex unlock ordering and boolean return value are outside the model |
 \* | SendError steps | Base.SendError | internal/core/serverbase/base.go | TestServerbase_ConcurrentSafetyInvariants | channel capacity abstracted |
-\* | errCloseCount | Base.closeErrChannelLocked | internal/core/serverbase/base.go | TestServerbase_ConcurrentSafetyInvariants | - |
-\* | State | State | internal/core/serverbase/state.go | - | - |
+\* | errCloseCount | Base.closeErrChannelLocked | internal/core/serverbase/base.go | TestServerbase_ConcurrentSafetyInvariants | sync.Once deduplication and close(errCh) primitive are abstracted to errCloseCount |
+\* | States (State) | State | internal/core/serverbase/state.go | - | - |
 EXTENDS Naturals, FiniteSets
 
 CONSTANTS Procs, Mutant, FixStartOrdering, FixTerminalCAS, FixStartGuard

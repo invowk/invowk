@@ -275,3 +275,52 @@ func TestModulePathContainment_F16Junction(t *testing.T) {
 		t.Errorf("ComputeModuleHash changed when only the outside sentinel changed (%s -> %s)", before, after)
 	}
 }
+
+// TestModulePathContainment_UnpackInside binds ModulePathContainment.unpackInside
+// to the ZIP unpack destination pipeline (normalizeZIPPath followed by
+// validateDestinationPath) and end-to-end Unpack archives.
+func TestModulePathContainment_UnpackInside(t *testing.T) {
+	t.Parallel()
+
+	destRoot := t.TempDir()
+	for _, rel := range []string{"foo.invowkmod/invowkmod.cue", `foo.invowkmod\scripts\run.sh`} {
+		clean, err := normalizeZIPPath(rel)
+		if err != nil {
+			t.Fatalf("normalizeZIPPath(%q) error = %v", rel, err)
+		}
+		candidate := filepath.Join(destRoot, filepath.FromSlash(clean))
+		if err := validateDestinationPath(destRoot, candidate, rel); err != nil {
+			t.Fatalf("validateDestinationPath(%q) error = %v", rel, err)
+		}
+	}
+
+	for _, bad := range []string{"", ".", "..", "../evil", "foo/../../evil", "/etc/passwd", `\evil`} {
+		if _, err := normalizeZIPPath(bad); !errors.Is(err, ErrInvalidZIPPath) {
+			t.Errorf("normalizeZIPPath(%q) error = %v, want ErrInvalidZIPPath", bad, err)
+		}
+	}
+
+	outsideCandidate := filepath.Join(filepath.Dir(destRoot), "outside")
+	if err := validateDestinationPath(destRoot, outsideCandidate, "../outside"); !errors.Is(err, ErrInvalidZIPPath) {
+		t.Errorf("validateDestinationPath(outside) error = %v, want ErrInvalidZIPPath", err)
+	}
+
+	validZip := filepath.Join(t.TempDir(), "valid.zip")
+	createZipForUnpackTest(t, validZip, map[string]string{
+		"io.example.demo.invowkmod/invowkmod.cue":  "module: \"io.example.demo\"\nversion: \"1.0.0\"\n",
+		"io.example.demo.invowkmod/invowkfile.cue": "cmds: []\n",
+	})
+	unpackDir := t.TempDir()
+	if _, err := Unpack(t.Context(), UnpackOptions{Source: validZip, DestDir: types.FilesystemPath(unpackDir)}); err != nil {
+		t.Fatalf("Unpack(valid) error = %v", err)
+	}
+
+	escapeZip := filepath.Join(t.TempDir(), "escape.zip")
+	createZipForUnpackTest(t, escapeZip, map[string]string{
+		"io.example.demo.invowkmod/invowkmod.cue": "module: \"io.example.demo\"\nversion: \"1.0.0\"\n",
+		"io.example.demo.invowkmod/../../escape":  "boom\n",
+	})
+	if _, err := Unpack(t.Context(), UnpackOptions{Source: escapeZip, DestDir: types.FilesystemPath(t.TempDir())}); !errors.Is(err, ErrInvalidZIPPath) {
+		t.Fatalf("Unpack(escape) error = %v, want ErrInvalidZIPPath", err)
+	}
+}

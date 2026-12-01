@@ -28,13 +28,13 @@
 \*
 \* | model element | Go symbol | file | binding | abstraction |
 \* |---|---|---|---|---|
-\* | Sync | Resolver.Sync | internal/app/modulesync/resolver.go | TestSyncFreshCacheRejectsChangedContent | one module, one version; the constraint always resolves to it |
-\* | Sync commit check | LockedModule.ExpectedContentHash | pkg/invowkmod/lock_integrity.go | TestSyncRejectsRepointedTag | - |
-\* | Sync cache handling | Resolver.cacheModule | internal/app/modulesync/cache.go | TestSyncExistingCacheRejectsTamperedContent | content hashing abstracted to content equality |
+\* | Sync | Resolver.Sync | internal/app/modulesync/resolver.go | TestSyncFreshCacheRejectsChangedContent | one module, one version; the constraint always resolves to it; mutex unlock, empty-requirements check, missing-transitive-dep errors, and lock-save error propagation are outside the model |
+\* | Sync commit check | LockedModule.ExpectedContentHash | pkg/invowkmod/lock_integrity.go | TestSyncRejectsRepointedTag | version, empty-hash/commit checks, and LockedCommitMismatchError ModuleKey field are outside the model |
+\* | Sync cache handling | Resolver.cacheModule | internal/app/modulesync/cache.go | TestSyncExistingCacheRejectsTamperedContent | content hashing abstracted to content equality; stat error wrapping, unhashed-cache warning, copy error propagation, unverified cleanup error joining, and error return are outside the model |
 \* | Sync commit failure | LockedCommitMismatchError | pkg/invowkmod/lock_integrity.go | TestSyncCommitMismatchKeepsCache | a failed commit check leaves the cache untouched |
-\* | Vendor | VendorModules | internal/app/moduleops/vendor.go | TestVendorHashMismatchLeavesCopiedContent | the cache is copied, then its hash checked; a mismatch leaves the copy |
+\* | Vendor | VendorModules | internal/app/moduleops/vendor.go | TestVendorHashMismatchLeavesCopiedContent | the cache is copied, then its hash checked; a mismatch leaves the copy; directory creation, cache lookup, conflict detection, pruning, hash-mismatch error fields, and error wrapping are outside the model |
 \* | Vendor lock load | Resolver.LoadDeclaredFromLock | internal/app/modulesync/resolver.go | TestLockIntegrity_TraceHarness | RequireV2 fails a v1.0 lock before anything is copied |
-\* | Discover | VerifyLockedVendoredModuleHash | pkg/invowkmod/verify.go | TestLockIntegrity_HashlessEntryIsRejected | - |
+\* | Discover | VerifyLockedVendoredModuleHash | pkg/invowkmod/verify.go | TestLockIntegrity_HashlessEntryIsRejected | nil module/metadata guards, missing metadata error, and ModuleKey error payload are outside the model |
 \* | CallViaSibling | IsDeclaredLockedCommandSource | pkg/invowkmod/vendored_policy.go | TestLockIntegrity_SiblingCopyMustMatchCallerHash | P's copy is assumed consistent with P's own lock |
 \* | CallViaSibling, hashless entry | IsDeclaredLockedCommandSource | pkg/invowkmod/vendored_policy.go | TestLockIntegrity_HashlessCallerEntryIsRejected | an entry without a hash is rejected (F12 fixed) |
 EXTENDS Naturals

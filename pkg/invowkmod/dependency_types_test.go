@@ -153,4 +153,12 @@ func TestModuleRefKey_NormalizesSubdirectorySeparators(t *testing.T) {
 	if got, want := ref.Key(), ModuleRefKey("https://github.com/example/mono.git#modules/go-tools"); got != want {
 		t.Fatalf("Key() = %q, want %q", got, want)
 	}
+	otherVersion := ModuleRef{
+		GitURL:  "https://github.com/example/mono.git",
+		Version: "^2.0.0",
+		Path:    "modules/go-tools",
+	}
+	if otherVersion.Key() != ref.Key() {
+		t.Fatalf("Key() differed across versions: %q vs %q", otherVersion.Key(), ref.Key())
+	}
 }

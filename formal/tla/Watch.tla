@@ -16,10 +16,10 @@
 \*
 \* | model element | Go symbol | file | binding | abstraction |
 \* |---|---|---|---|---|
-\* | loop | Watcher.Run | internal/watch/watcher.go | TestWatch_DeliversEveryBurstThroughSkipIfBusy | path filtering and ignores abstracted away |
+\* | loop | Watcher.Run | internal/watch/watcher.go | TestWatch_DeliversEveryBurstThroughSkipIfBusy | path filtering and ignores abstracted away; started/closed atomics, error channel buffering, ctx exit checks, busy log warnings, mutex/WaitGroup synchronization, backend Close/Errors/AddDir plumbing, and error wrapping are outside the model |
 \* | timer | debounceTimer | internal/watch/watcher.go | TestWatch_ManualTimerMatchesAfterFuncContract | durations abstracted; only Reset/Stop results matter |
-\* | fire goroutine | Watcher.Run | internal/watch/watcher.go | TestWatch_DeliversEveryBurstThroughSkipIfBusy | fireBody and fireWrapped merged |
-\* | backend | watcherBackend | internal/watch/watcher.go | - | closed channels modelled as fatal errors |
+\* | FireStart (fire goroutine) | Watcher.Run | internal/watch/watcher.go | TestWatch_DeliversEveryBurstThroughSkipIfBusy | fireBody and fireWrapped merged |
+\* | Arrive (backend) | watcherBackend | internal/watch/watcher.go | - | closed channels modelled as fatal errors |
 EXTENDS Naturals, FiniteSets
 
 CONSTANTS Events, Goroutines, Mutant

@@ -23,9 +23,9 @@
 \*
 \* | model element | Go symbol | file | binding | abstraction |
 \* |---|---|---|---|---|
-\* | steps | atomicWriteFile | pkg/fspath/atomic.go | TestAtomicWriteFile_FailureAtEveryStep | chmod folded into create; one writer |
-\* | cleanup | atomicWriteOps | pkg/fspath/atomic.go | TestAtomicWriteFile_FailureAtEveryStep | temp files left by a process crash are an expected abstraction |
-\* | Next | LockFile.SaveIfChanged | pkg/invowkmod/lockfile.go | TestLockFileSaveSkipsEquivalentNonCanonicalFile, TestLockFileSaveSkipsEquivalentEmptyLock, TestLockFileSaveWritesChangedContent, TestLockFileSaveWritesVersionChange, TestLockFileSaveCreatesMissingFile, TestLockFileSaveReplacesUnparseableFile, TestLockFileSaveReplacesUnknownVersionFile, TestLockFileSaveReplacesOversizedFile, TestLockFileSaveDelegatesSkipToSaveIfChanged, TestLockFileSaveIfChangedFailedSaveIsNotAWrite, TestLockFileSaveIfChangedMkdirErrorIsNotAWrite, TestLockFileSaveIfChangedAtomicWriteErrorIsNotAWrite | one writer; concurrent multi-process writers are modelled by ConcurrentModuleEdits; skipping the write when on-disk lock content matches equals an atomic replace with identical content; written flag is reporting only |
+\* | Step (steps) | atomicWriteFile | pkg/fspath/atomic.go | TestAtomicWriteFile_FailureAtEveryStep | chmod folded into create; one writer; deferred rename flag tracking and temp cleanup condition are outside the model |
+\* | Fail (cleanup) | atomicWriteOps | pkg/fspath/atomic.go | TestAtomicWriteFile_FailureAtEveryStep | temp files left by a process crash are an expected abstraction |
+\* | Next | LockFile.SaveIfChanged | pkg/invowkmod/lockfile.go | TestLockFileSaveSkipsEquivalentNonCanonicalFile, TestLockFileSaveSkipsEquivalentEmptyLock, TestLockFileSaveWritesChangedContent, TestLockFileSaveWritesVersionChange, TestLockFileSaveCreatesMissingFile, TestLockFileSaveReplacesUnparseableFile, TestLockFileSaveReplacesUnknownVersionFile, TestLockFileSaveReplacesOversizedFile, TestLockFileSaveDelegatesSkipToSaveIfChanged, TestLockFileSaveIfChangedFailedSaveIsNotAWrite, TestLockFileSaveIfChangedMkdirErrorIsNotAWrite, TestLockFileSaveIfChangedAtomicWriteErrorIsNotAWrite | one writer; concurrent multi-process writers are modelled by ConcurrentModuleEdits; skipping the write when on-disk lock content matches equals an atomic replace with identical content; written flag is reporting only; mkdir creation guard and error wrapping are outside the model |
 EXTENDS Naturals
 
 CONSTANTS SyncFile, SyncDir, Mutant

@@ -9,6 +9,7 @@ import (
 	"pgregory.net/rapid"
 
 	"github.com/invowk/invowk/internal/discovery"
+	"github.com/invowk/invowk/pkg/invowkmod"
 )
 
 // drawScopeCase generates command-scope scenarios restricted to what discovery
@@ -97,4 +98,14 @@ func TestScopeConstruction_MatchesIntent(t *testing.T) {
 			}
 		}
 	})
+
+	scope := invowkmod.NewCommandScope("io.example.caller")
+	localDecision := scope.CanCallTarget(invowkmod.CommandTarget{Reference: "local-cmd"})
+	if !localDecision.Allowed || localDecision.Reason != "" || localDecision.TargetCommand != "local-cmd" {
+		t.Fatalf("CanCallTarget(local) = %+v, want allowed local command", localDecision)
+	}
+	invalidDecision := scope.CanCallTarget(invowkmod.CommandTarget{})
+	if invalidDecision.Allowed || invalidDecision.Reason != invowkmod.CommandScopeDenyInaccessible {
+		t.Fatalf("CanCallTarget(invalid) = %+v, want denied inaccessible", invalidDecision)
+	}
 }

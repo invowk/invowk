@@ -32,6 +32,7 @@ on:
       # make test-scripts (single list: scripts/script-tests.sh) runs or reads
       # these; .agents/** above covers the skill script tests.
       - 'scripts/**'
+      - 'tools/formalast/**'
       - 'tools/mutation/**'
       - 'formal/**'
       - '.github/workflows/**'
