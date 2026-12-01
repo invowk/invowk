@@ -7,11 +7,13 @@ paths:
   - "internal/app/modulecache/**"
   - "internal/app/moduleops/**"
   - "internal/app/modulesync/**"
+  - "internal/containerplan/**"
   - "internal/core/serverbase/**"
   - "internal/discovery/**"
   - "internal/provision/**"
   - "internal/runtime/**"
   - "internal/sshserver/**"
+  - "internal/tuiserver/**"
   - "internal/watch/**"
 ---
 

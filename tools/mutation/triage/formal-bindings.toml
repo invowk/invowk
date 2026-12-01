@@ -5626,54 +5626,6 @@ added = '''
 '''
 
 [[survivor]]
-id = "c21a86c96b201392c13f70b9760a77fd"
-file = "internal/discovery/discovery.go"
-symbol = "CheckModuleCollisions"
-model = "ScopeConstruction"
-element = "modUnlessExplicit"
-class = "abstraction"
-reason = "discovery fact, not re-checked here; namespace validation and collision diagnostics are outside the model"
-follow_up = ""
-removed = '''
-			if existing, exists := moduleSources[moduleSource.ModuleID]; exists && !existing.ExplicitCommandScope && !moduleSource.ExplicitCommandScope {
-'''
-added = '''
-			if existing, exists := moduleSources[moduleSource.ModuleID]; exists && !existing.ExplicitCommandScope && true {
-'''
-
-[[survivor]]
-id = "dad168704694613dd002418691724772"
-file = "internal/discovery/discovery.go"
-symbol = "moduleIdentityFor"
-model = "ScopeConstruction"
-element = "moduleSourcesHaveIDs"
-class = "abstraction"
-reason = "discovery fact: module-backed sources always get a SourceID; root, command-namespace, include-alias, vendored-parent, and invowkfile fallback metadata construction are outside the model"
-follow_up = ""
-removed = '''
-		return commandSourceIdentity{}, false
-'''
-added = '''
-
-'''
-
-[[survivor]]
-id = "f9e6fafde129d29125e5b44f7d01b1ae"
-file = "internal/discovery/discovery.go"
-symbol = "moduleIdentityFor"
-model = "ScopeConstruction"
-element = "moduleSourcesHaveIDs"
-class = "abstraction"
-reason = "discovery fact: module-backed sources always get a SourceID; root, command-namespace, include-alias, vendored-parent, and invowkfile fallback metadata construction are outside the model"
-follow_up = ""
-removed = '''
-	if moduleID == "" && file.Invowkfile != nil {
-'''
-added = '''
-	if moduleID == "" && file.Invowkfile == nil {
-'''
-
-[[survivor]]
 id = "98d6e56b19ab9bdc07403df3258486c3"
 file = "internal/discovery/discovery.go"
 symbol = "moduleIdentityFor"
@@ -5690,22 +5642,6 @@ added = '''
 '''
 
 [[survivor]]
-id = "79c45329144ba3a802c8b9b31e19ea22"
-file = "internal/discovery/discovery.go"
-symbol = "moduleIdentityFor"
-model = "ScopeConstruction"
-element = "moduleSourcesHaveIDs"
-class = "abstraction"
-reason = "discovery fact: module-backed sources always get a SourceID; root, command-namespace, include-alias, vendored-parent, and invowkfile fallback metadata construction are outside the model"
-follow_up = ""
-removed = '''
-		moduleID = file.Invowkfile.GetModule()
-'''
-added = '''
-		_, _ = moduleID, file.Invowkfile.GetModule
-'''
-
-[[survivor]]
 id = "f29778a86f45a7bc7067eb184e9b7315"
 file = "internal/discovery/discovery.go"
 symbol = "moduleIdentityFor"
@@ -5718,129 +5654,6 @@ removed = '''
 		SourceKind: ModuleCollisionSourceLocal,
 '''
 added = ''
-
-[[survivor]]
-id = "ab4bd5e7f09cc36b77b4b80f5d19b6f9"
-file = "internal/discovery/discovery.go"
-symbol = "moduleIdentityFor"
-model = "ScopeConstruction"
-element = "moduleSourcesHaveIDs"
-class = "abstraction"
-reason = "discovery fact: module-backed sources always get a SourceID; root, command-namespace, include-alias, vendored-parent, and invowkfile fallback metadata construction are outside the model"
-follow_up = ""
-removed = '''
-		if file.CommandNamespace != "" {
-			source.SourceID = SourceID(file.CommandNamespace)
-			source.ExplicitCommandScope = true
-		} else if includeAlias := d.getAliasForModulePath(file.Module.Path); includeAlias != "" {
-			source.SourceID = SourceID(includeAlias)
-			source.ExplicitCommandScope = true
-		}
-'''
-added = '''
-		_, _, _, _, _, _, _, _ = file.CommandNamespace, source.SourceID, file.CommandNamespace, source.ExplicitCommandScope, d.getAliasForModulePath, file.Module.Path, source.SourceID, source.ExplicitCommandScope
-
-'''
-
-[[survivor]]
-id = "fc27664d154be151c2098e152aab0bf1"
-file = "internal/discovery/discovery.go"
-symbol = "moduleIdentityFor"
-model = "ScopeConstruction"
-element = "moduleSourcesHaveIDs"
-class = "abstraction"
-reason = "discovery fact: module-backed sources always get a SourceID; root, command-namespace, include-alias, vendored-parent, and invowkfile fallback metadata construction are outside the model"
-follow_up = ""
-removed = '''
-			source.SourceID = SourceID(file.CommandNamespace)
-			source.ExplicitCommandScope = true
-'''
-added = '''
-			_, _, _ = source.SourceID, file.CommandNamespace, source.ExplicitCommandScope
-
-'''
-
-[[survivor]]
-id = "c7e3630781785d14cffee854d86613f1"
-file = "internal/discovery/discovery.go"
-symbol = "moduleIdentityFor"
-model = "ScopeConstruction"
-element = "moduleSourcesHaveIDs"
-class = "abstraction"
-reason = "discovery fact: module-backed sources always get a SourceID; root, command-namespace, include-alias, vendored-parent, and invowkfile fallback metadata construction are outside the model"
-follow_up = ""
-removed = '''
-			source.SourceID = SourceID(file.CommandNamespace)
-'''
-added = '''
-			_, _ = source.SourceID, file.CommandNamespace
-'''
-
-[[survivor]]
-id = "14f461865c56fd1ff42c1c7e4d018aca"
-file = "internal/discovery/discovery.go"
-symbol = "moduleIdentityFor"
-model = "ScopeConstruction"
-element = "moduleSourcesHaveIDs"
-class = "abstraction"
-reason = "discovery fact: module-backed sources always get a SourceID; root, command-namespace, include-alias, vendored-parent, and invowkfile fallback metadata construction are outside the model"
-follow_up = ""
-removed = '''
-			source.ExplicitCommandScope = true
-'''
-added = '''
-			source.ExplicitCommandScope = false
-'''
-
-[[survivor]]
-id = "67e83dc3d73bcbd6795eeca135c04485"
-file = "internal/discovery/discovery.go"
-symbol = "moduleIdentityFor"
-model = "ScopeConstruction"
-element = "moduleSourcesHaveIDs"
-class = "abstraction"
-reason = "discovery fact: module-backed sources always get a SourceID; root, command-namespace, include-alias, vendored-parent, and invowkfile fallback metadata construction are outside the model"
-follow_up = ""
-removed = '''
-			source.ExplicitCommandScope = true
-'''
-added = '''
-			_ = source.ExplicitCommandScope
-'''
-
-[[survivor]]
-id = "342c44fa03c0a88d70c697119bd71ba1"
-file = "internal/discovery/discovery.go"
-symbol = "moduleIdentityFor"
-model = "ScopeConstruction"
-element = "moduleSourcesHaveIDs"
-class = "abstraction"
-reason = "discovery fact: module-backed sources always get a SourceID; root, command-namespace, include-alias, vendored-parent, and invowkfile fallback metadata construction are outside the model"
-follow_up = ""
-removed = '''
-			source.SourceID = SourceID(includeAlias)
-			source.ExplicitCommandScope = true
-'''
-added = '''
-			_, _, _ = source.SourceID, includeAlias, source.ExplicitCommandScope
-
-'''
-
-[[survivor]]
-id = "aad9f6ca4bf070b0a8c925dea2ed7ad0"
-file = "internal/discovery/discovery.go"
-symbol = "moduleIdentityFor"
-model = "ScopeConstruction"
-element = "moduleSourcesHaveIDs"
-class = "abstraction"
-reason = "discovery fact: module-backed sources always get a SourceID; root, command-namespace, include-alias, vendored-parent, and invowkfile fallback metadata construction are outside the model"
-follow_up = ""
-removed = '''
-			source.SourceID = SourceID(includeAlias)
-'''
-added = '''
-			_, _ = source.SourceID, includeAlias
-'''
 
 [[survivor]]
 id = "d33fe11c6e479b069a57a63a01071561"
@@ -5890,6 +5703,70 @@ removed = '''
 '''
 added = '''
 		_ = source.SourceKind
+'''
+
+[[survivor]]
+id = "97dcb3cbd415c4b7e3e91a28117ef0d6"
+file = "internal/discovery/discovery.go"
+symbol = "Discovery.GetEffectiveCommandNamespace"
+model = "DiscoveryPrecedence"
+element = "srcCmdID"
+class = "equivalent"
+reason = "removing the !ok early return returns the zero commandSourceIdentity{}.SourceID, which is already empty"
+follow_up = ""
+removed = '''
+		return ""
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "13884da6c3fa74d66dbb6a13339c976b"
+file = "internal/discovery/discovery.go"
+symbol = "Discovery.commandSourceFor"
+model = "DiscoveryPrecedence"
+element = "srcCmdID"
+class = "abstraction"
+reason = "invowkfile-backed module metadata without File.Module is outside DiscoveryPrecedence (all modeled modules are directory-backed)"
+follow_up = ""
+removed = '''
+	if file.Module != nil && !source.ExplicitCommandScope {
+'''
+added = '''
+	if file.Module == nil && !source.ExplicitCommandScope {
+'''
+
+[[survivor]]
+id = "cdbf42106605b5931115176c57735ae2"
+file = "internal/discovery/discovery.go"
+symbol = "Discovery.commandSourceFor"
+model = "DiscoveryPrecedence"
+element = "srcCmdID"
+class = "abstraction"
+reason = "invowkfile-backed module metadata without File.Module is outside DiscoveryPrecedence (all modeled modules are directory-backed)"
+follow_up = ""
+removed = '''
+	if file.Module != nil && !source.ExplicitCommandScope {
+'''
+added = '''
+	if true && !source.ExplicitCommandScope {
+'''
+
+[[survivor]]
+id = "f1a4a54f766c3c17c4d44fe384f24f8a"
+file = "internal/discovery/discovery.go"
+symbol = "Discovery.commandSourceFor"
+model = "DiscoveryPrecedence"
+element = "srcCmdID"
+class = "abstraction"
+reason = "invowkfile-backed module metadata without File.Module is outside DiscoveryPrecedence (all modeled modules are directory-backed)"
+follow_up = ""
+removed = '''
+		source.SourceID = SourceID(getModuleShortName(file.Module.Path))
+'''
+added = '''
+		_, _ = source.SourceID, file.Module.Path
 '''
 
 [[survivor]]
@@ -12985,6 +12862,4532 @@ removed = '''
 '''
 added = '''
 	evaluation := VendoredHashEvaluation{Status: VendoredHashMissing}
+'''
+
+[[survivor]]
+id = "20000779430da9bb9704705050d5ca01"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "TUIExposurePlan.Validate"
+model = "TUIExposureMatrix"
+element = "planValidImpl"
+class = "abstraction"
+reason = "redundant field re-validation and error-message formatting wrappers inside TUIExposurePlan.Validate are outside TUIExposureMatrix"
+follow_up = ""
+removed = '''
+	if err := p.row.Validate(); err != nil {
+'''
+added = '''
+	if err := p.row.Validate(); false {
+'''
+
+[[survivor]]
+id = "e421c2060262d1962c6fa0b6639ea8fd"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "TUIExposurePlan.Validate"
+model = "TUIExposureMatrix"
+element = "planValidImpl"
+class = "abstraction"
+reason = "redundant field re-validation and error-message formatting wrappers inside TUIExposurePlan.Validate are outside TUIExposureMatrix"
+follow_up = ""
+removed = '''
+		return invalidPlan(err.Error())
+'''
+added = '''
+		_ = err.Error
+'''
+
+[[survivor]]
+id = "f1b61acb877523f01e9e5f663f61d50f"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "TUIExposurePlan.Validate"
+model = "TUIExposureMatrix"
+element = "planValidImpl"
+class = "abstraction"
+reason = "redundant field re-validation and error-message formatting wrappers inside TUIExposurePlan.Validate are outside TUIExposureMatrix"
+follow_up = ""
+removed = '''
+	if err := p.kind.Validate(); err != nil {
+'''
+added = '''
+	if err := p.kind.Validate(); false {
+'''
+
+[[survivor]]
+id = "6e91a6e425ae17ca16d56d75154f02c4"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "TUIExposurePlan.Validate"
+model = "TUIExposureMatrix"
+element = "planValidImpl"
+class = "abstraction"
+reason = "redundant field re-validation and error-message formatting wrappers inside TUIExposurePlan.Validate are outside TUIExposureMatrix"
+follow_up = ""
+removed = '''
+	if err := p.warning.Validate(); err != nil {
+'''
+added = '''
+	if err := p.warning.Validate(); false {
+'''
+
+[[survivor]]
+id = "3fdcdeb5e1c0b089eafbb517a61299fe"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "TUIExposurePlan.Validate"
+model = "TUIExposureMatrix"
+element = "planValidImpl"
+class = "abstraction"
+reason = "redundant field re-validation and error-message formatting wrappers inside TUIExposurePlan.Validate are outside TUIExposureMatrix"
+follow_up = ""
+removed = '''
+	if err := p.refusal.Validate(); err != nil {
+'''
+added = '''
+	if err := p.refusal.Validate(); false {
+'''
+
+[[survivor]]
+id = "5470b5d188ad369b9f4384b13eb853d2"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "TUIExposurePlan.Validate"
+model = "TUIExposureMatrix"
+element = "planValidImpl"
+class = "equivalent"
+reason = "p.kind.Validate() already restricts kind to narrow, wide, or refused, making the switch default unreachable"
+follow_up = ""
+removed = '''
+		return invalidPlan("unknown kind")
+'''
+added = '''
+		return nil
+'''
+
+[[survivor]]
+id = "d97a159d4ea6ab0a29ebc49a00c08bcd"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "TUIExposurePlan.RefusalError"
+model = "TUIExposureMatrix"
+element = "planKindImpl"
+class = "abstraction"
+reason = "TUIExposureRefusedError.Row is diagnostic error struct metadata outside TUIExposureMatrix; bindings check errors.Is(ErrTUIExposureRefused) and Error()"
+follow_up = ""
+removed = '''
+	return &TUIExposureRefusedError{Row: p.row, Message: p.refusal}
+'''
+added = '''
+	return &TUIExposureRefusedError{Message: p.refusal}
+'''
+
+[[survivor]]
+id = "b77a3b83fd12d968a72793fca28debc5"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "TUIExposurePlan.validateNarrow"
+model = "TUIExposureMatrix"
+element = "planValidImpl"
+class = "equivalent"
+reason = "len(bindAddrs) != 2 plus bindAddrs[0] == loopback and duplicate/non-loopback checks render the mutated loopback/duplicate sub-checks redundant"
+follow_up = ""
+removed = '''
+		if len(p.bindAddrs) != 2 || p.bindAddrs[1].IsLoopback() {
+'''
+added = '''
+		if len(p.bindAddrs) != 2 || false {
+'''
+
+[[survivor]]
+id = "161eccb3d0d2617d119159c3a4bc3c31"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "TUIExposurePlan.validateNarrow"
+model = "TUIExposureMatrix"
+element = "planValidImpl"
+class = "abstraction"
+reason = "non-loopback IPv6 error path ordering in validateNarrow is outside TUIExposureMatrix IPv4 address facts"
+follow_up = ""
+removed = '''
+			return invalidPlan("bind address " + addr.String() + " is not IPv4")
+'''
+added = '''
+			return nil
+'''
+
+[[survivor]]
+id = "6e8d714a454d832cf2d091f79c30a7ad"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "TUIExposurePlan.validateNarrow"
+model = "TUIExposureMatrix"
+element = "planValidImpl"
+class = "abstraction"
+reason = "non-loopback IPv6 error path ordering in validateNarrow is outside TUIExposureMatrix IPv4 address facts"
+follow_up = ""
+removed = '''
+			return invalidPlan("bind address " + addr.String() + " is not IPv4")
+'''
+added = '''
+			_ = addr.String
+'''
+
+[[survivor]]
+id = "74f14e2762b371bd9ccf865f7145beff"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "TUIExposurePlan.validateNarrow"
+model = "TUIExposureMatrix"
+element = "planValidImpl"
+class = "equivalent"
+reason = "len(bindAddrs) != 2 plus bindAddrs[0] == loopback and duplicate/non-loopback checks render the mutated loopback/duplicate sub-checks redundant"
+follow_up = ""
+removed = '''
+			return invalidPlan("duplicate bind address " + addr.String())
+'''
+added = '''
+			_ = addr.String
+'''
+
+[[survivor]]
+id = "fc50b3a72ec34490d33cfca6122d354a"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "TUIExposurePlan.validateNarrow"
+model = "TUIExposureMatrix"
+element = "planValidImpl"
+class = "equivalent"
+reason = "len(bindAddrs) != 2 plus bindAddrs[0] == loopback and duplicate/non-loopback checks render the mutated loopback/duplicate sub-checks redundant"
+follow_up = ""
+removed = '''
+			return invalidPlan("duplicate bind address " + addr.String())
+'''
+added = '''
+			return nil
+'''
+
+[[survivor]]
+id = "aefa6fb20c9e56d1b264d7e33b381ce7"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "SelectTUIExposure"
+model = "TUIExposureMatrix"
+element = "rowSelected"
+class = "equivalent"
+reason = "selectTUIExposure constructs plans using valid matrix constants and constructors, so the fail-closed constructor-error fallback is unreachable defensive code"
+follow_up = ""
+removed = '''
+	if err != nil {
+'''
+added = '''
+	if false {
+'''
+
+[[survivor]]
+id = "1a348b4559450ff684da89f695091f9d"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "SelectTUIExposure"
+model = "TUIExposureMatrix"
+element = "rowSelected"
+class = "equivalent"
+reason = "selectTUIExposure constructs plans using valid matrix constants and constructors, so the fail-closed constructor-error fallback is unreachable defensive code"
+follow_up = ""
+removed = '''
+		return TUIExposurePlan{row: TUIRowUnknown, kind: TUIPlanRefused, refusal: tuiMessage(refusedPrefix + "the TUI exposure plan is invalid (" + err.Error() + ")")}
+'''
+added = '''
+		_ = err.Error
+'''
+
+[[survivor]]
+id = "2919fc8e20ff913217d9c15d94234bfd"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "SelectTUIExposure"
+model = "TUIExposureMatrix"
+element = "rowSelected"
+class = "equivalent"
+reason = "selectTUIExposure constructs plans using valid matrix constants and constructors, so the fail-closed constructor-error fallback is unreachable defensive code"
+follow_up = ""
+removed = '''
+		return TUIExposurePlan{row: TUIRowUnknown, kind: TUIPlanRefused, refusal: tuiMessage(refusedPrefix + "the TUI exposure plan is invalid (" + err.Error() + ")")}
+'''
+added = '''
+		return TUIExposurePlan{kind: TUIPlanRefused, refusal: tuiMessage(refusedPrefix + "the TUI exposure plan is invalid (" + err.Error() + ")")}
+'''
+
+[[survivor]]
+id = "40b5aaf4c42b88e56cb63c102bd000f9"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "SelectTUIExposure"
+model = "TUIExposureMatrix"
+element = "rowSelected"
+class = "equivalent"
+reason = "selectTUIExposure constructs plans using valid matrix constants and constructors, so the fail-closed constructor-error fallback is unreachable defensive code"
+follow_up = ""
+removed = '''
+		return TUIExposurePlan{row: TUIRowUnknown, kind: TUIPlanRefused, refusal: tuiMessage(refusedPrefix + "the TUI exposure plan is invalid (" + err.Error() + ")")}
+'''
+added = '''
+		return TUIExposurePlan{}
+'''
+
+[[survivor]]
+id = "dbf2f8764481220d1ba0413f61b3dc81"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "SelectTUIExposure"
+model = "TUIExposureMatrix"
+element = "rowSelected"
+class = "equivalent"
+reason = "selectTUIExposure constructs plans using valid matrix constants and constructors, so the fail-closed constructor-error fallback is unreachable defensive code"
+follow_up = ""
+removed = '''
+		return TUIExposurePlan{row: TUIRowUnknown, kind: TUIPlanRefused, refusal: tuiMessage(refusedPrefix + "the TUI exposure plan is invalid (" + err.Error() + ")")}
+'''
+added = '''
+		return TUIExposurePlan{row: TUIRowUnknown, kind: TUIPlanRefused}
+'''
+
+[[survivor]]
+id = "fca9435983d94c0452bca93470dcdc4e"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "SelectTUIExposure"
+model = "TUIExposureMatrix"
+element = "rowSelected"
+class = "equivalent"
+reason = "selectTUIExposure constructs plans using valid matrix constants and constructors, so the fail-closed constructor-error fallback is unreachable defensive code"
+follow_up = ""
+removed = '''
+		return TUIExposurePlan{row: TUIRowUnknown, kind: TUIPlanRefused, refusal: tuiMessage(refusedPrefix + "the TUI exposure plan is invalid (" + err.Error() + ")")}
+'''
+added = '''
+		return TUIExposurePlan{row: TUIRowUnknown, refusal: tuiMessage(refusedPrefix + "the TUI exposure plan is invalid (" + err.Error() + ")")}
+'''
+
+[[survivor]]
+id = "2be76c1841a05464c6a6e8f5f1eed63b"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "selectTUIExposure"
+model = "TUIExposureMatrix"
+element = "rowSelected"
+class = "abstraction"
+reason = "engine-tag prefixes on disjoint engine-specific facts (DockerDesktop, PodmanBackend, BridgeGateway, PersistentTarget, PastaAvailable) are already partitioned by TUIExposureMatrix facts"
+follow_up = ""
+removed = '''
+	case f.Engine == TUIEngineDocker && f.DockerDesktop:
+'''
+added = '''
+	case true && f.DockerDesktop:
+'''
+
+[[survivor]]
+id = "99c5187505411220074678a837beadc7"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "selectTUIExposure"
+model = "TUIExposureMatrix"
+element = "rowSelected"
+class = "abstraction"
+reason = "engine-tag prefixes on disjoint engine-specific facts (DockerDesktop, PodmanBackend, BridgeGateway, PersistentTarget, PastaAvailable) are already partitioned by TUIExposureMatrix facts"
+follow_up = ""
+removed = '''
+	case f.Engine == TUIEngineDocker && f.PodmanBackend:
+'''
+added = '''
+	case true && f.PodmanBackend:
+'''
+
+[[survivor]]
+id = "045c0f592a11144f2167a33181c13605"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "selectTUIExposure"
+model = "TUIExposureMatrix"
+element = "rowSelected"
+class = "abstraction"
+reason = "engine-tag prefixes on disjoint engine-specific facts (DockerDesktop, PodmanBackend, BridgeGateway, PersistentTarget, PastaAvailable) are already partitioned by TUIExposureMatrix facts"
+follow_up = ""
+removed = '''
+	case f.Engine == TUIEngineDocker && f.BridgeGateway.Is4() && f.GatewayLocal && !f.BridgeGateway.IsUnspecified() && !f.BridgeGateway.IsLoopback():
+'''
+added = '''
+	case (f.Engine == TUIEngineDocker || f.BridgeGateway.Is4()) && f.GatewayLocal && !f.BridgeGateway.IsUnspecified() && !f.BridgeGateway.IsLoopback():
+'''
+
+[[survivor]]
+id = "96d1febe3eb7416a32aa9b4075bd70a8"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "selectTUIExposure"
+model = "TUIExposureMatrix"
+element = "rowSelected"
+class = "abstraction"
+reason = "engine-tag prefixes on disjoint engine-specific facts (DockerDesktop, PodmanBackend, BridgeGateway, PersistentTarget, PastaAvailable) are already partitioned by TUIExposureMatrix facts"
+follow_up = ""
+removed = '''
+	case f.Engine == TUIEngineDocker && f.BridgeGateway.Is4() && f.GatewayLocal && !f.BridgeGateway.IsUnspecified() && !f.BridgeGateway.IsLoopback():
+'''
+added = '''
+	case f.Engine == TUIEngineDocker && true && f.GatewayLocal && !f.BridgeGateway.IsUnspecified() && !f.BridgeGateway.IsLoopback():
+'''
+
+[[survivor]]
+id = "ca7da65e4325ab6474250f814890b874"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "selectTUIExposure"
+model = "TUIExposureMatrix"
+element = "rowSelected"
+class = "abstraction"
+reason = "engine-tag prefixes on disjoint engine-specific facts (DockerDesktop, PodmanBackend, BridgeGateway, PersistentTarget, PastaAvailable) are already partitioned by TUIExposureMatrix facts"
+follow_up = ""
+removed = '''
+	case f.Engine == TUIEngineDocker && f.BridgeGateway.Is4() && f.GatewayLocal && !f.BridgeGateway.IsUnspecified() && !f.BridgeGateway.IsLoopback():
+'''
+added = '''
+	case true && f.BridgeGateway.Is4() && f.GatewayLocal && !f.BridgeGateway.IsUnspecified() && !f.BridgeGateway.IsLoopback():
+'''
+
+[[survivor]]
+id = "f3a206160d2e0e62317bddc114ea05d8"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "selectTUIExposure"
+model = "TUIExposureMatrix"
+element = "rowSelected"
+class = "abstraction"
+reason = "engine-tag prefixes on disjoint engine-specific facts (DockerDesktop, PodmanBackend, BridgeGateway, PersistentTarget, PastaAvailable) are already partitioned by TUIExposureMatrix facts"
+follow_up = ""
+removed = '''
+	case f.Engine == TUIEngineDocker && f.BridgeGateway.Is4() && f.GatewayLocal && !f.BridgeGateway.IsUnspecified() && !f.BridgeGateway.IsLoopback():
+'''
+added = '''
+	case true && f.GatewayLocal && !f.BridgeGateway.IsUnspecified() && !f.BridgeGateway.IsLoopback():
+'''
+
+[[survivor]]
+id = "cbd285ee673a72fbab8b8280d014050f"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "selectTUIExposure"
+model = "TUIExposureMatrix"
+element = "rowSelected"
+class = "abstraction"
+reason = "engine-tag prefixes on disjoint engine-specific facts (DockerDesktop, PodmanBackend, BridgeGateway, PersistentTarget, PastaAvailable) are already partitioned by TUIExposureMatrix facts"
+follow_up = ""
+removed = '''
+	case f.Engine == TUIEnginePodman && f.PersistentTarget:
+'''
+added = '''
+	case true && f.PersistentTarget:
+'''
+
+[[survivor]]
+id = "6ab931f38aad315595ddf4883c2a4e11"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "selectTUIExposure"
+model = "TUIExposureMatrix"
+element = "rowSelected"
+class = "abstraction"
+reason = "engine-tag prefixes on disjoint engine-specific facts (DockerDesktop, PodmanBackend, BridgeGateway, PersistentTarget, PastaAvailable) are already partitioned by TUIExposureMatrix facts"
+follow_up = ""
+removed = '''
+	case f.Engine == TUIEnginePodman && f.PastaAvailable:
+'''
+added = '''
+	case true && f.PastaAvailable:
+'''
+
+[[survivor]]
+id = "3191966a10762c416dbed2424c29ad65"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "gatewayDialHost"
+model = "TUIExposureMatrix"
+element = "dialHostImpl"
+class = "equivalent"
+reason = "netip.Addr.String() is never empty or whitespace-only, so HostServiceAddress.Validate() never fails and the loopbackHost fallback is unreachable"
+follow_up = ""
+removed = '''
+		return loopbackHost
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "bf236b717658def8f951b40481eeb365"
+file = "internal/containerplan/tuiexposure.go"
+symbol = "gatewayDialHost"
+model = "TUIExposureMatrix"
+element = "dialHostImpl"
+class = "equivalent"
+reason = "netip.Addr.String() is never empty or whitespace-only, so HostServiceAddress.Validate() never fails and the loopbackHost fallback is unreachable"
+follow_up = ""
+removed = '''
+		return loopbackHost
+'''
+added = '''
+		return ""
+'''
+
+[[survivor]]
+id = "b024ad4002460e6f7ce810c0d835c912"
+file = "internal/discovery/discovery_commands.go"
+symbol = "SourceID.Validate"
+model = "DiscoveryPrecedence"
+element = "srcCmdID"
+class = "abstraction"
+reason = "InvalidSourceIDError.Value field payload is diagnostic error metadata outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+		return &InvalidSourceIDError{Value: s}
+'''
+added = '''
+		return &InvalidSourceIDError{}
+'''
+
+[[survivor]]
+id = "bc86970b26d9a695b501b424791c9a6e"
+file = "internal/discovery/discovery_commands.go"
+symbol = "DiscoveredCommandSet.Add"
+model = "DiscoveryPrecedence"
+element = "isAmbiguous"
+class = "abstraction"
+reason = "ByName first-wins and SourceOrder insertion deduplication guards are outside DiscoveryPrecedence once CheckModuleCollisions rejects duplicate command sources"
+follow_up = ""
+removed = '''
+	if _, exists := s.ByName[cmd.Name]; !exists {
+'''
+added = '''
+	if _, exists := s.ByName[cmd.Name]; exists {
+'''
+
+[[survivor]]
+id = "d94601299ceda73b930cfa34a3ac9175"
+file = "internal/discovery/discovery_commands.go"
+symbol = "DiscoveredCommandSet.Add"
+model = "DiscoveryPrecedence"
+element = "isAmbiguous"
+class = "abstraction"
+reason = "ByName first-wins and SourceOrder insertion deduplication guards are outside DiscoveryPrecedence once CheckModuleCollisions rejects duplicate command sources"
+follow_up = ""
+removed = '''
+	if _, exists := s.BySource[cmd.SourceID]; !exists {
+'''
+added = '''
+	if _, exists := s.BySource[cmd.SourceID]; exists {
+'''
+
+[[survivor]]
+id = "86ce36e438f8079bb94a7db2fe1ef56f"
+file = "internal/discovery/discovery_commands.go"
+symbol = "DiscoveredCommandSet.Analyze"
+model = "DiscoveryPrecedence"
+element = "isAmbiguous"
+class = "abstraction"
+reason = "early break in BySource slice sort loop affects only sources with multiple unsorted commands beyond single-command-per-source topologies"
+follow_up = ""
+removed = ''
+added = '''
+		break
+
+'''
+context = '	for _, cmds := range s.BySource {'
+
+[[survivor]]
+id = "6e57a666bdda772b110fb443d05f5b9e"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+				cwdFile.FromCurrentDir = true
+'''
+added = '''
+				_ = cwdFile.FromCurrentDir
+'''
+
+[[survivor]]
+id = "b195903cfc146e581f47f031e5daa4cd"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+				cwdFile.FromCurrentDir = true
+'''
+added = '''
+				cwdFile.FromCurrentDir = false
+'''
+
+[[survivor]]
+id = "2a419e84cb1fca5ed334a331b088ccf3"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+				cwdFile.MountCeiling = baseCeiling
+'''
+added = '''
+				_, _ = cwdFile.MountCeiling, baseCeiling
+'''
+
+[[survivor]]
+id = "39a807ccd345fc0a29350e3604f1c6bb"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			mf.FromCurrentDir = true
+'''
+added = '''
+			mf.FromCurrentDir = false
+'''
+
+[[survivor]]
+id = "3d36025ced900d38619730312fb279f7"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			mf.FromCurrentDir = true
+'''
+added = '''
+			_ = mf.FromCurrentDir
+'''
+
+[[survivor]]
+id = "53abafd9d92ed74a87bdfe6cca1a6a2a"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			mf.MountCeiling = baseCeiling
+'''
+added = '''
+			_, _ = mf.MountCeiling, baseCeiling
+'''
+
+[[survivor]]
+id = "69bc80f50ee20b1e81a19ecaec51d694"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = ''
+added = '''
+			break
+
+'''
+context = '		for i := range moduleDiags {'
+
+[[survivor]]
+id = "a9ac6b05c8d097af8f236d284c2095ac"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			moduleDiags[i] = moduleDiags[i].WithCurrentDir()
+'''
+added = '''
+			_, _, _, _ = moduleDiags, i, moduleDiags, i
+'''
+
+[[survivor]]
+id = "1c2ef15e7aecc973ef26bd721fc0c1db"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+		if verifyErr != nil {
+'''
+added = '''
+		if false {
+'''
+
+[[survivor]]
+id = "514a18016e845ada8ca4d95488dbe68c"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			return nil, diagnostics, verifyErr
+'''
+added = '''
+			_, _ = diagnostics, verifyErr
+'''
+
+[[survivor]]
+id = "7508d8b91f777055ca1d5f69724b5ef3"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			return nil, diagnostics, verifyErr
+'''
+added = '''
+			return nil, diagnostics, nil
+'''
+
+[[survivor]]
+id = "ef8c3c44811a70b2fb872a95a9477233"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			return nil, diagnostics, verifyErr
+'''
+added = '''
+			return nil, nil, verifyErr
+'''
+
+[[survivor]]
+id = "de46f23769203a8d2ce00c06e31c8c85"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+	if verifyErr != nil {
+'''
+added = '''
+	if false {
+'''
+
+[[survivor]]
+id = "3dcd51249bc467d36b843d349281aaa5"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+		return nil, diagnostics, verifyErr
+'''
+added = '''
+		_, _ = diagnostics, verifyErr
+'''
+
+[[survivor]]
+id = "73e0d8cba4c9e68b9018e6a5b4804f0e"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+		return nil, diagnostics, verifyErr
+'''
+added = '''
+		return nil, nil, verifyErr
+'''
+
+[[survivor]]
+id = "f0765f005129399fb301c0141c4d55d4"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+		return nil, diagnostics, verifyErr
+'''
+added = '''
+		return nil, diagnostics, nil
+'''
+
+[[survivor]]
+id = "2b7bfd53dcbc828ec8ab659463a2ea13"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+	diagnostics = append(diagnostics, d.detectModuleShadowing(files)...)
+'''
+added = '''
+	_, _, _, _ = diagnostics, diagnostics, d.detectModuleShadowing, files
+'''
+
+[[survivor]]
+id = "b88733a9c44fb2b312eb0d905e50e67d"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverAllWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "FromCurrentDir/MountCeiling assignment (modeled by containment models), WithCurrentDir diagnostics, verifyErr returns, and SC-10 shadowing warnings are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+	return files, diagnostics, nil
+'''
+added = '''
+	return files, nil, nil
+'''
+
+[[survivor]]
+id = "19bf741aaf7958f13b28bdcea3c03fdb"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+	if parentModule == nil || parentModule.Metadata == nil {
+'''
+added = '''
+	if parentModule == nil || false {
+'''
+
+[[survivor]]
+id = "d7b36fc001222957bfe9f0db5dc0482e"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+	if parentModule == nil || parentModule.Metadata == nil {
+'''
+added = '''
+	if false || parentModule.Metadata == nil {
+'''
+
+[[survivor]]
+id = "d92fa75f941adb2dd2bb5a85ebc3287d"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+	if parentModule == nil || parentModule.Metadata == nil {
+'''
+added = '''
+	if parentModule == nil && parentModule.Metadata == nil {
+'''
+
+[[survivor]]
+id = "17d0fd1bf5214ce1bd18ab6beb9ca951"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+		return files, diagnostics, nil
+'''
+added = '''
+		return files, nil, nil
+'''
+
+[[survivor]]
+id = "7dae25b9f70dbb4a3ee4d0dfa373ea7f"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+		return files, diagnostics, nil
+'''
+added = '''
+		return nil, diagnostics, nil
+'''
+
+[[survivor]]
+id = "cf66aec00df8de55d329f0b119974dfe"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+		return files, diagnostics, nil
+'''
+added = '''
+		_, _ = files, diagnostics
+'''
+
+[[survivor]]
+id = "1fffb7728dd2dd3d7ea7b25c88fac780"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+	if _, err := os.Stat(vendorDirStr); err != nil {
+'''
+added = '''
+	if _, err := os.Stat(vendorDirStr); false {
+'''
+
+[[survivor]]
+id = "8553aeb96bef68810b31365b09826a0b"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+		if !os.IsNotExist(err) {
+			diagnostics = append(diagnostics, mustDiagnosticWithCause(
+				SeverityWarning,
+				CodeVendoredScanFailed,
+				fmt.Sprintf("failed to stat vendored modules directory %s: %v", vendorDir, err),
+				vendorDir,
+				err,
+			))
+		}
+		return files, diagnostics, nil
+'''
+added = '''
+		_, _, _, _, _, _, _, _, _, _, _ = os.IsNotExist, err, diagnostics, diagnostics, fmt.Sprintf, vendorDir, err, vendorDir, err, files, diagnostics
+
+'''
+
+[[survivor]]
+id = "d3df44f5238c4d34b0e7bb15021decaf"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+		if !os.IsNotExist(err) {
+'''
+added = '''
+		if os.IsNotExist(err) {
+'''
+
+[[survivor]]
+id = "ebab511ccbf36ba484a347766e378a90"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			diagnostics = append(diagnostics, mustDiagnosticWithCause(
+				SeverityWarning,
+				CodeVendoredScanFailed,
+				fmt.Sprintf("failed to stat vendored modules directory %s: %v", vendorDir, err),
+				vendorDir,
+				err,
+			))
+'''
+added = '''
+			_, _, _, _, _, _, _ = diagnostics, diagnostics, fmt.Sprintf, vendorDir, err, vendorDir, err
+
+'''
+
+[[survivor]]
+id = "7dfa3278ed4d921fe0a9e4992c95d9dc"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+	if err != nil {
+'''
+added = '''
+	if false {
+'''
+
+[[survivor]]
+id = "4b849a7205ba65fd3af15b4ed7ee92b0"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+		diagnostics = append(diagnostics, mustDiagnosticWithCause(
+			SeverityWarning,
+			CodeVendoredScanFailed,
+			fmt.Sprintf("failed to read vendored modules directory %s: %v", vendorDir, err),
+			vendorDir,
+			err,
+		))
+'''
+added = '''
+		_, _, _, _, _, _, _ = diagnostics, diagnostics, fmt.Sprintf, vendorDir, err, vendorDir, err
+
+'''
+
+[[survivor]]
+id = "607590676d2dafb153c2fa84f3358bdd"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+		diagnostics = append(diagnostics, mustDiagnosticWithCause(
+			SeverityWarning,
+			CodeVendoredScanFailed,
+			fmt.Sprintf("failed to read vendored modules directory %s: %v", vendorDir, err),
+			vendorDir,
+			err,
+		))
+		return files, diagnostics, nil
+'''
+added = '''
+		_, _, _, _, _, _, _, _, _ = diagnostics, diagnostics, fmt.Sprintf, vendorDir, err, vendorDir, err, files, diagnostics
+
+'''
+
+[[survivor]]
+id = "755812d4b87c9fe9c3949a282a6c7b57"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+		diagnostics = append(diagnostics, mustDiagnosticWithCause(
+			SeverityWarning,
+			CodeVendoredScanFailed,
+			fmt.Sprintf("failed to load lock file for vendored modules in %s: %v", parentModule.Name(), err),
+			lockPath,
+			err,
+		))
+'''
+added = '''
+		_, _, _, _, _, _, _ = diagnostics, diagnostics, fmt.Sprintf, parentModule.Name, err, lockPath, err
+
+'''
+
+[[survivor]]
+id = "9a9c577ea190c195fdf9b58423d2dc81"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+		diagnostics = append(diagnostics, mustDiagnosticWithCause(
+			SeverityWarning,
+			CodeVendoredScanFailed,
+			fmt.Sprintf("failed to load lock file for vendored modules in %s: %v", parentModule.Name(), err),
+			lockPath,
+			err,
+		))
+		return files, diagnostics, nil
+'''
+added = '''
+		_, _, _, _, _, _, _, _, _ = diagnostics, diagnostics, fmt.Sprintf, parentModule.Name, err, lockPath, err, files, diagnostics
+
+'''
+
+[[survivor]]
+id = "edd1d24f159c0c2c825c99b09dbe12ba"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			continue
+'''
+added = '''
+			break
+'''
+
+[[survivor]]
+id = "68afc96f1c43cb9b90c472369f9d8b13"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			continue
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "19485a07d425b1b2591177e6215f3e75"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+		if err := vendoredModPath.Validate(); err != nil {
+'''
+added = '''
+		if err := vendoredModPath.Validate(); false {
+'''
+
+[[survivor]]
+id = "7b734e06c3e1c885ed339d8c8610e0fc"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			return nil, diagnostics, fmt.Errorf("validate vendored module path: %w", err)
+'''
+added = '''
+			_, _, _ = diagnostics, fmt.Errorf, err
+'''
+
+[[survivor]]
+id = "aada951de9dfdffd8b0a0f1552c4d7ff"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			return nil, diagnostics, fmt.Errorf("validate vendored module path: %w", err)
+'''
+added = '''
+			return nil, diagnostics, nil
+'''
+
+[[survivor]]
+id = "b659858cc2a9885d49a6c9a1c5e81ef5"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			return nil, diagnostics, fmt.Errorf("validate vendored module path: %w", err)
+'''
+added = '''
+			return nil, nil, fmt.Errorf("validate vendored module path: %w", err)
+'''
+
+[[survivor]]
+id = "da77e8e42ea3ee58c4ec242b4d8a45b7"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			return nil, diagnostics, fmt.Errorf("validate vendored module path: %w", err)
+'''
+added = '''
+			return nil, diagnostics, fmt.Errorf("validate vendored module path: %v", err)
+'''
+
+[[survivor]]
+id = "40a0e87187bbd9b44ad1cd53b2dda19f"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			diagnostics = append(diagnostics, mustDiagnosticWithPath(
+				SeverityWarning,
+				CodeVendoredReservedSkipped,
+				fmt.Sprintf("skipping reserved module name '%s' in vendored modules of %s", moduleName, parentModule.Name()),
+				vendoredModPath,
+			))
+			continue
+'''
+added = '''
+			_, _, _, _, _, _ = diagnostics, diagnostics, fmt.Sprintf, moduleName, parentModule.Name, vendoredModPath
+
+'''
+
+[[survivor]]
+id = "fd08402320dbc3f6f57f568306b272b6"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			diagnostics = append(diagnostics, mustDiagnosticWithPath(
+				SeverityWarning,
+				CodeVendoredReservedSkipped,
+				fmt.Sprintf("skipping reserved module name '%s' in vendored modules of %s", moduleName, parentModule.Name()),
+				vendoredModPath,
+			))
+'''
+added = '''
+			_, _, _, _, _, _ = diagnostics, diagnostics, fmt.Sprintf, moduleName, parentModule.Name, vendoredModPath
+
+'''
+
+[[survivor]]
+id = "016a8c8c6ea1fbab1f387cf202efcffe"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			diagnostics = append(diagnostics, mustDiagnosticWithCause(
+				SeverityWarning,
+				CodeVendoredModuleLoadSkipped,
+				fmt.Sprintf("skipping invalid vendored module at %s: %v", entryPath, err),
+				vendoredModPath,
+				err,
+			))
+'''
+added = '''
+			_, _, _, _, _, _, _ = diagnostics, diagnostics, fmt.Sprintf, entryPath, err, vendoredModPath, err
+
+'''
+
+[[survivor]]
+id = "3242e2b1810f5eacbe868266fea2170e"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			diagnostics = append(diagnostics, mustDiagnosticWithPath(
+				SeverityWarning,
+				CodeVendoredAmbiguousLockSkipped,
+				fmt.Sprintf("skipping vendored module %s in %s: ambiguous declared lock entries [%s] match module ID %s",
+					m.Name(), parentModule.Name(), joinModuleRefKeys(ambiguousKeys), m.Metadata.Module),
+				vendoredModPath,
+			))
+'''
+added = '''
+			_, _, _, _, _, _, _, _ = diagnostics, diagnostics, fmt.Sprintf, m.Name, parentModule.Name, ambiguousKeys, m.Metadata.Module, vendoredModPath
+
+'''
+
+[[survivor]]
+id = "d865bd8de76cb7fb6b1e4b343c73f854"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			diagnostics = append(diagnostics, mustDiagnosticWithPath(
+				SeverityWarning,
+				CodeVendoredAmbiguousLockSkipped,
+				fmt.Sprintf("skipping vendored module %s in %s: ambiguous declared lock entries [%s] match module ID %s",
+					m.Name(), parentModule.Name(), joinModuleRefKeys(ambiguousKeys), m.Metadata.Module),
+				vendoredModPath,
+			))
+			continue
+'''
+added = '''
+			_, _, _, _, _, _, _, _ = diagnostics, diagnostics, fmt.Sprintf, m.Name, parentModule.Name, ambiguousKeys, m.Metadata.Module, vendoredModPath
+
+'''
+
+[[survivor]]
+id = "6fffd1784b6fbbfc63001b68e6eb3742"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			diagnostics = append(diagnostics, mustDiagnosticWithPath(
+				SeverityWarning,
+				CodeVendoredUndeclaredSkipped,
+				fmt.Sprintf("skipping vendored module %s in %s: not declared and locked by parent invowkmod.cue", m.Name(), parentModule.Name()),
+				vendoredModPath,
+			))
+'''
+added = '''
+			_, _, _, _, _, _ = diagnostics, diagnostics, fmt.Sprintf, m.Name, parentModule.Name, vendoredModPath
+
+'''
+
+[[survivor]]
+id = "f31938a50244c25414a7ae819d0e1a6f"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			diagnostics = append(diagnostics, mustDiagnosticWithPath(
+				SeverityWarning,
+				CodeVendoredUndeclaredSkipped,
+				fmt.Sprintf("skipping vendored module %s in %s: not declared and locked by parent invowkmod.cue", m.Name(), parentModule.Name()),
+				vendoredModPath,
+			))
+			continue
+'''
+added = '''
+			_, _, _, _, _, _ = diagnostics, diagnostics, fmt.Sprintf, m.Name, parentModule.Name, vendoredModPath
+
+'''
+
+[[survivor]]
+id = "15b4b6265e88f276888c407b195c19fa"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			if err := invowkmod.VerifyLockedVendoredModuleHash(moduleKey, locked, m); err != nil {
+'''
+added = '''
+			if err := invowkmod.VerifyLockedVendoredModuleHash(moduleKey, locked, m); false {
+'''
+
+[[survivor]]
+id = "94245eb9381470cb539e37964b407582"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			if err := invowkmod.VerifyLockedVendoredModuleHash(moduleKey, locked, m); err != nil {
+				return files, diagnostics, fmt.Errorf("vendored module integrity check failed for %s: %w", m.Name(), err)
+			}
+'''
+added = '''
+			_, _, _, _, _, _, _, _ = invowkmod.VerifyLockedVendoredModuleHash, moduleKey, locked, m, files, diagnostics, fmt.Errorf, m.Name
+
+'''
+
+[[survivor]]
+id = "27222cfdae1be1e175baaea00cf25314"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+				return files, diagnostics, fmt.Errorf("vendored module integrity check failed for %s: %w", m.Name(), err)
+'''
+added = '''
+				return files, diagnostics, fmt.Errorf("vendored module integrity check failed for %s: %v", m.Name(), err)
+'''
+
+[[survivor]]
+id = "4bfdcb046495fbf9a53841e74157b140"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+				return files, diagnostics, fmt.Errorf("vendored module integrity check failed for %s: %w", m.Name(), err)
+'''
+added = '''
+				_, _, _, _, _ = files, diagnostics, fmt.Errorf, m.Name, err
+'''
+
+[[survivor]]
+id = "af5c5ee79c4dff3e39a3e654e42c7de2"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+				return files, diagnostics, fmt.Errorf("vendored module integrity check failed for %s: %w", m.Name(), err)
+'''
+added = '''
+				return files, diagnostics, nil
+'''
+
+[[survivor]]
+id = "d5a71dfa915208a785082f614648a8ad"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+				return files, diagnostics, fmt.Errorf("vendored module integrity check failed for %s: %w", m.Name(), err)
+'''
+added = '''
+				return nil, diagnostics, fmt.Errorf("vendored module integrity check failed for %s: %w", m.Name(), err)
+'''
+
+[[survivor]]
+id = "da3b2e64ba4f627d0ba89dea28a1bb28"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+				return files, diagnostics, fmt.Errorf("vendored module integrity check failed for %s: %w", m.Name(), err)
+'''
+added = '''
+				return files, nil, fmt.Errorf("vendored module integrity check failed for %s: %w", m.Name(), err)
+'''
+
+[[survivor]]
+id = "9e04fbaba96bb145fd1b65fc160b5fa2"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			diagnostics = append(diagnostics, diag)
+			continue
+'''
+added = '''
+			_, _, _ = diagnostics, diagnostics, diag
+
+'''
+
+[[survivor]]
+id = "a193a39a00ee2631500866a6fa5c8dc8"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			diagnostics = append(diagnostics, diag)
+'''
+added = '''
+			_, _, _ = diagnostics, diagnostics, diag
+'''
+
+[[survivor]]
+id = "2d34a1cfa5d92ca5918767d7e16387b0"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			diagnostics = append(diagnostics, mustDiagnosticWithPath(
+				SeverityWarning,
+				CodeVendoredNestedIgnored,
+				fmt.Sprintf("vendored module %s has its own invowk_modules/ which is not recursed into", m.Name()),
+				nestedVendorDir,
+			))
+'''
+added = '''
+			_, _, _, _, _ = diagnostics, diagnostics, fmt.Sprintf, m.Name, nestedVendorDir
+
+'''
+
+[[survivor]]
+id = "7990b9f11f844cb7d2836c0fe97a5c09"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			Path:             m.InvowkfilePath(),
+			Source:           SourceModule,
+'''
+added = '''
+			Path: m.InvowkfilePath(),
+
+'''
+
+[[survivor]]
+id = "17e17d5c6f669110a50e0d0a34aa1803"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.discoverVendoredModulesWithDiagnostics"
+model = "DiscoveryPrecedence"
+element = "vendoredIsGlobal"
+class = "abstraction"
+reason = "parentModule nil guards, os.Stat I/O errors, vendored lock/hash verification (modeled by LockIntegrity), nested vendor warnings, and unused DiscoveredFile metadata are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			Path:             m.InvowkfilePath(),
+			Source:           SourceModule,
+			Module:           m,
+			ParentModule:     parentModule,
+			CommandNamespace: vendoredCommandNamespace(parentModule.Metadata.Requires, lock, m),
+			TrustTier:        SourceTrustTierContained,
+'''
+added = '''
+			Path:         m.InvowkfilePath(),
+			Source:       SourceModule,
+			Module:       m,
+			ParentModule: parentModule,
+
+			TrustTier: SourceTrustTierContained,
+'''
+
+[[survivor]]
+id = "8f5c2dbb3f7d7d134b37562459365190"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.appendModulesWithVendored"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "diagnostic slice forwarding and vendored integrity verification error returns (modeled by LockIntegrity) are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+	diagnostics = append(diagnostics, moduleDiags...)
+'''
+added = '''
+	_, _, _ = diagnostics, diagnostics, moduleDiags
+'''
+
+[[survivor]]
+id = "31986fcd866a83652f9bd17fd129e8c8"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.appendModulesWithVendored"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "diagnostic slice forwarding and vendored integrity verification error returns (modeled by LockIntegrity) are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			if err != nil {
+'''
+added = '''
+			if false {
+'''
+
+[[survivor]]
+id = "079e46a8b079667fdf789d7c50a9ec09"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.appendModulesWithVendored"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "diagnostic slice forwarding and vendored integrity verification error returns (modeled by LockIntegrity) are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+				return files, diagnostics, err
+'''
+added = '''
+				return nil, diagnostics, err
+'''
+
+[[survivor]]
+id = "8c9a50dbf1ac8c90f8a311b68657653b"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.appendModulesWithVendored"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "diagnostic slice forwarding and vendored integrity verification error returns (modeled by LockIntegrity) are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+				return files, diagnostics, err
+'''
+added = '''
+				return files, diagnostics, nil
+'''
+
+[[survivor]]
+id = "a4fa8358978a3852edfd3425b8dbf067"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.appendModulesWithVendored"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "diagnostic slice forwarding and vendored integrity verification error returns (modeled by LockIntegrity) are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+				return files, diagnostics, err
+'''
+added = '''
+				_, _, _ = files, diagnostics, err
+'''
+
+[[survivor]]
+id = "ebc4238ce419d0f47b16d70cb28041d1"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.appendModulesWithVendored"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "diagnostic slice forwarding and vendored integrity verification error returns (modeled by LockIntegrity) are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+				return files, diagnostics, err
+'''
+added = '''
+				return files, nil, err
+'''
+
+[[survivor]]
+id = "080b3abd270a4b1c158027db268f016d"
+file = "internal/discovery/discovery_files.go"
+symbol = "Discovery.appendModulesWithVendored"
+model = "DiscoveryPrecedence"
+element = "keptEntries"
+class = "abstraction"
+reason = "diagnostic slice forwarding and vendored integrity verification error returns (modeled by LockIntegrity) are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+			diagnostics = append(diagnostics, vendoredDiags...)
+'''
+added = '''
+			_, _, _ = diagnostics, diagnostics, vendoredDiags
+'''
+
+[[survivor]]
+id = "8fcffe937f983e556cc0ad3abb0df08f"
+file = "internal/discovery/discovery_module_dedupe.go"
+symbol = "topLevelModuleDirInfo"
+model = "DiscoveryPrecedence"
+element = "samePhysDir"
+class = "abstraction"
+reason = "defensive nil Module and vendored ParentModule guards (callers only pass non-vendored module entries) are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+	if file == nil || file.Module == nil || file.ParentModule != nil {
+'''
+added = '''
+	if file == nil || file.Module == nil || false {
+'''
+
+[[survivor]]
+id = "ffc07a198fcc5f36c151f33673f1a8a3"
+file = "internal/discovery/discovery_module_dedupe.go"
+symbol = "topLevelModuleDirInfo"
+model = "DiscoveryPrecedence"
+element = "samePhysDir"
+class = "abstraction"
+reason = "defensive nil Module and vendored ParentModule guards (callers only pass non-vendored module entries) are outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+	if file == nil || file.Module == nil || file.ParentModule != nil {
+'''
+added = '''
+	if file == nil || false || file.ParentModule != nil {
+'''
+
+[[survivor]]
+id = "c1207cf89fe68b59bac6c6ca006058ec"
+file = "internal/discovery/discovery_module_dedupe.go"
+symbol = "Discovery.mergeDuplicateModule"
+model = "DiscoveryPrecedence"
+element = "keptIsGlobal"
+class = "equivalent"
+reason = "dropping !kept.file.IsGlobalModule writes IsGlobalModule = true when it is already true"
+follow_up = ""
+removed = '''
+	if duplicate.IsGlobalModule && !kept.file.IsGlobalModule {
+'''
+added = '''
+	if duplicate.IsGlobalModule && true {
+'''
+
+[[survivor]]
+id = "0e6754315afe80e4592d4a3bf21bf4f3"
+file = "internal/discovery/trust_tier.go"
+symbol = "SourceTrustTier.Validate"
+model = "DiscoveryPrecedence"
+element = "tierTrust"
+class = "abstraction"
+reason = "InvalidSourceTrustTierError.Value field payload is diagnostic error metadata outside DiscoveryPrecedence"
+follow_up = ""
+removed = '''
+		return &InvalidSourceTrustTierError{Value: t}
+'''
+added = '''
+		return &InvalidSourceTrustTierError{}
+'''
+
+[[survivor]]
+id = "e9d1b4f63f8fd4d5aa086cab6e818104"
+file = "internal/runtime/container_mounts.go"
+symbol = "MountTrustTier.Validate"
+model = "ContainerMountContainment"
+element = "effectiveTier"
+class = "abstraction"
+reason = "InvalidMountTrustTierError.Value field payload is diagnostic error metadata outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		return &InvalidMountTrustTierError{Value: t}
+'''
+added = '''
+		return &InvalidMountTrustTierError{}
+'''
+
+[[survivor]]
+id = "839d0da2ee64d5863238109f00473441"
+file = "internal/runtime/container_mounts.go"
+symbol = "ResolveContainerMountPlan"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "nil/missing-runtime-config error paths and ModulePath vs FilePath parent derivation (golden puts invowkfile inside ModulePath) are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if ctx == nil || ctx.Invowkfile == nil {
+'''
+added = '''
+	if ctx == nil || false {
+'''
+
+[[survivor]]
+id = "2610c2fc0a2c9d1a8fc69214056915a0"
+file = "internal/runtime/container_mounts.go"
+symbol = "ResolveContainerMountPlan"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "equivalent"
+reason = "when ctx.Invowkfile is nil, falling through to selectedRuntimeConfig(ctx) also fails with an error"
+follow_up = ""
+removed = '''
+		return ContainerMountPlan{}, errors.New("execution context and invowkfile are required")
+'''
+added = '''
+		_ = errors.New
+'''
+
+[[survivor]]
+id = "6167788f69ba5c2495ad8f1c49bbfa5b"
+file = "internal/runtime/container_mounts.go"
+symbol = "ResolveContainerMountPlan"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "nil/missing-runtime-config error paths and ModulePath vs FilePath parent derivation (golden puts invowkfile inside ModulePath) are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		return ContainerMountPlan{}, errors.New("runtime config not found for container runtime")
+'''
+added = '''
+		_ = errors.New
+'''
+
+[[survivor]]
+id = "cd659bf3c14ab1ad099e23fb99beb68b"
+file = "internal/runtime/container_mounts.go"
+symbol = "ResolveContainerMountPlan"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "nil/missing-runtime-config error paths and ModulePath vs FilePath parent derivation (golden puts invowkfile inside ModulePath) are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		return ContainerMountPlan{}, errors.New("runtime config not found for container runtime")
+'''
+added = '''
+		return ContainerMountPlan{}, nil
+'''
+
+[[survivor]]
+id = "6292e45a7cbe3568be68f1e6e5042a58"
+file = "internal/runtime/container_mounts.go"
+symbol = "ResolveContainerMountPlan"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "nil/missing-runtime-config error paths and ModulePath vs FilePath parent derivation (golden puts invowkfile inside ModulePath) are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		invowkDir = string(ctx.Invowkfile.ModulePath)
+'''
+added = '''
+		_, _ = invowkDir, ctx.Invowkfile.ModulePath
+'''
+
+[[survivor]]
+id = "4be81a5bedf63687a5c213a7659aa399"
+file = "internal/runtime/container_mounts.go"
+symbol = "ResolvedContainerVolume.Validate"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "DTO subfield validation ordering and error forwarding inside ResolvedContainerVolume.Validate are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if err := v.RawSpec.Validate(); err != nil {
+'''
+added = '''
+	if err := v.RawSpec.Validate(); false {
+'''
+
+[[survivor]]
+id = "900856c9b5fd294a638bc39e84493659"
+file = "internal/runtime/container_mounts.go"
+symbol = "ResolvedContainerVolume.Validate"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "DTO subfield validation ordering and error forwarding inside ResolvedContainerVolume.Validate are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if err := v.RawSpec.Validate(); err != nil {
+'''
+added = '''
+	if err := v.RawSpec.Validate(); err == nil {
+'''
+
+[[survivor]]
+id = "891af14f4c7882b98e6977580b950674"
+file = "internal/runtime/container_mounts.go"
+symbol = "ResolvedContainerVolume.Validate"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "DTO subfield validation ordering and error forwarding inside ResolvedContainerVolume.Validate are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		return err
+'''
+added = '''
+		_ = err
+'''
+
+[[survivor]]
+id = "4b24edf94ef42f37bb1705c6cffec2e0"
+file = "internal/runtime/container_mounts.go"
+symbol = "ResolvedContainerVolume.Validate"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "DTO subfield validation ordering and error forwarding inside ResolvedContainerVolume.Validate are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if err := v.ResolvedSpec.Validate(); err != nil {
+'''
+added = '''
+	if err := v.ResolvedSpec.Validate(); err == nil {
+'''
+
+[[survivor]]
+id = "52cdf86c1460762e9859c56936d1d04e"
+file = "internal/runtime/container_mounts.go"
+symbol = "ResolvedContainerVolume.Validate"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "DTO subfield validation ordering and error forwarding inside ResolvedContainerVolume.Validate are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if err := v.ResolvedSpec.Validate(); err != nil {
+'''
+added = '''
+	if err := v.ResolvedSpec.Validate(); false {
+'''
+
+[[survivor]]
+id = "000de408e1eeb20ca0b165d68886c448"
+file = "internal/runtime/container_mounts.go"
+symbol = "ResolvedContainerVolume.Validate"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "DTO subfield validation ordering and error forwarding inside ResolvedContainerVolume.Validate are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		if err := v.HostPath.Validate(); err != nil {
+'''
+added = '''
+		if err := v.HostPath.Validate(); false {
+'''
+
+[[survivor]]
+id = "3e5715f48798889c422d3d24415a1915"
+file = "internal/runtime/container_mounts.go"
+symbol = "ResolvedContainerVolume.Validate"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "DTO subfield validation ordering and error forwarding inside ResolvedContainerVolume.Validate are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		if err := v.HostPath.Validate(); err != nil {
+			return err
+		}
+'''
+added = '''
+		_ = v.HostPath.Validate
+
+'''
+
+[[survivor]]
+id = "d448a80d80ca00d5b1e7cfee38e12bbe"
+file = "internal/runtime/container_mounts.go"
+symbol = "ResolvedContainerVolume.Validate"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "DTO subfield validation ordering and error forwarding inside ResolvedContainerVolume.Validate are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		if err := v.HostPath.Validate(); err != nil {
+'''
+added = '''
+		if err := v.HostPath.Validate(); err == nil {
+'''
+
+[[survivor]]
+id = "2fcd10cf1011cd17d35ee2029e9293c2"
+file = "internal/runtime/container_mounts.go"
+symbol = "ResolvedContainerVolume.Validate"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "DTO subfield validation ordering and error forwarding inside ResolvedContainerVolume.Validate are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return err
+'''
+added = '''
+			return nil
+'''
+
+[[survivor]]
+id = "455c17541710ed06ef57c84898760219"
+file = "internal/runtime/container_mounts.go"
+symbol = "ResolvedContainerVolume.Validate"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "DTO subfield validation ordering and error forwarding inside ResolvedContainerVolume.Validate are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return err
+'''
+added = '''
+			_ = err
+'''
+
+[[survivor]]
+id = "91c0d2129be12227fb617db097b5e486"
+file = "internal/runtime/container_mounts.go"
+symbol = "ResolvedContainerVolume.Validate"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "DTO subfield validation ordering and error forwarding inside ResolvedContainerVolume.Validate are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	return v.ContainerTarget.Validate()
+'''
+added = '''
+	return nil
+'''
+
+[[survivor]]
+id = "fa2c5ff1bc1623d3cdf695b62fc28d7a"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerMountPlanForDir"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "resolveMountCeilings I/O error forwarding, readonly :ro formatting, %w/%v wrapping, and ContainerMountPlan DTO metadata are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if err != nil {
+'''
+added = '''
+	if false {
+'''
+
+[[survivor]]
+id = "4f4502aab1f4d03d5799554cf4524760"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerMountPlanForDir"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "resolveMountCeilings I/O error forwarding, readonly :ro formatting, %w/%v wrapping, and ContainerMountPlan DTO metadata are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		return ContainerMountPlan{}, err
+'''
+added = '''
+		return ContainerMountPlan{}, nil
+'''
+
+[[survivor]]
+id = "cadadf99b9c333c4bcbc495357e65111"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerMountPlanForDir"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "resolveMountCeilings I/O error forwarding, readonly :ro formatting, %w/%v wrapping, and ContainerMountPlan DTO metadata are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		return ContainerMountPlan{}, err
+'''
+added = '''
+		_ = err
+'''
+
+[[survivor]]
+id = "b02b9ba4c8f92643e01004e6de89ca8c"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerMountPlanForDir"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "resolveMountCeilings I/O error forwarding, readonly :ro formatting, %w/%v wrapping, and ContainerMountPlan DTO metadata are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	wsReadonly := wsCfg != nil && wsCfg.Readonly
+'''
+added = '''
+	wsReadonly := wsCfg != nil || wsCfg.Readonly
+'''
+
+[[survivor]]
+id = "e06f6b35de7836e1fa76afd0ba420da4"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerMountPlanForDir"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "resolveMountCeilings I/O error forwarding, readonly :ro formatting, %w/%v wrapping, and ContainerMountPlan DTO metadata are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	wsReadonly := wsCfg != nil && wsCfg.Readonly
+'''
+added = '''
+	wsReadonly := wsCfg != nil && true
+'''
+
+[[survivor]]
+id = "e8eadfcef89cead7830ac8a355129743"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerMountPlanForDir"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "resolveMountCeilings I/O error forwarding, readonly :ro formatting, %w/%v wrapping, and ContainerMountPlan DTO metadata are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	wsReadonly := wsCfg != nil && wsCfg.Readonly
+'''
+added = '''
+	wsReadonly := true && wsCfg.Readonly
+'''
+
+[[survivor]]
+id = "6a6d988c440ac84c701964939b945a05"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerMountPlanForDir"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "resolveMountCeilings I/O error forwarding, readonly :ro formatting, %w/%v wrapping, and ContainerMountPlan DTO metadata are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			wsSpecStr += ":ro"
+'''
+added = '''
+			_ = wsSpecStr
+'''
+
+[[survivor]]
+id = "6a8facd122a9accb0424e4e1feba6152"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerMountPlanForDir"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "resolveMountCeilings I/O error forwarding, readonly :ro formatting, %w/%v wrapping, and ContainerMountPlan DTO metadata are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		if err := candidate.Validate(); err != nil {
+'''
+added = '''
+		if err := candidate.Validate(); false {
+'''
+
+[[survivor]]
+id = "1aa52d459e142957dd46f7d344a620e6"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerMountPlanForDir"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "resolveMountCeilings I/O error forwarding, readonly :ro formatting, %w/%v wrapping, and ContainerMountPlan DTO metadata are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return ContainerMountPlan{}, fmt.Errorf("%w: %w", ErrContainerMountPolicy, err)
+'''
+added = '''
+			_, _, _ = fmt.Errorf, ErrContainerMountPolicy, err
+'''
+
+[[survivor]]
+id = "7a27f9e75e8acb99cdc24dea432703fa"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerMountPlanForDir"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "resolveMountCeilings I/O error forwarding, readonly :ro formatting, %w/%v wrapping, and ContainerMountPlan DTO metadata are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return ContainerMountPlan{}, fmt.Errorf("%w: %w", ErrContainerMountPolicy, err)
+'''
+added = '''
+			return ContainerMountPlan{}, nil
+'''
+
+[[survivor]]
+id = "b012a9adf45d00971a712f12f15e6586"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerMountPlanForDir"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "resolveMountCeilings I/O error forwarding, readonly :ro formatting, %w/%v wrapping, and ContainerMountPlan DTO metadata are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return ContainerMountPlan{}, fmt.Errorf("%w: %w", ErrContainerMountPolicy, err)
+'''
+added = '''
+			return ContainerMountPlan{}, fmt.Errorf("%v: %w", ErrContainerMountPolicy, err)
+'''
+
+[[survivor]]
+id = "f3e4ff45aa2954802ad746a431d0cd2b"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerMountPlanForDir"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "resolveMountCeilings I/O error forwarding, readonly :ro formatting, %w/%v wrapping, and ContainerMountPlan DTO metadata are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return ContainerMountPlan{}, fmt.Errorf("%w: %w", ErrContainerMountPolicy, err)
+'''
+added = '''
+			return ContainerMountPlan{}, fmt.Errorf("%w: %v", ErrContainerMountPolicy, err)
+'''
+
+[[survivor]]
+id = "2bf9abb5ec1d32b43832a7bc7f18a686"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerMountPlanForDir"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "resolveMountCeilings I/O error forwarding, readonly :ro formatting, %w/%v wrapping, and ContainerMountPlan DTO metadata are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		WorkspaceEnabled:      wsEnabled,
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "e71d233ded0281e3ab88357202b31c10"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerMountPlanForDir"
+model = "ContainerMountContainment"
+element = "planAccepted"
+class = "abstraction"
+reason = "resolveMountCeilings I/O error forwarding, readonly :ro formatting, %w/%v wrapping, and ContainerMountPlan DTO metadata are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		ResolvedVolumes:       resolvedVolumes,
+		WorkDir:               containerWorkDirTarget,
+'''
+added = '''
+
+		WorkDir: containerWorkDirTarget,
+'''
+
+[[survivor]]
+id = "b0e9646d995c2a724ce46601d85ef548"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveMountCeilings"
+model = "ContainerMountContainment"
+element = "resolvedCeilings"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches and %w/%v wrapping are unmodelled I/O error paths"
+follow_up = ""
+removed = '''
+		return nil, fmt.Errorf("%w: cannot resolve invowkfile directory %q: %w", ErrContainerMountPolicy, invowkDir, err)
+'''
+added = '''
+		return nil, fmt.Errorf("%w: cannot resolve invowkfile directory %q: %v", ErrContainerMountPolicy, invowkDir, err)
+'''
+
+[[survivor]]
+id = "bfe4035cf033ee2efe17b5d7b983241e"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveMountCeilings"
+model = "ContainerMountContainment"
+element = "resolvedCeilings"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches and %w/%v wrapping are unmodelled I/O error paths"
+follow_up = ""
+removed = '''
+		return nil, fmt.Errorf("%w: cannot resolve invowkfile directory %q: %w", ErrContainerMountPolicy, invowkDir, err)
+'''
+added = '''
+		_, _, _, _ = fmt.Errorf, ErrContainerMountPolicy, invowkDir, err
+'''
+
+[[survivor]]
+id = "cb7eb47738f9cb45815322a4a1d9848e"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveMountCeilings"
+model = "ContainerMountContainment"
+element = "resolvedCeilings"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches and %w/%v wrapping are unmodelled I/O error paths"
+follow_up = ""
+removed = '''
+		return nil, fmt.Errorf("%w: cannot resolve invowkfile directory %q: %w", ErrContainerMountPolicy, invowkDir, err)
+'''
+added = '''
+		return nil, fmt.Errorf("%v: cannot resolve invowkfile directory %q: %w", ErrContainerMountPolicy, invowkDir, err)
+'''
+
+[[survivor]]
+id = "d87468b87c009e413776ed3c3a5432d4"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveMountCeilings"
+model = "ContainerMountContainment"
+element = "resolvedCeilings"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches and %w/%v wrapping are unmodelled I/O error paths"
+follow_up = ""
+removed = '''
+		return nil, fmt.Errorf("%w: cannot resolve invowkfile directory %q: %w", ErrContainerMountPolicy, invowkDir, err)
+'''
+added = '''
+		return nil, nil
+'''
+
+[[survivor]]
+id = "a7604855dc76222de92bed2411106a18"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveMountCeilings"
+model = "ContainerMountContainment"
+element = "resolvedCeilings"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches and %w/%v wrapping are unmodelled I/O error paths"
+follow_up = ""
+removed = '''
+			if ceilingErr != nil {
+'''
+added = '''
+			if false {
+'''
+
+[[survivor]]
+id = "34e77f68f617bc0a6887252f138e4ee8"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveMountCeilings"
+model = "ContainerMountContainment"
+element = "resolvedCeilings"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches and %w/%v wrapping are unmodelled I/O error paths"
+follow_up = ""
+removed = '''
+				return nil, fmt.Errorf("%w: cannot resolve cwd ceiling %q: %w", ErrContainerMountPolicy, ctx.MountCeiling, ceilingErr)
+'''
+added = '''
+				return nil, fmt.Errorf("%v: cannot resolve cwd ceiling %q: %w", ErrContainerMountPolicy, ctx.MountCeiling, ceilingErr)
+'''
+
+[[survivor]]
+id = "51e8db31d7c40fc7fee4a75c6c116a8b"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveMountCeilings"
+model = "ContainerMountContainment"
+element = "resolvedCeilings"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches and %w/%v wrapping are unmodelled I/O error paths"
+follow_up = ""
+removed = '''
+				return nil, fmt.Errorf("%w: cannot resolve cwd ceiling %q: %w", ErrContainerMountPolicy, ctx.MountCeiling, ceilingErr)
+'''
+added = '''
+				_, _, _, _ = fmt.Errorf, ErrContainerMountPolicy, ctx.MountCeiling, ceilingErr
+'''
+
+[[survivor]]
+id = "629242c9c0ce1c9933f0b761909b36b5"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveMountCeilings"
+model = "ContainerMountContainment"
+element = "resolvedCeilings"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches and %w/%v wrapping are unmodelled I/O error paths"
+follow_up = ""
+removed = '''
+				return nil, fmt.Errorf("%w: cannot resolve cwd ceiling %q: %w", ErrContainerMountPolicy, ctx.MountCeiling, ceilingErr)
+'''
+added = '''
+				return nil, fmt.Errorf("%w: cannot resolve cwd ceiling %q: %v", ErrContainerMountPolicy, ctx.MountCeiling, ceilingErr)
+'''
+
+[[survivor]]
+id = "a804d9d1a7cc382a29eda142a9f54f7b"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveMountCeilings"
+model = "ContainerMountContainment"
+element = "resolvedCeilings"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches and %w/%v wrapping are unmodelled I/O error paths"
+follow_up = ""
+removed = '''
+				return nil, fmt.Errorf("%w: cannot resolve cwd ceiling %q: %w", ErrContainerMountPolicy, ctx.MountCeiling, ceilingErr)
+'''
+added = '''
+				return nil, nil
+'''
+
+[[survivor]]
+id = "1a3db3bd0b8b83c7a2ba8d0a4500b430"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveMountCeilings"
+model = "ContainerMountContainment"
+element = "resolvedCeilings"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches and %w/%v wrapping are unmodelled I/O error paths"
+follow_up = ""
+removed = '''
+				return nil, fmt.Errorf("%w: cannot resolve include workspace_root %q: %w", ErrContainerMountPolicy, ctx.MountCeiling, ceilingErr)
+'''
+added = '''
+				_, _, _, _ = fmt.Errorf, ErrContainerMountPolicy, ctx.MountCeiling, ceilingErr
+'''
+
+[[survivor]]
+id = "7b84d0e95c73bf42df799f32087f44ed"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveMountCeilings"
+model = "ContainerMountContainment"
+element = "resolvedCeilings"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches and %w/%v wrapping are unmodelled I/O error paths"
+follow_up = ""
+removed = '''
+				return nil, fmt.Errorf("%w: cannot resolve include workspace_root %q: %w", ErrContainerMountPolicy, ctx.MountCeiling, ceilingErr)
+'''
+added = '''
+				return nil, fmt.Errorf("%w: cannot resolve include workspace_root %q: %v", ErrContainerMountPolicy, ctx.MountCeiling, ceilingErr)
+'''
+
+[[survivor]]
+id = "919d75d3f11b81b1b8f41b45e5e415ae"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveMountCeilings"
+model = "ContainerMountContainment"
+element = "resolvedCeilings"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches and %w/%v wrapping are unmodelled I/O error paths"
+follow_up = ""
+removed = '''
+				return nil, fmt.Errorf("%w: cannot resolve include workspace_root %q: %w", ErrContainerMountPolicy, ctx.MountCeiling, ceilingErr)
+'''
+added = '''
+				return nil, nil
+'''
+
+[[survivor]]
+id = "ebc845bf479c5a54d8e61238bc04ea54"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveMountCeilings"
+model = "ContainerMountContainment"
+element = "resolvedCeilings"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches and %w/%v wrapping are unmodelled I/O error paths"
+follow_up = ""
+removed = '''
+				return nil, fmt.Errorf("%w: cannot resolve include workspace_root %q: %w", ErrContainerMountPolicy, ctx.MountCeiling, ceilingErr)
+'''
+added = '''
+				return nil, fmt.Errorf("%v: cannot resolve include workspace_root %q: %w", ErrContainerMountPolicy, ctx.MountCeiling, ceilingErr)
+'''
+
+[[survivor]]
+id = "865111a0efc37dd8155cf7864c52d954"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		if err != nil {
+'''
+added = '''
+		if false {
+'''
+
+[[survivor]]
+id = "17fedc0323fdb921962339faf000ff23"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return "", "", fmt.Errorf("%w: cannot resolve workspace root %q: %w", ErrContainerMountPolicy, invowkDir, err)
+'''
+added = '''
+			return "", "", nil
+'''
+
+[[survivor]]
+id = "21ddb668152fdbf3c4dd1196ae2deafc"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return "", "", fmt.Errorf("%w: cannot resolve workspace root %q: %w", ErrContainerMountPolicy, invowkDir, err)
+'''
+added = '''
+			return "", "", fmt.Errorf("%v: cannot resolve workspace root %q: %w", ErrContainerMountPolicy, invowkDir, err)
+'''
+
+[[survivor]]
+id = "2e52af7ef05b153fc75802e29ca4577f"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return "", "", fmt.Errorf("%w: cannot resolve workspace root %q: %w", ErrContainerMountPolicy, invowkDir, err)
+'''
+added = '''
+			return "", "", fmt.Errorf("%w: cannot resolve workspace root %q: %v", ErrContainerMountPolicy, invowkDir, err)
+'''
+
+[[survivor]]
+id = "c2bfeb1447fb18ae9c84c7a742c54581"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return "", "", fmt.Errorf("%w: cannot resolve workspace root %q: %w", ErrContainerMountPolicy, invowkDir, err)
+'''
+added = '''
+			_, _, _, _ = fmt.Errorf, ErrContainerMountPolicy, invowkDir, err
+'''
+
+[[survivor]]
+id = "0158d0a0c944435d91f368a2ff2c3e0e"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if effectiveWD.Source != invowkfile.WorkDirSourceCLIOverride &&
+		isExplicitContainerOnlyRawWorkDir(rawWD) &&
+'''
+added = '''
+	if true &&
+'''
+
+[[survivor]]
+id = "0d48cee3c76117f52e362e2edde7c207"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if effectiveWD.Source != invowkfile.WorkDirSourceCLIOverride &&
+'''
+added = '''
+	if effectiveWD.Source == invowkfile.WorkDirSourceCLIOverride &&
+'''
+
+[[survivor]]
+id = "88143a60c8723d40f8a448fa1df4e673"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if effectiveWD.Source != invowkfile.WorkDirSourceCLIOverride &&
+'''
+added = '''
+	if true &&
+'''
+
+[[survivor]]
+id = "ca75d8f1e54fb01200673a85b9a81fbd"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if effectiveWD.Source != invowkfile.WorkDirSourceCLIOverride &&
+		isExplicitContainerOnlyRawWorkDir(rawWD) &&
+'''
+added = '''
+	if (effectiveWD.Source != invowkfile.WorkDirSourceCLIOverride ||
+		isExplicitContainerOnlyRawWorkDir(rawWD)) &&
+'''
+
+[[survivor]]
+id = "02be5595689102a9dbaebdd7d97ec841"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if effectiveWD.Source != invowkfile.WorkDirSourceCLIOverride &&
+		isExplicitContainerOnlyRawWorkDir(rawWD) &&
+'''
+added = '''
+	if effectiveWD.Source != invowkfile.WorkDirSourceCLIOverride && true &&
+'''
+
+[[survivor]]
+id = "37599aac4bcc8ef17544b66301a24f26"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		isExplicitContainerOnlyRawWorkDir(rawWD) &&
+'''
+added = '''
+		isExplicitContainerOnlyRawWorkDir(rawWD) ||
+'''
+
+[[survivor]]
+id = "1cae003b3480ffc2b99f4e66ec769d7d"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		isExplicitContainerOnlyRawWorkDir(rawWD) &&
+		!osPathExists(string(effectiveWD.Path)) {
+'''
+added = '''
+		isExplicitContainerOnlyRawWorkDir(rawWD) && true {
+'''
+
+[[survivor]]
+id = "854d7bded122f5c4ebb545444a0f7ba8"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		!osPathExists(string(effectiveWD.Path)) {
+'''
+added = '''
+		osPathExists(string(effectiveWD.Path)) {
+'''
+
+[[survivor]]
+id = "e06d47ab9406dad28ab9e5a3f206ac2e"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		return "", "", fmt.Errorf(
+			"%w: workspace_mount.root \"workdir\" cannot mount container-only workdir %q from host",
+			ErrContainerMountPolicy, rawWD,
+		)
+'''
+added = '''
+		_, _, _ = fmt.Errorf, ErrContainerMountPolicy, rawWD
+
+'''
+
+[[survivor]]
+id = "112a003f77b4869a54af143028de5a1c"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		return "", "", fmt.Errorf("%w: cannot resolve workdir %q for workspace_mount: %w", ErrContainerMountPolicy, effectiveWD.Path, err)
+'''
+added = '''
+		return "", "", fmt.Errorf("%w: cannot resolve workdir %q for workspace_mount: %v", ErrContainerMountPolicy, effectiveWD.Path, err)
+'''
+
+[[survivor]]
+id = "89474cd49915fc1439b23bfc02e98a75"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		return "", "", fmt.Errorf("%w: cannot resolve workdir %q for workspace_mount: %w", ErrContainerMountPolicy, effectiveWD.Path, err)
+'''
+added = '''
+		return "", "", fmt.Errorf("%v: cannot resolve workdir %q for workspace_mount: %w", ErrContainerMountPolicy, effectiveWD.Path, err)
+'''
+
+[[survivor]]
+id = "9cbd038fc05f837e657d2d700044436d"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		return "", "", fmt.Errorf("%w: cannot resolve workdir %q for workspace_mount: %w", ErrContainerMountPolicy, effectiveWD.Path, err)
+'''
+added = '''
+		_, _, _, _ = fmt.Errorf, ErrContainerMountPolicy, effectiveWD.Path, err
+'''
+
+[[survivor]]
+id = "f2e3a92673e9fc2581052ac2e00482ca"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveWorkspaceMountHostRoot"
+model = "ContainerMountContainment"
+element = "workspaceAccepted"
+class = "abstraction"
+reason = "normalizeExistingOrParent OS/filesystem error branches, container-only osPathExists guard, and %w/%v wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		return "", "", fmt.Errorf("%w: cannot resolve workdir %q for workspace_mount: %w", ErrContainerMountPolicy, effectiveWD.Path, err)
+'''
+added = '''
+		return "", "", nil
+'''
+
+[[survivor]]
+id = "b3552acfc7ed1b4259fb7fa528734239"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "equivalent"
+reason = "skipping len(specs) == 0 early return produces a zero-length slice equivalent to nil for all callers"
+follow_up = ""
+removed = '''
+	if len(specs) == 0 {
+'''
+added = '''
+	if len(specs) == -1 {
+'''
+
+[[survivor]]
+id = "32007451c0d5ebfbc86aada580d3de33"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "equivalent"
+reason = "skipping len(specs) == 0 early return produces a zero-length slice equivalent to nil for all callers"
+follow_up = ""
+removed = '''
+		return nil, nil
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "c80772d568877b89ccbc1d451a05ba40"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	isModule := ctx.Invowkfile != nil && ctx.Invowkfile.IsFromModule()
+'''
+added = '''
+	isModule := true && ctx.Invowkfile.IsFromModule()
+'''
+
+[[survivor]]
+id = "65aebed515a768f4442f3418c938cf9d"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return nil, fmt.Errorf("%w: %w", ErrContainerMountPolicy, err)
+'''
+added = '''
+			_, _, _ = fmt.Errorf, ErrContainerMountPolicy, err
+'''
+
+[[survivor]]
+id = "72c708026ce5ddff827d4ed3494ef3f7"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return nil, fmt.Errorf("%w: %w", ErrContainerMountPolicy, err)
+'''
+added = '''
+			return nil, fmt.Errorf("%v: %w", ErrContainerMountPolicy, err)
+'''
+
+[[survivor]]
+id = "adf8aee6e8559a9021a4b5c944b57ae2"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return nil, fmt.Errorf("%w: %w", ErrContainerMountPolicy, err)
+'''
+added = '''
+			return nil, nil
+'''
+
+[[survivor]]
+id = "f7755433d3afaac1756b20c8ba146fa7"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return nil, fmt.Errorf("%w: %w", ErrContainerMountPolicy, err)
+'''
+added = '''
+			return nil, fmt.Errorf("%w: %v", ErrContainerMountPolicy, err)
+'''
+
+[[survivor]]
+id = "df7bc11a3a5e45ac1029a09ccdbec14f"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		if valErr := rawTyped.Validate(); valErr != nil {
+'''
+added = '''
+		if valErr := rawTyped.Validate(); false {
+'''
+
+[[survivor]]
+id = "15ddca4baf0d704c8cb5e5998377acea"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return nil, fmt.Errorf("%w: %w", ErrContainerMountPolicy, valErr)
+'''
+added = '''
+			_, _, _ = fmt.Errorf, ErrContainerMountPolicy, valErr
+'''
+
+[[survivor]]
+id = "4092dc53b61c98b307184713f4b65f32"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return nil, fmt.Errorf("%w: %w", ErrContainerMountPolicy, valErr)
+'''
+added = '''
+			return nil, fmt.Errorf("%v: %w", ErrContainerMountPolicy, valErr)
+'''
+
+[[survivor]]
+id = "68a97f6c26e6a690feebf9899599ff72"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return nil, fmt.Errorf("%w: %w", ErrContainerMountPolicy, valErr)
+'''
+added = '''
+			return nil, nil
+'''
+
+[[survivor]]
+id = "aa6384c868eaf9093ee7b90cc919e061"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			return nil, fmt.Errorf("%w: %w", ErrContainerMountPolicy, valErr)
+'''
+added = '''
+			return nil, fmt.Errorf("%w: %v", ErrContainerMountPolicy, valErr)
+'''
+
+[[survivor]]
+id = "f4d203e53dbc57fc00d3cec6b2920772"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		if valErr := targetTyped.Validate(); valErr != nil {
+'''
+added = '''
+		if valErr := targetTyped.Validate(); false {
+'''
+
+[[survivor]]
+id = "bde0846ffad82d08805f2dfc99cd990f"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			resolved = append(resolved, ResolvedContainerVolume{
+				RawSpec:         rawTyped,
+				ResolvedSpec:    rawTyped,
+				SourceKind:      containerVolumeKindNamed,
+				ContainerTarget: targetTyped,
+				Options:         parsed.options,
+			})
+'''
+added = '''
+			_, _, _, _, _, _ = resolved, resolved, rawTyped, rawTyped, targetTyped, parsed.options
+'''
+
+[[survivor]]
+id = "b68485408809e84f937e38a90c073bc6"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				RawSpec:         rawTyped,
+				ResolvedSpec:    rawTyped,
+				SourceKind:      containerVolumeKindNamed,
+'''
+added = '''
+				RawSpec:      rawTyped,
+				ResolvedSpec: rawTyped,
+
+'''
+
+[[survivor]]
+id = "4366d69d1b74c92443faa827d6c47e66"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				Options:         parsed.options,
+'''
+added = ''
+
+[[survivor]]
+id = "348d16b97d4b7a5165c98bd4b9436986"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			if normErr != nil {
+'''
+added = '''
+			if normErr == nil {
+'''
+
+[[survivor]]
+id = "3af58de0fb24185b1f26bf831fcec46b"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				physHost = filepath.Clean(filepath.FromSlash(parsed.source))
+'''
+added = '''
+				_, _, _, _ = physHost, filepath.Clean, filepath.FromSlash, parsed.source
+'''
+
+[[survivor]]
+id = "0acf72c8a8ea6001d1ae6609cb96e44b"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			if valErr != nil {
+'''
+added = '''
+			if false {
+'''
+
+[[survivor]]
+id = "048c92b79ce90e084eddf11f5f253af3"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				return nil, fmt.Errorf("%w: %w", ErrContainerMountPolicy, valErr)
+'''
+added = '''
+				_, _, _ = fmt.Errorf, ErrContainerMountPolicy, valErr
+'''
+
+[[survivor]]
+id = "12a2b4421c7a29f0e0e95e36667cbf7b"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				return nil, fmt.Errorf("%w: %w", ErrContainerMountPolicy, valErr)
+'''
+added = '''
+				return nil, nil
+'''
+
+[[survivor]]
+id = "4c7e607a7e73c8025af098c4eed2e8ed"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				return nil, fmt.Errorf("%w: %w", ErrContainerMountPolicy, valErr)
+'''
+added = '''
+				return nil, fmt.Errorf("%w: %v", ErrContainerMountPolicy, valErr)
+'''
+
+[[survivor]]
+id = "aca5e5a59c518f3f1af80309302ca75d"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				return nil, fmt.Errorf("%w: %w", ErrContainerMountPolicy, valErr)
+'''
+added = '''
+				return nil, fmt.Errorf("%v: %w", ErrContainerMountPolicy, valErr)
+'''
+
+[[survivor]]
+id = "87b73a4c5f2c0e997881ed1bef44bfc9"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				RawSpec:         rawTyped,
+				ResolvedSpec:    resolvedTyped,
+				SourceKind:      containerVolumeKindAbsolute,
+'''
+added = '''
+				RawSpec:      rawTyped,
+				ResolvedSpec: resolvedTyped,
+
+'''
+
+[[survivor]]
+id = "0effac0f287a08aa76eda8479d206129"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				return nil, fmt.Errorf("%w: cannot resolve relative volume %q: %w", ErrContainerMountPolicy, rawSpec, normErr)
+'''
+added = '''
+				return nil, fmt.Errorf("%v: cannot resolve relative volume %q: %w", ErrContainerMountPolicy, rawSpec, normErr)
+'''
+
+[[survivor]]
+id = "285343b891de85f8312e705f501bace0"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				return nil, fmt.Errorf("%w: cannot resolve relative volume %q: %w", ErrContainerMountPolicy, rawSpec, normErr)
+'''
+added = '''
+				return nil, nil
+'''
+
+[[survivor]]
+id = "9154fe68bc2ce968d25414941f3e31d6"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				return nil, fmt.Errorf("%w: cannot resolve relative volume %q: %w", ErrContainerMountPolicy, rawSpec, normErr)
+'''
+added = '''
+				return nil, fmt.Errorf("%w: cannot resolve relative volume %q: %v", ErrContainerMountPolicy, rawSpec, normErr)
+'''
+
+[[survivor]]
+id = "a4d6bcd44cca769ffebe0cf4d66079a8"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				return nil, fmt.Errorf("%w: cannot resolve relative volume %q: %w", ErrContainerMountPolicy, rawSpec, normErr)
+'''
+added = '''
+				_, _, _, _ = fmt.Errorf, ErrContainerMountPolicy, rawSpec, normErr
+'''
+
+[[survivor]]
+id = "2ce06294d18370590284fc4c1bbd0ccc"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerVolumes"
+model = "ContainerMountContainment"
+element = "volumesAccepted"
+class = "abstraction"
+reason = "volume spec validation %w/%v error wrapping, RawSpec/Options DTO fields, and I/O normalizeExistingOrParent fallbacks are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				RawSpec:         rawTyped,
+				ResolvedSpec:    resolvedTyped,
+				SourceKind:      containerVolumeKindRelative,
+'''
+added = '''
+				RawSpec:      rawTyped,
+				ResolvedSpec: resolvedTyped,
+
+'''
+
+[[survivor]]
+id = "67f490acf961617ecbacac30d7ae2719"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "abstraction"
+reason = "Windows drive-letter and backslash volume-source syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if strings.HasPrefix(source, "/") || strings.HasPrefix(source, `\`) {
+'''
+added = '''
+	if strings.HasPrefix(source, "/") || false {
+'''
+
+[[survivor]]
+id = "18b09cf49321f1ecab267550848595ed"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "abstraction"
+reason = "Windows drive-letter and backslash volume-source syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(source) >= 2 && isASCIILetterByte(source[0]) && source[1] == ':' {
+'''
+added = '''
+	if (len(source) >= 2 || isASCIILetterByte(source[0])) && source[1] == ':' {
+'''
+
+[[survivor]]
+id = "1fc9bd44a60df0e092f1c632f64c0ceb"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "abstraction"
+reason = "Windows drive-letter and backslash volume-source syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(source) >= 2 && isASCIILetterByte(source[0]) && source[1] == ':' {
+'''
+added = '''
+	if len(source) > 2 && isASCIILetterByte(source[0]) && source[1] == ':' {
+'''
+
+[[survivor]]
+id = "5b542996ba2f9693cf99777d7b882f43"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "abstraction"
+reason = "Windows drive-letter and backslash volume-source syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(source) >= 2 && isASCIILetterByte(source[0]) && source[1] == ':' {
+'''
+added = '''
+	if len(source) >= 3 && isASCIILetterByte(source[0]) && source[1] == ':' {
+'''
+
+[[survivor]]
+id = "5f7833125183134e2fab59fe44646872"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "abstraction"
+reason = "Windows drive-letter and backslash volume-source syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(source) >= 2 && isASCIILetterByte(source[0]) && source[1] == ':' {
+'''
+added = '''
+	if len(source) >= 2 && true && source[1] == ':' {
+'''
+
+[[survivor]]
+id = "7c6ef461ebae8eb05342f15744293e1b"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "abstraction"
+reason = "Windows drive-letter and backslash volume-source syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(source) >= 2 && isASCIILetterByte(source[0]) && source[1] == ':' {
+'''
+added = '''
+	if true && isASCIILetterByte(source[0]) && source[1] == ':' {
+'''
+
+[[survivor]]
+id = "a3efaccdf4695484e0f7947ac1e2ebc2"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "abstraction"
+reason = "Windows drive-letter and backslash volume-source syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(source) >= 2 && isASCIILetterByte(source[0]) && source[1] == ':' {
+'''
+added = '''
+	if len(source) >= 1 && isASCIILetterByte(source[0]) && source[1] == ':' {
+'''
+
+[[survivor]]
+id = "4cce1340fab0536943a73b3c3449cf34"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "equivalent"
+reason = "strings.HasPrefix(source, \".\") already subsumes \".\" and \"..\", and empty source is rejected before classification"
+follow_up = ""
+removed = '''
+	if source == "." || source == ".." || strings.HasPrefix(source, ".") ||
+'''
+added = '''
+	if false ||
+'''
+
+[[survivor]]
+id = "6a3b5e463b6613bfecf6492befc3b8f4"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "equivalent"
+reason = "strings.HasPrefix(source, \".\") already subsumes \".\" and \"..\", and empty source is rejected before classification"
+follow_up = ""
+removed = '''
+	if source == "." || source == ".." || strings.HasPrefix(source, ".") ||
+		strings.Contains(source, "/") || strings.Contains(source, `\`) {
+'''
+added = '''
+	if false ||
+		strings.Contains(source, `\`) {
+'''
+
+[[survivor]]
+id = "7ec11a42f1ca6616d9bbc63f36df50ef"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "equivalent"
+reason = "strings.HasPrefix(source, \".\") already subsumes \".\" and \"..\", and empty source is rejected before classification"
+follow_up = ""
+removed = '''
+	if source == "." || source == ".." || strings.HasPrefix(source, ".") ||
+'''
+added = '''
+	if (source == "." || source == "..") && strings.HasPrefix(source, ".") ||
+'''
+
+[[survivor]]
+id = "8d0b32625107347b4d15417a8dc93398"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "equivalent"
+reason = "strings.HasPrefix(source, \".\") already subsumes \".\" and \"..\", and empty source is rejected before classification"
+follow_up = ""
+removed = '''
+	if source == "." || source == ".." || strings.HasPrefix(source, ".") ||
+'''
+added = '''
+	if false || strings.HasPrefix(source, ".") ||
+'''
+
+[[survivor]]
+id = "bc04bdc3611072d9fdd7647a9ba30870"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "equivalent"
+reason = "strings.HasPrefix(source, \".\") already subsumes \".\" and \"..\", and empty source is rejected before classification"
+follow_up = ""
+removed = '''
+	if source == "." || source == ".." || strings.HasPrefix(source, ".") ||
+'''
+added = '''
+	if false || source == ".." || strings.HasPrefix(source, ".") ||
+'''
+
+[[survivor]]
+id = "caf65823c0c6af5a480632dde7819cf1"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "equivalent"
+reason = "strings.HasPrefix(source, \".\") already subsumes \".\" and \"..\", and empty source is rejected before classification"
+follow_up = ""
+removed = '''
+	if source == "." || source == ".." || strings.HasPrefix(source, ".") ||
+'''
+added = '''
+	if source == "" || source == ".." || strings.HasPrefix(source, ".") ||
+'''
+
+[[survivor]]
+id = "d3d3b62ec35e21b9727a4d073850a543"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "equivalent"
+reason = "strings.HasPrefix(source, \".\") already subsumes \".\" and \"..\", and empty source is rejected before classification"
+follow_up = ""
+removed = '''
+	if source == "." || source == ".." || strings.HasPrefix(source, ".") ||
+'''
+added = '''
+	if (source == "." || source == ".." || strings.HasPrefix(source, ".")) &&
+'''
+
+[[survivor]]
+id = "ead93364b914fc2296616651a9494c0a"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "equivalent"
+reason = "strings.HasPrefix(source, \".\") already subsumes \".\" and \"..\", and empty source is rejected before classification"
+follow_up = ""
+removed = '''
+	if source == "." || source == ".." || strings.HasPrefix(source, ".") ||
+'''
+added = '''
+	if source == "." || source == ".." || false ||
+'''
+
+[[survivor]]
+id = "f71756a2b4e659d65ecf733a6d3834b0"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "equivalent"
+reason = "strings.HasPrefix(source, \".\") already subsumes \".\" and \"..\", and empty source is rejected before classification"
+follow_up = ""
+removed = '''
+	if source == "." || source == ".." || strings.HasPrefix(source, ".") ||
+'''
+added = '''
+	if source == "." && source == ".." || strings.HasPrefix(source, ".") ||
+'''
+
+[[survivor]]
+id = "f90ece12c9e7d709aea360c1171fc6e7"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "equivalent"
+reason = "strings.HasPrefix(source, \".\") already subsumes \".\" and \"..\", and empty source is rejected before classification"
+follow_up = ""
+removed = '''
+	if source == "." || source == ".." || strings.HasPrefix(source, ".") ||
+'''
+added = '''
+	if source == "." || false || strings.HasPrefix(source, ".") ||
+'''
+
+[[survivor]]
+id = "fc1ac145faeabf190e0d55a6df1e3715"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "equivalent"
+reason = "strings.HasPrefix(source, \".\") already subsumes \".\" and \"..\", and empty source is rejected before classification"
+follow_up = ""
+removed = '''
+	if source == "." || source == ".." || strings.HasPrefix(source, ".") ||
+'''
+added = '''
+	if source == "." || source == "" || strings.HasPrefix(source, ".") ||
+'''
+
+[[survivor]]
+id = "2766235e56c9460e4525cbd62e0e5ac9"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "abstraction"
+reason = "Windows drive-letter and backslash volume-source syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+		strings.Contains(source, "/") || strings.Contains(source, `\`) {
+'''
+added = '''
+		strings.Contains(source, "/") || false {
+'''
+
+[[survivor]]
+id = "8b793c7b8086ff904d7951e7e4c13ef4"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "abstraction"
+reason = "Windows drive-letter and backslash volume-source syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if source == "." || source == ".." || strings.HasPrefix(source, ".") ||
+		strings.Contains(source, "/") || strings.Contains(source, `\`) {
+'''
+added = '''
+	if source == "." || source == ".." || strings.HasPrefix(source, ".") || false ||
+		strings.Contains(source, `\`) {
+'''
+
+[[survivor]]
+id = "b0817490238986eb0e409a5a39de9388"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "abstraction"
+reason = "Windows drive-letter and backslash volume-source syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if source == "." || source == ".." || strings.HasPrefix(source, ".") ||
+		strings.Contains(source, "/") || strings.Contains(source, `\`) {
+'''
+added = '''
+	if (source == "." || source == ".." || strings.HasPrefix(source, ".") ||
+		strings.Contains(source, "/")) && strings.Contains(source, `\`) {
+'''
+
+[[survivor]]
+id = "86ccebea419598430d9414beeaf560d4"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "abstraction"
+reason = "Windows drive-letter and backslash volume-source syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+		return containerVolumeKindRelative
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "f7107c3b3232cdd9089436032694a9a8"
+file = "internal/runtime/container_mounts.go"
+symbol = "classifyVolumeSource"
+model = "ContainerMountContainment"
+element = "classifyVol"
+class = "abstraction"
+reason = "Windows drive-letter and backslash volume-source syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	return containerVolumeKindRelative
+'''
+added = '''
+	return ""
+'''
+
+[[survivor]]
+id = "bea94ab0f5466d0f646758f6c5486feb"
+file = "internal/runtime/container_mounts.go"
+symbol = "rawEffectiveWorkDir"
+model = "ContainerMountContainment"
+element = "rawWD"
+class = "equivalent"
+reason = "removing return \"\" in WorkDirSourceDefault falls through to the trailing return \"\""
+follow_up = ""
+removed = '''
+		return ""
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "b24aa8d37a94be4d4b0a9e0982d19830"
+file = "internal/runtime/container_mounts.go"
+symbol = "isExplicitContainerOnlyRawWorkDir"
+model = "ContainerMountContainment"
+element = "isContainerOnly"
+class = "abstraction"
+reason = "Windows drive-letter and UNC host-path syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+		return false
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "0ca2e07b3f2d894fdbd208d742291e77"
+file = "internal/runtime/container_mounts.go"
+symbol = "isExplicitContainerOnlyRawWorkDir"
+model = "ContainerMountContainment"
+element = "isContainerOnly"
+class = "abstraction"
+reason = "Windows drive-letter and UNC host-path syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+added = '''
+	if true && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+
+[[survivor]]
+id = "149bca30b16d26740564c2cb61b4883c"
+file = "internal/runtime/container_mounts.go"
+symbol = "isExplicitContainerOnlyRawWorkDir"
+model = "ContainerMountContainment"
+element = "isContainerOnly"
+class = "abstraction"
+reason = "Windows drive-letter and UNC host-path syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+added = '''
+	if len(rawWorkDir) >= 1 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+
+[[survivor]]
+id = "15727b02e484c14942d545d6bbad4c87"
+file = "internal/runtime/container_mounts.go"
+symbol = "isExplicitContainerOnlyRawWorkDir"
+model = "ContainerMountContainment"
+element = "isContainerOnly"
+class = "abstraction"
+reason = "Windows drive-letter and UNC host-path syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+added = '''
+	if (len(rawWorkDir) >= 2 || isASCIILetterByte(rawWorkDir[0])) && rawWorkDir[1] == ':' {
+'''
+
+[[survivor]]
+id = "578241ed7998cad54d86e536bd2b2937"
+file = "internal/runtime/container_mounts.go"
+symbol = "isExplicitContainerOnlyRawWorkDir"
+model = "ContainerMountContainment"
+element = "isContainerOnly"
+class = "abstraction"
+reason = "Windows drive-letter and UNC host-path syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+added = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] != ':' {
+'''
+
+[[survivor]]
+id = "6c0d30ce5c22cdbffa6b6907c7cad630"
+file = "internal/runtime/container_mounts.go"
+symbol = "isExplicitContainerOnlyRawWorkDir"
+model = "ContainerMountContainment"
+element = "isContainerOnly"
+class = "abstraction"
+reason = "Windows drive-letter and UNC host-path syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+added = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[0] == ':' {
+'''
+
+[[survivor]]
+id = "6e5a96a2ac2c8d4d290e443f5f0948cf"
+file = "internal/runtime/container_mounts.go"
+symbol = "isExplicitContainerOnlyRawWorkDir"
+model = "ContainerMountContainment"
+element = "isContainerOnly"
+class = "abstraction"
+reason = "Windows drive-letter and UNC host-path syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+added = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[1]) && rawWorkDir[1] == ':' {
+'''
+
+[[survivor]]
+id = "84b57f766421b21673bce6a31ef19c13"
+file = "internal/runtime/container_mounts.go"
+symbol = "isExplicitContainerOnlyRawWorkDir"
+model = "ContainerMountContainment"
+element = "isContainerOnly"
+class = "abstraction"
+reason = "Windows drive-letter and UNC host-path syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+added = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[2] == ':' {
+'''
+
+[[survivor]]
+id = "8be5ef563f94c4f278e530bedc6f66f4"
+file = "internal/runtime/container_mounts.go"
+symbol = "isExplicitContainerOnlyRawWorkDir"
+model = "ContainerMountContainment"
+element = "isContainerOnly"
+class = "abstraction"
+reason = "Windows drive-letter and UNC host-path syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+added = '''
+	if len(rawWorkDir) >= 3 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+
+[[survivor]]
+id = "b5acd0bddc80f7d7a43b29925cb63d9a"
+file = "internal/runtime/container_mounts.go"
+symbol = "isExplicitContainerOnlyRawWorkDir"
+model = "ContainerMountContainment"
+element = "isContainerOnly"
+class = "abstraction"
+reason = "Windows drive-letter and UNC host-path syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+added = '''
+	if len(rawWorkDir) > 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+
+[[survivor]]
+id = "c7fa313afdeb533a0a8573ce2bf54ad3"
+file = "internal/runtime/container_mounts.go"
+symbol = "isExplicitContainerOnlyRawWorkDir"
+model = "ContainerMountContainment"
+element = "isContainerOnly"
+class = "abstraction"
+reason = "Windows drive-letter and UNC host-path syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+added = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[0]) && true {
+'''
+
+[[survivor]]
+id = "c81e226fc2dc7420472a2cb4cdd2ad4a"
+file = "internal/runtime/container_mounts.go"
+symbol = "isExplicitContainerOnlyRawWorkDir"
+model = "ContainerMountContainment"
+element = "isContainerOnly"
+class = "abstraction"
+reason = "Windows drive-letter and UNC host-path syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+added = '''
+	if len(rawWorkDir) >= 2 && true && rawWorkDir[1] == ':' {
+'''
+
+[[survivor]]
+id = "cad747f479309f79004480d72a5b4282"
+file = "internal/runtime/container_mounts.go"
+symbol = "isExplicitContainerOnlyRawWorkDir"
+model = "ContainerMountContainment"
+element = "isContainerOnly"
+class = "abstraction"
+reason = "Windows drive-letter and UNC host-path syntax branches are platform-specific outside Linux ContainerMountContainment replays"
+follow_up = ""
+removed = '''
+	if len(rawWorkDir) >= 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+added = '''
+	if len(rawWorkDir) < 2 && isASCIILetterByte(rawWorkDir[0]) && rawWorkDir[1] == ':' {
+'''
+
+[[survivor]]
+id = "515a1f7bfac68e76bb79dc2a87471a02"
+file = "internal/runtime/container_mounts.go"
+symbol = "isExplicitContainerOnlyRawWorkDir"
+model = "ContainerMountContainment"
+element = "isContainerOnly"
+class = "equivalent"
+reason = "on POSIX hosts, fspath.IsAbs implies a leading slash so strings.HasPrefix(rawWorkDir, \"/\") is equivalent"
+follow_up = ""
+removed = '''
+	return strings.HasPrefix(rawWorkDir, "/") && fspath.IsAbs(types.FilesystemPath(rawWorkDir)) //goplint:ignore -- slash-prefixed syntax check only.
+'''
+added = '''
+	return true && fspath.IsAbs(types.FilesystemPath(rawWorkDir)) //goplint:ignore -- slash-prefixed syntax check only.
+'''
+
+[[survivor]]
+id = "b67c014988790fe3fd7fc1fde96ba11d"
+file = "internal/runtime/container_mounts.go"
+symbol = "isExplicitContainerOnlyRawWorkDir"
+model = "ContainerMountContainment"
+element = "isContainerOnly"
+class = "equivalent"
+reason = "on POSIX hosts, fspath.IsAbs implies a leading slash so strings.HasPrefix(rawWorkDir, \"/\") is equivalent"
+follow_up = ""
+removed = '''
+	return strings.HasPrefix(rawWorkDir, "/") && fspath.IsAbs(types.FilesystemPath(rawWorkDir)) //goplint:ignore -- slash-prefixed syntax check only.
+'''
+added = '''
+	return strings.HasPrefix(rawWorkDir, "/") || fspath.IsAbs(types.FilesystemPath(rawWorkDir)) //goplint:ignore -- slash-prefixed syntax check only.
+'''
+
+[[survivor]]
+id = "3676d33ed6c738b7a3792a6cb7ea4eeb"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if wsEnabled && physWorkspaceRoot != "" && physErr == nil && pathWithin(physWorkspaceRoot, physWD) {
+'''
+added = '''
+	if (wsEnabled && physWorkspaceRoot != "" || physErr == nil) && pathWithin(physWorkspaceRoot, physWD) {
+'''
+
+[[survivor]]
+id = "9077f7389c07d4753acd305e64577362"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if wsEnabled && physWorkspaceRoot != "" && physErr == nil && pathWithin(physWorkspaceRoot, physWD) {
+'''
+added = '''
+	if wsEnabled && physWorkspaceRoot != "" && true && pathWithin(physWorkspaceRoot, physWD) {
+'''
+
+[[survivor]]
+id = "9f47fbd6d605ca24eccd7aa594652fe4"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if wsEnabled && physWorkspaceRoot != "" && physErr == nil && pathWithin(physWorkspaceRoot, physWD) {
+'''
+added = '''
+	if (wsEnabled || physWorkspaceRoot != "") && physErr == nil && pathWithin(physWorkspaceRoot, physWD) {
+'''
+
+[[survivor]]
+id = "b7ac20cfcdd5bc73af0da889f0727aca"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if wsEnabled && physWorkspaceRoot != "" && physErr == nil && pathWithin(physWorkspaceRoot, physWD) {
+'''
+added = '''
+	if wsEnabled && true && physErr == nil && pathWithin(physWorkspaceRoot, physWD) {
+'''
+
+[[survivor]]
+id = "bf6dbf0ba692f915589bb871ff445656"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if wsEnabled && physWorkspaceRoot != "" && physErr == nil && pathWithin(physWorkspaceRoot, physWD) {
+'''
+added = '''
+	if true && physErr == nil && pathWithin(physWorkspaceRoot, physWD) {
+'''
+
+[[survivor]]
+id = "c053744659933c8d16a37772ad1d9bf8"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if wsEnabled && physWorkspaceRoot != "" && physErr == nil && pathWithin(physWorkspaceRoot, physWD) {
+'''
+added = '''
+	if true && physWorkspaceRoot != "" && physErr == nil && pathWithin(physWorkspaceRoot, physWD) {
+'''
+
+[[survivor]]
+id = "d5a3f529bcad41ecd64d80679b2c6fb0"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+	if wsEnabled && physWorkspaceRoot != "" && physErr == nil && pathWithin(physWorkspaceRoot, physWD) {
+'''
+added = '''
+	if true && pathWithin(physWorkspaceRoot, physWD) {
+'''
+
+[[survivor]]
+id = "297a1d3cf4ea42b2550522a5fd16c15c"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "equivalent"
+reason = "filepath.Rel returns \".\" (never \"\") for equal paths and physErr == nil holds inside the checked branch"
+follow_up = ""
+removed = '''
+			if rel == "." || rel == "" {
+'''
+added = '''
+			if rel == "." || false {
+'''
+
+[[survivor]]
+id = "5b9eba3f8f684c540b362a271745972e"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "equivalent"
+reason = "filepath.Rel returns \".\" (never \"\") for equal paths and physErr == nil holds inside the checked branch"
+follow_up = ""
+removed = '''
+			if rel == "." || rel == "" {
+'''
+added = '''
+			if false || rel == "" {
+'''
+
+[[survivor]]
+id = "84fb832d5a92d165739525a00f5256c2"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "equivalent"
+reason = "filepath.Rel returns \".\" (never \"\") for equal paths and physErr == nil holds inside the checked branch"
+follow_up = ""
+removed = '''
+			if rel == "." || rel == "" {
+'''
+added = '''
+			if rel == "." && rel == "" {
+'''
+
+[[survivor]]
+id = "8d8f202bece98e89e21272aeb66a95b7"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "equivalent"
+reason = "filepath.Rel returns \".\" (never \"\") for equal paths and physErr == nil holds inside the checked branch"
+follow_up = ""
+removed = '''
+			if rel == "." || rel == "" {
+'''
+added = '''
+			if rel != "." || rel == "" {
+'''
+
+[[survivor]]
+id = "c4c1d77d2fd619b6a51d699272c5ebe1"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "equivalent"
+reason = "filepath.Rel returns \".\" (never \"\") for equal paths and physErr == nil holds inside the checked branch"
+follow_up = ""
+removed = '''
+			if rel == "." || rel == "" {
+'''
+added = '''
+			if rel == "" || rel == "" {
+'''
+
+[[survivor]]
+id = "d9dd5cd72caec19071af0478df1f0a8b"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "equivalent"
+reason = "filepath.Rel returns \".\" (never \"\") for equal paths and physErr == nil holds inside the checked branch"
+follow_up = ""
+removed = '''
+			if rel == "." || rel == "" {
+'''
+added = '''
+			if rel == "." || rel != "" {
+'''
+
+[[survivor]]
+id = "8808a3b6632b19b95b29517386ea11d5"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				return containerWorkspaceRoot, nil
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "1eac8c5dc4836804de573ca6c82e383a"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "equivalent"
+reason = "filepath.Rel returns \".\" (never \"\") for equal paths and physErr == nil holds inside the checked branch"
+follow_up = ""
+removed = '''
+	if physErr == nil {
+'''
+added = '''
+	if true {
+'''
+
+[[survivor]]
+id = "46f87480606f8e3de9c0f1e4d70d9578"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				continue
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "8b542a22cb67219814477094c17a8c22"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				continue
+'''
+added = '''
+				break
+'''
+
+[[survivor]]
+id = "0490d9e539c970a05fd700e5f4a027c8"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "equivalent"
+reason = "filepath.Rel returns \".\" (never \"\") for equal paths and physErr == nil holds inside the checked branch"
+follow_up = ""
+removed = '''
+					if rel == "." || rel == "" {
+'''
+added = '''
+					if rel == "." || false {
+'''
+
+[[survivor]]
+id = "1a9c6d1d62bc4594dce1753189e1f1cf"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "equivalent"
+reason = "filepath.Rel returns \".\" (never \"\") for equal paths and physErr == nil holds inside the checked branch"
+follow_up = ""
+removed = '''
+					if rel == "." || rel == "" {
+'''
+added = '''
+					if rel == "" || rel == "" {
+'''
+
+[[survivor]]
+id = "a98b05b668191a0d72904e698314c463"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "equivalent"
+reason = "filepath.Rel returns \".\" (never \"\") for equal paths and physErr == nil holds inside the checked branch"
+follow_up = ""
+removed = '''
+					if rel == "." || rel == "" {
+'''
+added = '''
+					if rel == "." || rel != "" {
+'''
+
+[[survivor]]
+id = "c6dbcf2f43c5867154ac89c2c00e9df1"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "equivalent"
+reason = "filepath.Rel returns \".\" (never \"\") for equal paths and physErr == nil holds inside the checked branch"
+follow_up = ""
+removed = '''
+					if rel == "." || rel == "" {
+'''
+added = '''
+					if false || rel == "" {
+'''
+
+[[survivor]]
+id = "d083c8c97c643d45372bee68c23ecfc9"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "equivalent"
+reason = "filepath.Rel returns \".\" (never \"\") for equal paths and physErr == nil holds inside the checked branch"
+follow_up = ""
+removed = '''
+					if rel == "." || rel == "" {
+'''
+added = '''
+					if rel != "." || rel == "" {
+'''
+
+[[survivor]]
+id = "e3c5a1ad3854018c82b617d63221612b"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "equivalent"
+reason = "filepath.Rel returns \".\" (never \"\") for equal paths and physErr == nil holds inside the checked branch"
+follow_up = ""
+removed = '''
+					if rel == "." || rel == "" {
+'''
+added = '''
+					if rel == "." && rel == "" {
+'''
+
+[[survivor]]
+id = "d1663bff946576ae1bee974aace9b8a2"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+						return string(vol.ContainerTarget), nil
+'''
+added = '''
+						_ = vol.ContainerTarget
+'''
+
+[[survivor]]
+id = "5b4446ccb593781742c6a123694870c2"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		return "", fmt.Errorf(
+			"%w: %w: default workdir %q is not mounted inside container",
+			ErrContainerMountPolicy, ErrContainerWorkDirNotMounted, effectiveWD.Path,
+		)
+'''
+added = '''
+		return "", nil
+
+'''
+
+[[survivor]]
+id = "be3a4cc4dbc5809b98c5153344165470"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			"%w: %w: default workdir %q is not mounted inside container",
+'''
+added = '''
+			"%w: %v: default workdir %q is not mounted inside container",
+'''
+
+[[survivor]]
+id = "ccdfb4e4a55d5d20c39d118d9346ca35"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+			"%w: %w: default workdir %q is not mounted inside container",
+'''
+added = '''
+			"%v: %w: default workdir %q is not mounted inside container",
+'''
+
+[[survivor]]
+id = "015431b7599ad56c138c29f5bc3a425b"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		if cleanedContainer != "/" && osPathExists(rawWD) {
+'''
+added = '''
+		if cleanedContainer != "" && osPathExists(rawWD) {
+'''
+
+[[survivor]]
+id = "06cdb33a8eb703c231179439c7f68cf7"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		if cleanedContainer != "/" && osPathExists(rawWD) {
+'''
+added = '''
+		if true && osPathExists(rawWD) {
+'''
+
+[[survivor]]
+id = "ffd7d8ba2204e02644bbd887f02b7156"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+				"%w: %w: host path %q is not mounted in /workspace or volumes",
+'''
+added = '''
+				"%w: %v: host path %q is not mounted in /workspace or volumes",
+'''
+
+[[survivor]]
+id = "ad628204d8fad989e922126651bf4e53"
+file = "internal/runtime/container_mounts.go"
+symbol = "resolveContainerWorkDirTarget"
+model = "ContainerMountContainment"
+element = "workdirOutcome"
+class = "abstraction"
+reason = "multi-volume loop control, non-root host-existence check, and %w/%v error wrapping are outside ContainerMountContainment"
+follow_up = ""
+removed = '''
+		"%w: %w: workdir %q (resolved to %q) is not inside /workspace or any mounted volume",
+'''
+added = '''
+		"%w: %v: workdir %q (resolved to %q) is not inside /workspace or any mounted volume",
+'''
+
+[[survivor]]
+id = "6e556e72be8324e080dc44639e6cb49b"
+file = "internal/tuiserver/bindplan.go"
+symbol = "BindPlan.Validate"
+model = "TUIExposureMatrix"
+element = "serverBindAgreesWithExposure"
+class = "abstraction"
+reason = "InvalidBindPlanError.Reason text and unexported zero-construction struct invariants (unreachable via public tuiserver constructors) are outside TUIExposureMatrix"
+follow_up = ""
+removed = '''
+			return &InvalidBindPlanError{Reason: "a wildcard plan cannot list addresses"}
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "72fe3d78893b4fbb267b5cd16c7c9603"
+file = "internal/tuiserver/bindplan.go"
+symbol = "BindPlan.Validate"
+model = "TUIExposureMatrix"
+element = "serverBindAgreesWithExposure"
+class = "abstraction"
+reason = "InvalidBindPlanError.Reason text and unexported zero-construction struct invariants (unreachable via public tuiserver constructors) are outside TUIExposureMatrix"
+follow_up = ""
+removed = '''
+			return &InvalidBindPlanError{Reason: "a wildcard plan cannot list addresses"}
+'''
+added = '''
+			return &InvalidBindPlanError{}
+'''
+
+[[survivor]]
+id = "e42960a37f3d8ef365ba7271244c25f1"
+file = "internal/tuiserver/bindplan.go"
+symbol = "BindPlan.Validate"
+model = "TUIExposureMatrix"
+element = "serverBindAgreesWithExposure"
+class = "abstraction"
+reason = "InvalidBindPlanError.Reason text and unexported zero-construction struct invariants (unreachable via public tuiserver constructors) are outside TUIExposureMatrix"
+follow_up = ""
+removed = '''
+			return &InvalidBindPlanError{Reason: "a wildcard plan cannot list addresses"}
+'''
+added = '''
+			return nil
+'''
+
+[[survivor]]
+id = "6ad0b2b40af545f607faa526c513014c"
+file = "internal/tuiserver/bindplan.go"
+symbol = "BindPlan.Validate"
+model = "TUIExposureMatrix"
+element = "serverBindAgreesWithExposure"
+class = "abstraction"
+reason = "InvalidBindPlanError.Reason text and unexported zero-construction struct invariants (unreachable via public tuiserver constructors) are outside TUIExposureMatrix"
+follow_up = ""
+removed = '''
+			return &InvalidBindPlanError{Reason: "invalid address"}
+'''
+added = '''
+			return &InvalidBindPlanError{}
+'''
+
+[[survivor]]
+id = "0115341f12c0fbb40842a6714aa0c358"
+file = "internal/tuiserver/bindplan.go"
+symbol = "BindPlan.Validate"
+model = "TUIExposureMatrix"
+element = "serverBindAgreesWithExposure"
+class = "abstraction"
+reason = "InvalidBindPlanError.Reason text and unexported zero-construction struct invariants (unreachable via public tuiserver constructors) are outside TUIExposureMatrix"
+follow_up = ""
+removed = '''
+			return &InvalidBindPlanError{Reason: "unspecified address " + addr.String() + " requires the wildcard plan"}
+'''
+added = '''
+			return &InvalidBindPlanError{}
+'''
+
+[[survivor]]
+id = "1e704214ae58840a9ebd5115bffc4748"
+file = "internal/tuiserver/bindplan.go"
+symbol = "BindPlan.Validate"
+model = "TUIExposureMatrix"
+element = "serverBindAgreesWithExposure"
+class = "abstraction"
+reason = "InvalidBindPlanError.Reason text and unexported zero-construction struct invariants (unreachable via public tuiserver constructors) are outside TUIExposureMatrix"
+follow_up = ""
+removed = '''
+			return &InvalidBindPlanError{Reason: "address " + addr.String() + " is not IPv4"}
+'''
+added = '''
+			return &InvalidBindPlanError{}
+'''
+
+[[survivor]]
+id = "5d813bb3499877051a757b5cdf644fd7"
+file = "internal/tuiserver/bindplan.go"
+symbol = "BindPlan.Validate"
+model = "TUIExposureMatrix"
+element = "serverBindAgreesWithExposure"
+class = "abstraction"
+reason = "InvalidBindPlanError.Reason text and unexported zero-construction struct invariants (unreachable via public tuiserver constructors) are outside TUIExposureMatrix"
+follow_up = ""
+removed = '''
+		case i == 0 && addr != loopbackAddr:
+'''
+added = '''
+		case i == -1 && addr != loopbackAddr:
+'''
+
+[[survivor]]
+id = "64faf10211c6e7499b0a365f0ac69e3b"
+file = "internal/tuiserver/bindplan.go"
+symbol = "BindPlan.Validate"
+model = "TUIExposureMatrix"
+element = "serverBindAgreesWithExposure"
+class = "abstraction"
+reason = "InvalidBindPlanError.Reason text and unexported zero-construction struct invariants (unreachable via public tuiserver constructors) are outside TUIExposureMatrix"
+follow_up = ""
+removed = '''
+			return &InvalidBindPlanError{Reason: "the first address must be 127.0.0.1"}
+'''
+added = '''
+
+'''
+
+[[survivor]]
+id = "7de8242aa46844a3f493e7080168f44b"
+file = "internal/tuiserver/bindplan.go"
+symbol = "BindPlan.Validate"
+model = "TUIExposureMatrix"
+element = "serverBindAgreesWithExposure"
+class = "abstraction"
+reason = "InvalidBindPlanError.Reason text and unexported zero-construction struct invariants (unreachable via public tuiserver constructors) are outside TUIExposureMatrix"
+follow_up = ""
+removed = '''
+			return &InvalidBindPlanError{Reason: "the first address must be 127.0.0.1"}
+'''
+added = '''
+			return nil
+'''
+
+[[survivor]]
+id = "af4a6a722153c2448ad08330454d8e1d"
+file = "internal/tuiserver/bindplan.go"
+symbol = "BindPlan.Validate"
+model = "TUIExposureMatrix"
+element = "serverBindAgreesWithExposure"
+class = "abstraction"
+reason = "InvalidBindPlanError.Reason text and unexported zero-construction struct invariants (unreachable via public tuiserver constructors) are outside TUIExposureMatrix"
+follow_up = ""
+removed = '''
+			return &InvalidBindPlanError{Reason: "the first address must be 127.0.0.1"}
+'''
+added = '''
+			return &InvalidBindPlanError{}
 '''
 
 [[closed]]

@@ -40,7 +40,7 @@ jobs:
     # Must exceed the sum of the step timeout-minutes plus 3 minutes of setup
     # and upload (checked by scripts/test_formal.py), so a step timeout fires
     # first and the upload step still runs.
-    timeout-minutes: 49
+    timeout-minutes: 51
     env:
       PYTHONUNBUFFERED: "1"
     steps:
@@ -158,7 +158,7 @@ jobs:
 
       - name: Deep property tests
         if: steps.affected.outputs.run != 'false' && github.event_name != 'pull_request'
-        timeout-minutes: 2
+        timeout-minutes: 4
         run: make formal-rapid-deep
 
       # A step or job timeout cancels the run, so failure() alone would skip this.

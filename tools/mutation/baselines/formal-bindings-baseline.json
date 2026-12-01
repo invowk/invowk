@@ -2043,6 +2043,202 @@
       "line": 822
     },
     {
+      "id": "20000779430da9bb9704705050d5ca01",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "expression/error-guard",
+      "line": 291,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "e421c2060262d1962c6fa0b6639ea8fd",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "branch/if",
+      "line": 292,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "f1b61acb877523f01e9e5f663f61d50f",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "expression/error-guard",
+      "line": 294,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "6e91a6e425ae17ca16d56d75154f02c4",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "expression/error-guard",
+      "line": 297,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "3fdcdeb5e1c0b089eafbb517a61299fe",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "expression/error-guard",
+      "line": 300,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "5470b5d188ad369b9f4384b13eb853d2",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "statement/return",
+      "line": 316,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "d97a159d4ea6ab0a29ebc49a00c08bcd",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "composite/field-clear",
+      "line": 325,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "b77a3b83fd12d968a72793fca28debc5",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "expression/remove",
+      "line": 359,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "6e8d714a454d832cf2d091f79c30a7ad",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "branch/case",
+      "line": 368,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "161eccb3d0d2617d119159c3a4bc3c31",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "statement/return",
+      "line": 368,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "74f14e2762b371bd9ccf865f7145beff",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "branch/case",
+      "line": 372,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "fc50b3a72ec34490d33cfca6122d354a",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "statement/return",
+      "line": 372,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "aefa6fb20c9e56d1b264d7e33b381ce7",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "expression/error-guard",
+      "line": 422,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "1a348b4559450ff684da89f695091f9d",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "branch/if",
+      "line": 424,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "2919fc8e20ff913217d9c15d94234bfd",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "composite/field-clear",
+      "line": 424,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "dbf2f8764481220d1ba0413f61b3dc81",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "composite/field-clear",
+      "line": 424,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "fca9435983d94c0452bca93470dcdc4e",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "composite/field-clear",
+      "line": 424,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "40b5aaf4c42b88e56cb63c102bd000f9",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "statement/return",
+      "line": 424,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "2be76c1841a05464c6a6e8f5f1eed63b",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "expression/remove",
+      "line": 452,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "99c5187505411220074678a837beadc7",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "expression/remove",
+      "line": 459,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "045c0f592a11144f2167a33181c13605",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "expression/logical",
+      "line": 461,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "96d1febe3eb7416a32aa9b4075bd70a8",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "expression/remove",
+      "line": 461,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "ca7da65e4325ab6474250f814890b874",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "expression/remove",
+      "line": 461,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "f3a206160d2e0e62317bddc114ea05d8",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "expression/remove",
+      "line": 461,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "cbd285ee673a72fbab8b8280d014050f",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "expression/remove",
+      "line": 465,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "6ab931f38aad315595ddf4883c2a4e11",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "expression/remove",
+      "line": 467,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "3191966a10762c416dbed2424c29ad65",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "branch/if",
+      "line": 496,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "bf236b717658def8f951b40481eeb365",
+      "file": "internal/containerplan/tuiexposure.go",
+      "mutator": "statement/return",
+      "line": 496,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
       "id": "bf90884fa793206366dc236b0a466af5",
       "file": "internal/core/serverbase/base.go",
       "mutator": "statement/defer-remove",
@@ -2079,22 +2275,11 @@
       "line": 210
     },
     {
-      "id": "c21a86c96b201392c13f70b9760a77fd",
-      "file": "internal/discovery/discovery.go",
-      "mutator": "expression/remove",
-      "line": 340
-    },
-    {
-      "id": "dad168704694613dd002418691724772",
+      "id": "97dcb3cbd415c4b7e3e91a28117ef0d6",
       "file": "internal/discovery/discovery.go",
       "mutator": "branch/if",
-      "line": 391
-    },
-    {
-      "id": "f9e6fafde129d29125e5b44f7d01b1ae",
-      "file": "internal/discovery/discovery.go",
-      "mutator": "conditional/negated",
-      "line": 402
+      "line": 384,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
     },
     {
       "id": "98d6e56b19ab9bdc07403df3258486c3",
@@ -2103,58 +2288,10 @@
       "line": 402
     },
     {
-      "id": "79c45329144ba3a802c8b9b31e19ea22",
-      "file": "internal/discovery/discovery.go",
-      "mutator": "branch/if",
-      "line": 403
-    },
-    {
       "id": "f29778a86f45a7bc7067eb184e9b7315",
       "file": "internal/discovery/discovery.go",
       "mutator": "composite/field-clear",
       "line": 413
-    },
-    {
-      "id": "ab4bd5e7f09cc36b77b4b80f5d19b6f9",
-      "file": "internal/discovery/discovery.go",
-      "mutator": "branch/if",
-      "line": 416
-    },
-    {
-      "id": "fc27664d154be151c2098e152aab0bf1",
-      "file": "internal/discovery/discovery.go",
-      "mutator": "branch/if",
-      "line": 417
-    },
-    {
-      "id": "c7e3630781785d14cffee854d86613f1",
-      "file": "internal/discovery/discovery.go",
-      "mutator": "statement/remove",
-      "line": 417
-    },
-    {
-      "id": "14f461865c56fd1ff42c1c7e4d018aca",
-      "file": "internal/discovery/discovery.go",
-      "mutator": "conditional/bool-literal",
-      "line": 418
-    },
-    {
-      "id": "67e83dc3d73bcbd6795eeca135c04485",
-      "file": "internal/discovery/discovery.go",
-      "mutator": "statement/remove",
-      "line": 418
-    },
-    {
-      "id": "342c44fa03c0a88d70c697119bd71ba1",
-      "file": "internal/discovery/discovery.go",
-      "mutator": "branch/if",
-      "line": 420
-    },
-    {
-      "id": "aad9f6ca4bf070b0a8c925dea2ed7ad0",
-      "file": "internal/discovery/discovery.go",
-      "mutator": "statement/remove",
-      "line": 420
     },
     {
       "id": "d33fe11c6e479b069a57a63a01071561",
@@ -2173,6 +2310,545 @@
       "file": "internal/discovery/discovery.go",
       "mutator": "statement/remove",
       "line": 426
+    },
+    {
+      "id": "13884da6c3fa74d66dbb6a13339c976b",
+      "file": "internal/discovery/discovery.go",
+      "mutator": "conditional/negated",
+      "line": 436,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "cdbf42106605b5931115176c57735ae2",
+      "file": "internal/discovery/discovery.go",
+      "mutator": "expression/remove",
+      "line": 436,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "f1a4a54f766c3c17c4d44fe384f24f8a",
+      "file": "internal/discovery/discovery.go",
+      "mutator": "branch/if",
+      "line": 437,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "b024ad4002460e6f7ce810c0d835c912",
+      "file": "internal/discovery/discovery_commands.go",
+      "mutator": "composite/field-clear",
+      "line": 116,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "bc86970b26d9a695b501b424791c9a6e",
+      "file": "internal/discovery/discovery_commands.go",
+      "mutator": "conditional/not",
+      "line": 137,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "d94601299ceda73b930cfa34a3ac9175",
+      "file": "internal/discovery/discovery_commands.go",
+      "mutator": "conditional/not",
+      "line": 145,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "86ce36e438f8079bb94a7db2fe1ef56f",
+      "file": "internal/discovery/discovery_commands.go",
+      "mutator": "loop/range_break",
+      "line": 177,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "b195903cfc146e581f47f031e5daa4cd",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "conditional/bool-literal",
+      "line": 177,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "6e57a666bdda772b110fb443d05f5b9e",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/remove",
+      "line": 177,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "2a419e84cb1fca5ed334a331b088ccf3",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/remove",
+      "line": 179,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "39a807ccd345fc0a29350e3604f1c6bb",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "conditional/bool-literal",
+      "line": 187,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "3d36025ced900d38619730312fb279f7",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/remove",
+      "line": 187,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "53abafd9d92ed74a87bdfe6cca1a6a2a",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/remove",
+      "line": 189,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "69bc80f50ee20b1e81a19ecaec51d694",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "loop/range_break",
+      "line": 191,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "a9ac6b05c8d097af8f236d284c2095ac",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/remove",
+      "line": 192,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "1c2ef15e7aecc973ef26bd721fc0c1db",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "expression/error-guard",
+      "line": 195,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "514a18016e845ada8ca4d95488dbe68c",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 196,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "7508d8b91f777055ca1d5f69724b5ef3",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/return",
+      "line": 196,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "ef8c3c44811a70b2fb872a95a9477233",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/return",
+      "line": 196,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "de46f23769203a8d2ce00c06e31c8c85",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "expression/error-guard",
+      "line": 203,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "3dcd51249bc467d36b843d349281aaa5",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 204,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "73e0d8cba4c9e68b9018e6a5b4804f0e",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/return",
+      "line": 204,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "f0765f005129399fb301c0141c4d55d4",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/return",
+      "line": 204,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "2b7bfd53dcbc828ec8ab659463a2ea13",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/remove",
+      "line": 239,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "b88733a9c44fb2b312eb0d905e50e67d",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/return",
+      "line": 241,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "d92fa75f941adb2dd2bb5a85ebc3287d",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "expression/logical",
+      "line": 593,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "19bf741aaf7958f13b28bdcea3c03fdb",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "expression/remove",
+      "line": 593,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "d7b36fc001222957bfe9f0db5dc0482e",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "expression/remove",
+      "line": 593,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "cf66aec00df8de55d329f0b119974dfe",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 594,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "17d0fd1bf5214ce1bd18ab6beb9ca951",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/return",
+      "line": 594,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "7dae25b9f70dbb4a3ee4d0dfa373ea7f",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/return",
+      "line": 594,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "1fffb7728dd2dd3d7ea7b25c88fac780",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "expression/error-guard",
+      "line": 599,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "8553aeb96bef68810b31365b09826a0b",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 600,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "d3df44f5238c4d34b0e7bb15021decaf",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "conditional/not",
+      "line": 600,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "ebab511ccbf36ba484a347766e378a90",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 601,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "7dfa3278ed4d921fe0a9e4992c95d9dc",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "expression/error-guard",
+      "line": 613,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "607590676d2dafb153c2fa84f3358bdd",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 614,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "4b849a7205ba65fd3af15b4ed7ee92b0",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/remove",
+      "line": 614,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "9a9c577ea190c195fdf9b58423d2dc81",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 627,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "755812d4b87c9fe9c3949a282a6c7b57",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/remove",
+      "line": 627,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "edd1d24f159c0c2c825c99b09dbe12ba",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "loop/break",
+      "line": 648,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "68afc96f1c43cb9b90c472369f9d8b13",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 651,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "19485a07d425b1b2591177e6215f3e75",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "expression/error-guard",
+      "line": 656,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "7b734e06c3e1c885ed339d8c8610e0fc",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 657,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "da77e8e42ea3ee58c4ec242b4d8a45b7",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 657,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "aada951de9dfdffd8b0a0f1552c4d7ff",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/return",
+      "line": 657,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "b659858cc2a9885d49a6c9a1c5e81ef5",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/return",
+      "line": 657,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "40a0e87187bbd9b44ad1cd53b2dda19f",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 665,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "fd08402320dbc3f6f57f568306b272b6",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/remove",
+      "line": 665,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "016a8c8c6ea1fbab1f387cf202efcffe",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/remove",
+      "line": 676,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "d865bd8de76cb7fb6b1e4b343c73f854",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 687,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "3242e2b1810f5eacbe868266fea2170e",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/remove",
+      "line": 687,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "f31938a50244c25414a7ae819d0e1a6f",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 699,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "6fffd1784b6fbbfc63001b68e6eb3742",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/remove",
+      "line": 699,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "94245eb9381470cb539e37964b407582",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 708,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "15b4b6265e88f276888c407b195c19fa",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "expression/error-guard",
+      "line": 708,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "4bfdcb046495fbf9a53841e74157b140",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 709,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "27222cfdae1be1e175baaea00cf25314",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 709,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "af5c5ee79c4dff3e39a3e654e42c7de2",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/return",
+      "line": 709,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "d5a71dfa915208a785082f614648a8ad",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/return",
+      "line": 709,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "da3b2e64ba4f627d0ba89dea28a1bb28",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/return",
+      "line": 709,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "9e04fbaba96bb145fd1b65fc160b5fa2",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 713,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "a193a39a00ee2631500866a6fa5c8dc8",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/remove",
+      "line": 713,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "2d34a1cfa5d92ca5918767d7e16387b0",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 720,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "7990b9f11f844cb7d2836c0fe97a5c09",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "composite/field-clear",
+      "line": 730,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "17e17d5c6f669110a50e0d0a34aa1803",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "composite/field-clear",
+      "line": 733,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "8f5c2dbb3f7d7d134b37562459365190",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/remove",
+      "line": 806,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "31986fcd866a83652f9bd17fd129e8c8",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "expression/error-guard",
+      "line": 821,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "a4fa8358978a3852edfd3425b8dbf067",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "branch/if",
+      "line": 822,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "079e46a8b079667fdf789d7c50a9ec09",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/return",
+      "line": 822,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "8c9a50dbf1ac8c90f8a311b68657653b",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/return",
+      "line": 822,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "ebc4238ce419d0f47b16d70cb28041d1",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/return",
+      "line": 822,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "080b3abd270a4b1c158027db268f016d",
+      "file": "internal/discovery/discovery_files.go",
+      "mutator": "statement/remove",
+      "line": 831,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "8fcffe937f983e556cc0ad3abb0df08f",
+      "file": "internal/discovery/discovery_module_dedupe.go",
+      "mutator": "expression/remove",
+      "line": 62,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "ffc07a198fcc5f36c151f33673f1a8a3",
+      "file": "internal/discovery/discovery_module_dedupe.go",
+      "mutator": "expression/remove",
+      "line": 62,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "c1207cf89fe68b59bac6c6ca006058ec",
+      "file": "internal/discovery/discovery_module_dedupe.go",
+      "mutator": "expression/remove",
+      "line": 93,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "0e6754315afe80e4592d4a3bf21bf4f3",
+      "file": "internal/discovery/trust_tier.go",
+      "mutator": "composite/field-clear",
+      "line": 54,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
     },
     {
       "id": "d4e24fc0e0d016a5b3cfa373bd815e7c",
@@ -2919,6 +3595,1133 @@
       "line": 275
     },
     {
+      "id": "e9d1b4f63f8fd4d5aa086cab6e818104",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "composite/field-clear",
+      "line": 110,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "839d0da2ee64d5863238109f00473441",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 117,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "2610c2fc0a2c9d1a8fc69214056915a0",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 118,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "6167788f69ba5c2495ad8f1c49bbfa5b",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 122,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "cd659bf3c14ab1ad099e23fb99beb68b",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "statement/return",
+      "line": 122,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "6292e45a7cbe3568be68f1e6e5042a58",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 126,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "900856c9b5fd294a638bc39e84493659",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "conditional/negated",
+      "line": 133,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "4be81a5bedf63687a5c213a7659aa399",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/error-guard",
+      "line": 133,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "891af14f4c7882b98e6977580b950674",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 134,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "4b24edf94ef42f37bb1705c6cffec2e0",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "conditional/negated",
+      "line": 136,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "52cdf86c1460762e9859c56936d1d04e",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/error-guard",
+      "line": 136,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "3e5715f48798889c422d3d24415a1915",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 140,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "d448a80d80ca00d5b1e7cfee38e12bbe",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "conditional/negated",
+      "line": 140,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "000de408e1eeb20ca0b165d68886c448",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/error-guard",
+      "line": 140,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "455c17541710ed06ef57c84898760219",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 141,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "2fcd10cf1011cd17d35ee2029e9293c2",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "statement/return",
+      "line": 141,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "91c0d2129be12227fb617db097b5e486",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "statement/return",
+      "line": 144,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "fa2c5ff1bc1623d3cdf695b62fc28d7a",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/error-guard",
+      "line": 183,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "cadadf99b9c333c4bcbc495357e65111",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 184,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "4f4502aab1f4d03d5799554cf4524760",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "statement/return",
+      "line": 184,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "b02b9ba4c8f92643e01004e6de89ca8c",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/logical",
+      "line": 190,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "e06f6b35de7836e1fa76afd0ba420da4",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 190,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "e8eadfcef89cead7830ac8a355129743",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 190,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "6a6d988c440ac84c701964939b945a05",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 211,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "6a8facd122a9accb0424e4e1feba6152",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/error-guard",
+      "line": 236,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "1aa52d459e142957dd46f7d344a620e6",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 237,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "b012a9adf45d00971a712f12f15e6586",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 237,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "f3e4ff45aa2954802ad746a431d0cd2b",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 237,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "7a27f9e75e8acb99cdc24dea432703fa",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "statement/return",
+      "line": 237,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "2bf9abb5ec1d32b43832a7bc7f18a686",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "composite/field-clear",
+      "line": 243,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "e71d233ded0281e3ab88357202b31c10",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "composite/field-clear",
+      "line": 249,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "bfe4035cf033ee2efe17b5d7b983241e",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 268,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "b0e9646d995c2a724ce46601d85ef548",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 268,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "cb7eb47738f9cb45815322a4a1d9848e",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 268,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "d87468b87c009e413776ed3c3a5432d4",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "statement/return",
+      "line": 268,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "a7604855dc76222de92bed2411106a18",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/error-guard",
+      "line": 279,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "51e8db31d7c40fc7fee4a75c6c116a8b",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 280,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "34e77f68f617bc0a6887252f138e4ee8",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 280,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "629242c9c0ce1c9933f0b761909b36b5",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 280,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "a804d9d1a7cc382a29eda142a9f54f7b",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "statement/return",
+      "line": 280,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "1a3db3bd0b8b83c7a2ba8d0a4500b430",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 292,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "7b84d0e95c73bf42df799f32087f44ed",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 292,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "ebc845bf479c5a54d8e61238bc04ea54",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 292,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "919d75d3f11b81b1b8f41b45e5e415ae",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "statement/return",
+      "line": 292,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "865111a0efc37dd8155cf7864c52d954",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/error-guard",
+      "line": 313,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "c2bfeb1447fb18ae9c84c7a742c54581",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 314,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "21ddb668152fdbf3c4dd1196ae2deafc",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 314,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "2e52af7ef05b153fc75802e29ca4577f",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 314,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "17fedc0323fdb921962339faf000ff23",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "statement/return",
+      "line": 314,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "0d48cee3c76117f52e362e2edde7c207",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "conditional/negated",
+      "line": 320,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "ca75d8f1e54fb01200673a85b9a81fbd",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/logical",
+      "line": 320,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "0158d0a0c944435d91f368a2ff2c3e0e",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 320,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "88143a60c8723d40f8a448fa1df4e673",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 320,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "37599aac4bcc8ef17544b66301a24f26",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/logical",
+      "line": 321,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "02be5595689102a9dbaebdd7d97ec841",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 321,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "854d7bded122f5c4ebb545444a0f7ba8",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "conditional/not",
+      "line": 322,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "1cae003b3480ffc2b99f4e66ec769d7d",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 322,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "e06d47ab9406dad28ab9e5a3f206ac2e",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 323,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "9cbd038fc05f837e657d2d700044436d",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 331,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "112a003f77b4869a54af143028de5a1c",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 331,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "89474cd49915fc1439b23bfc02e98a75",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 331,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "f2e3a92673e9fc2581052ac2e00482ca",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "statement/return",
+      "line": 331,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "b3552acfc7ed1b4259fb7fa528734239",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "numbers/decrementer",
+      "line": 351,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "32007451c0d5ebfbc86aada580d3de33",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 352,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "c80772d568877b89ccbc1d451a05ba40",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 355,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "65aebed515a768f4442f3418c938cf9d",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 361,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "72c708026ce5ddff827d4ed3494ef3f7",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 361,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "f7755433d3afaac1756b20c8ba146fa7",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 361,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "adf8aee6e8559a9021a4b5c944b57ae2",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "statement/return",
+      "line": 361,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "df7bc11a3a5e45ac1029a09ccdbec14f",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/error-guard",
+      "line": 365,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "15ddca4baf0d704c8cb5e5998377acea",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 366,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "4092dc53b61c98b307184713f4b65f32",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 366,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "aa6384c868eaf9093ee7b90cc919e061",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 366,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "68a97f6c26e6a690feebf9899599ff72",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "statement/return",
+      "line": 366,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "f4d203e53dbc57fc00d3cec6b2920772",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/error-guard",
+      "line": 369,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "bde0846ffad82d08805f2dfc99cd990f",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/case",
+      "line": 375,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "b68485408809e84f937e38a90c073bc6",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "composite/field-clear",
+      "line": 378,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "4366d69d1b74c92443faa827d6c47e66",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "composite/field-clear",
+      "line": 380,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "348d16b97d4b7a5165c98bd4b9436986",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "conditional/negated",
+      "line": 391,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "3af58de0fb24185b1f26bf831fcec46b",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 392,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "0acf72c8a8ea6001d1ae6609cb96e44b",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/error-guard",
+      "line": 395,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "048c92b79ce90e084eddf11f5f253af3",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 396,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "4c7e607a7e73c8025af098c4eed2e8ed",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 396,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "aca5e5a59c518f3f1af80309302ca75d",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 396,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "12a2b4421c7a29f0e0e95e36667cbf7b",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "statement/return",
+      "line": 396,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "87b73a4c5f2c0e997881ed1bef44bfc9",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "composite/field-clear",
+      "line": 401,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "a4d6bcd44cca769ffebe0cf4d66079a8",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 411,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "0effac0f287a08aa76eda8479d206129",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 411,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "9154fe68bc2ce968d25414941f3e31d6",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 411,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "285343b891de85f8312e705f501bace0",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "statement/return",
+      "line": 411,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "2ce06294d18370590284fc4c1bbd0ccc",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "composite/field-clear",
+      "line": 426,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "67f490acf961617ecbacac30d7ae2719",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 481,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "1fc9bd44a60df0e092f1c632f64c0ceb",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/comparison",
+      "line": 484,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "18b09cf49321f1ecab267550848595ed",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/logical",
+      "line": 484,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "5f7833125183134e2fab59fe44646872",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 484,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "7c6ef461ebae8eb05342f15744293e1b",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 484,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "a3efaccdf4695484e0f7947ac1e2ebc2",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "numbers/decrementer",
+      "line": 484,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "5b542996ba2f9693cf99777d7b882f43",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "numbers/incrementer",
+      "line": 484,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "7ec11a42f1ca6616d9bbc63f36df50ef",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/logical",
+      "line": 489,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "d3d3b62ec35e21b9727a4d073850a543",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/logical",
+      "line": 489,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "f71756a2b4e659d65ecf733a6d3834b0",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/logical",
+      "line": 489,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "4cce1340fab0536943a73b3c3449cf34",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 489,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "6a3b5e463b6613bfecf6492befc3b8f4",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 489,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "8d0b32625107347b4d15417a8dc93398",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 489,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "bc04bdc3611072d9fdd7647a9ba30870",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 489,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "ead93364b914fc2296616651a9494c0a",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 489,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "f90ece12c9e7d709aea360c1171fc6e7",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 489,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "caf65823c0c6af5a480632dde7819cf1",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/string-literal",
+      "line": 489,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "fc1ac145faeabf190e0d55a6df1e3715",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/string-literal",
+      "line": 489,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "b0817490238986eb0e409a5a39de9388",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/logical",
+      "line": 490,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "2766235e56c9460e4525cbd62e0e5ac9",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 490,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "8b793c7b8086ff904d7951e7e4c13ef4",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 490,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "86ccebea419598430d9414beeaf560d4",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 491,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "f7107c3b3232cdd9089436032694a9a8",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "statement/return",
+      "line": 498,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "bea94ab0f5466d0f646758f6c5486feb",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/case",
+      "line": 555,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "b24aa8d37a94be4d4b0a9e0982d19830",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 563,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "578241ed7998cad54d86e536bd2b2937",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "conditional/negated",
+      "line": 566,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "cad747f479309f79004480d72a5b4282",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "conditional/negated",
+      "line": 566,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "b5acd0bddc80f7d7a43b29925cb63d9a",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/comparison",
+      "line": 566,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "15727b02e484c14942d545d6bbad4c87",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/logical",
+      "line": 566,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "0ca2e07b3f2d894fdbd208d742291e77",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 566,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "c7fa313afdeb533a0a8573ce2bf54ad3",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 566,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "c81e226fc2dc7420472a2cb4cdd2ad4a",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 566,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "149bca30b16d26740564c2cb61b4883c",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "numbers/decrementer",
+      "line": 566,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "6c0d30ce5c22cdbffa6b6907c7cad630",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "numbers/decrementer",
+      "line": 566,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "6e5a96a2ac2c8d4d290e443f5f0948cf",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "numbers/incrementer",
+      "line": 566,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "84b57f766421b21673bce6a31ef19c13",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "numbers/incrementer",
+      "line": 566,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "8be5ef563f94c4f278e530bedc6f66f4",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "numbers/incrementer",
+      "line": 566,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "b67c014988790fe3fd7fc1fde96ba11d",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/logical",
+      "line": 572,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "515a1f7bfac68e76bb79dc2a87471a02",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 572,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "3676d33ed6c738b7a3792a6cb7ea4eeb",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/logical",
+      "line": 596,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "9f47fbd6d605ca24eccd7aa594652fe4",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/logical",
+      "line": 596,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "9077f7389c07d4753acd305e64577362",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 596,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "b7ac20cfcdd5bc73af0da889f0727aca",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 596,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "bf6dbf0ba692f915589bb871ff445656",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 596,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "c053744659933c8d16a37772ad1d9bf8",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 596,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "d5a3f529bcad41ecd64d80679b2c6fb0",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 596,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "8d8f202bece98e89e21272aeb66a95b7",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "conditional/negated",
+      "line": 599,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "d9dd5cd72caec19071af0478df1f0a8b",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "conditional/negated",
+      "line": 599,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "84fb832d5a92d165739525a00f5256c2",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/logical",
+      "line": 599,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "297a1d3cf4ea42b2550522a5fd16c15c",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 599,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "5b9eba3f8f684c540b362a271745972e",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 599,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "c4c1d77d2fd619b6a51d699272c5ebe1",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/string-literal",
+      "line": 599,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "8808a3b6632b19b95b29517386ea11d5",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 600,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "1eac8c5dc4836804de573ca6c82e383a",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/error-guard",
+      "line": 607,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "46f87480606f8e3de9c0f1e4d70d9578",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 610,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "8b542a22cb67219814477094c17a8c22",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "loop/break",
+      "line": 610,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "a98b05b668191a0d72904e698314c463",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "conditional/negated",
+      "line": 619,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "d083c8c97c643d45372bee68c23ecfc9",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "conditional/negated",
+      "line": 619,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "e3c5a1ad3854018c82b617d63221612b",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/logical",
+      "line": 619,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "0490d9e539c970a05fd700e5f4a027c8",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 619,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "c6dbcf2f43c5867154ac89c2c00e9df1",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 619,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "1a9c6d1d62bc4594dce1753189e1f1cf",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/string-literal",
+      "line": 619,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "d1663bff946576ae1bee974aace9b8a2",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "branch/if",
+      "line": 620,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "5b4446ccb593781742c6a123694870c2",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "statement/return",
+      "line": 633,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "be3a4cc4dbc5809b98c5153344165470",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 634,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "ccdfb4e4a55d5d20c39d118d9346ca35",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 634,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "06cdb33a8eb703c231179439c7f68cf7",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/remove",
+      "line": 644,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "015431b7599ad56c138c29f5bc3a425b",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/string-literal",
+      "line": 644,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "ffd7d8ba2204e02644bbd887f02b7156",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 646,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "ad628204d8fad989e922126651bf4e53",
+      "file": "internal/runtime/container_mounts.go",
+      "mutator": "expression/errorf-wrap",
+      "line": 655,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
       "id": "4b9493baa905506edf7f413c034da3f5",
       "file": "internal/runtime/dotenv.go",
       "mutator": "expression/logical",
@@ -3523,6 +5326,76 @@
       "file": "internal/sshserver/server_lifecycle.go",
       "mutator": "statement/remove",
       "line": 199
+    },
+    {
+      "id": "6e556e72be8324e080dc44639e6cb49b",
+      "file": "internal/tuiserver/bindplan.go",
+      "mutator": "branch/if",
+      "line": 82,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "72fe3d78893b4fbb267b5cd16c7c9603",
+      "file": "internal/tuiserver/bindplan.go",
+      "mutator": "composite/field-clear",
+      "line": 82,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "e42960a37f3d8ef365ba7271244c25f1",
+      "file": "internal/tuiserver/bindplan.go",
+      "mutator": "statement/return",
+      "line": 82,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "6ad0b2b40af545f607faa526c513014c",
+      "file": "internal/tuiserver/bindplan.go",
+      "mutator": "composite/field-clear",
+      "line": 89,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "0115341f12c0fbb40842a6714aa0c358",
+      "file": "internal/tuiserver/bindplan.go",
+      "mutator": "composite/field-clear",
+      "line": 91,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "1e704214ae58840a9ebd5115bffc4748",
+      "file": "internal/tuiserver/bindplan.go",
+      "mutator": "composite/field-clear",
+      "line": 93,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "5d813bb3499877051a757b5cdf644fd7",
+      "file": "internal/tuiserver/bindplan.go",
+      "mutator": "numbers/decrementer",
+      "line": 94,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "64faf10211c6e7499b0a365f0ac69e3b",
+      "file": "internal/tuiserver/bindplan.go",
+      "mutator": "branch/case",
+      "line": 95,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "af4a6a722153c2448ad08330454d8e1d",
+      "file": "internal/tuiserver/bindplan.go",
+      "mutator": "composite/field-clear",
+      "line": 95,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
+    },
+    {
+      "id": "7de8242aa46844a3f493e7080168f44b",
+      "file": "internal/tuiserver/bindplan.go",
+      "mutator": "statement/return",
+      "line": 95,
+      "digest": "f8bddc83d5d69f279696620aff2cde0ea92379c90cbc08dc16474245b4cae0f2"
     },
     {
       "id": "4ee4e45c91d977b8c184ca6e82c3b6e8",
