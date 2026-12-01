@@ -81,6 +81,7 @@ paths = [
     "internal/app/modulesync/**",
     "internal/audit/**",
     "internal/container/retry*.go",
+    "internal/containerplan/**",
     "internal/core/serverbase/**",
     "internal/discovery/**",
     "internal/modulelock/**",
@@ -88,6 +89,7 @@ paths = [
     "internal/runtime/**",
     "internal/sshserver/**",
     "internal/testutil/**",
+    "internal/tuiserver/**",
     "internal/watch/**",
     "pkg/fspath/**",
     "pkg/invowkfile/**",
@@ -121,7 +123,7 @@ measured_on = "2026-09-25"
 # budgets (Check models max 376 s, Trace validation 170 s, Replay 22 s, Deep
 # property tests 12 s).
 ci_runs = [36203072183, 36203079356, 36203087452]
-command_count = 194
+command_count = 290
 
 # Binding reach gate (`make formal-reach`, scripts/formal_mutation.py reach):
 # every killer test of every bound correspondence row must execute at least one
@@ -1863,6 +1865,657 @@ goldenScenario
 goldenDecisions
 noJunk"""
 scope = "exactly 2 Req, exactly 1 InReadRoot, 1 InWorkdir, exactly 1 OutsideAll"
+expect = "instance"
+
+
+[[model]]
+name = "TUIExposureMatrix"
+tool = "alloy"
+file = "formal/alloy/TUIExposureMatrix.als"
+budget_seconds = 7  # ceil(3 x 2.2s), local `scripts/formal.py alloy TUIExposureMatrix`
+budget_source = "local"
+scope = "1"
+calibration = """2026-11-30: exhaustive golden enumeration (2116 instances, 2116 distinct, 4177 B) over all 13 matrix rows, sandbox kinds, engine kinds, gateway kinds, and opt-in combinations. Seeded-defect calibration via go test -overlay killed 3/3 defects (Flatpak no-net opt-in bypass and Podman wrong wide alias in tuiexposure.go, wildcard=false in bindplan.go)."""
+
+[model.golden]
+command = "golden"
+output = "internal/containerplan/testdata/formal/tui_exposure_matrix_golden.json.gz"
+
+[[model.command]]
+name = "flatpakNoNetRefused"
+body = "propFlatpakNoNetRefused[NormalMode]"
+expect = "pass"
+property = "propFlatpakNoNetRefused"
+antecedent = "anteFlatpakNoNet"
+
+[[model.command]]
+name = "anteFlatpakNoNet"
+body = "anteFlatpakNoNet"
+expect = "instance"
+
+[[model.command]]
+name = "mutantFlatpakOptIn"
+body = "propFlatpakNoNetRefused[MutantFlatpakOptIn]"
+expect = "counterexample"
+property = "propFlatpakNoNetRefused"
+mutant_of = "flatpakNoNetRefused"
+
+[[model.command]]
+name = "narrowLoopbackNoWildcard"
+body = "propNarrowLoopbackNoWildcard[NormalMode]"
+expect = "pass"
+property = "propNarrowLoopbackNoWildcard"
+antecedent = "anteNarrow"
+
+[[model.command]]
+name = "anteNarrow"
+body = "anteNarrow"
+expect = "instance"
+
+[[model.command]]
+name = "mutantNarrowWildcard"
+body = "propNarrowLoopbackNoWildcard[MutantNarrowWildcard]"
+expect = "counterexample"
+property = "propNarrowLoopbackNoWildcard"
+mutant_of = "narrowLoopbackNoWildcard"
+
+[[model.command]]
+name = "wideRequiresOptIn"
+body = "propWideRequiresOptIn[NormalMode]"
+expect = "pass"
+property = "propWideRequiresOptIn"
+antecedent = "anteWide"
+
+[[model.command]]
+name = "anteWide"
+body = "anteWide"
+expect = "instance"
+
+[[model.command]]
+name = "mutantWideWithoutOptIn"
+body = "propWideRequiresOptIn[MutantWideWithoutOptIn]"
+expect = "counterexample"
+property = "propWideRequiresOptIn"
+mutant_of = "wideRequiresOptIn"
+
+[[model.command]]
+name = "verifiedNarrowNeverWidened"
+body = "propVerifiedNarrowNeverWidened[NormalMode]"
+expect = "pass"
+property = "propVerifiedNarrowNeverWidened"
+antecedent = "anteVerifiedNarrow"
+
+[[model.command]]
+name = "anteVerifiedNarrow"
+body = "anteVerifiedNarrow"
+expect = "instance"
+
+[[model.command]]
+name = "mutantWidenVerifiedNarrow"
+body = "propVerifiedNarrowNeverWidened[MutantWidenVerifiedNarrow]"
+expect = "counterexample"
+property = "propVerifiedNarrowNeverWidened"
+mutant_of = "verifiedNarrowNeverWidened"
+
+[[model.command]]
+name = "hostRuntimeLoopbackOnly"
+body = "propHostRuntimeLoopbackOnly[NormalMode]"
+expect = "pass"
+property = "propHostRuntimeLoopbackOnly"
+antecedent = "anteHostRuntime"
+
+[[model.command]]
+name = "anteHostRuntime"
+body = "anteHostRuntime"
+expect = "instance"
+
+[[model.command]]
+name = "mutantSkipHostRuntime"
+body = "propHostRuntimeLoopbackOnly[MutantSkipHostRuntime]"
+expect = "counterexample"
+property = "propHostRuntimeLoopbackOnly"
+mutant_of = "hostRuntimeLoopbackOnly"
+
+[[model.command]]
+name = "podmanBackendNotDockerBridge"
+body = "propPodmanBackendNotDockerBridge[NormalMode]"
+expect = "pass"
+property = "propPodmanBackendNotDockerBridge"
+antecedent = "antePodmanBackend"
+
+[[model.command]]
+name = "antePodmanBackend"
+body = "antePodmanBackend"
+expect = "instance"
+
+[[model.command]]
+name = "mutantBridgeBeforePodmanBackend"
+body = "propPodmanBackendNotDockerBridge[MutantBridgeBeforePodmanBackend]"
+expect = "counterexample"
+property = "propPodmanBackendNotDockerBridge"
+mutant_of = "podmanBackendNotDockerBridge"
+
+[[model.command]]
+name = "refusedBindsNothing"
+body = "propRefusedBindsNothing[NormalMode]"
+expect = "pass"
+property = "propRefusedBindsNothing"
+antecedent = "anteRefused"
+
+[[model.command]]
+name = "anteRefused"
+body = "anteRefused"
+expect = "instance"
+
+[[model.command]]
+name = "mutantRefusedLoopback"
+body = "propRefusedBindsNothing[MutantRefusedLoopback]"
+expect = "counterexample"
+property = "propRefusedBindsNothing"
+mutant_of = "refusedBindsNothing"
+
+[[model.command]]
+name = "serverBindAgreesWithExposure"
+body = "serverBindAgreesWithExposure[NormalMode]"
+expect = "pass"
+property = "serverBindAgreesWithExposure"
+antecedent = "anteNarrow"
+
+[[model.command]]
+name = "mutantServerBindNarrowWildcard"
+body = "serverBindAgreesWithExposure[MutantNarrowWildcard]"
+expect = "counterexample"
+property = "serverBindAgreesWithExposure"
+mutant_of = "serverBindAgreesWithExposure"
+
+[[model.command]]
+name = "witRowHostRuntime"
+body = "witRowHostRuntime"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witRowFlatpakNoNetwork"
+body = "witRowFlatpakNoNetwork"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witRowRemoteEngine"
+body = "witRowRemoteEngine"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witRowQueryFailed"
+body = "witRowQueryFailed"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witRowSnap"
+body = "witRowSnap"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witRowDockerDesktopNarrow"
+body = "witRowDockerDesktopNarrow"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witRowDockerDesktopWide"
+body = "witRowDockerDesktopWide"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witRowDockerRootless"
+body = "witRowDockerRootless"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witRowDockerBridge"
+body = "witRowDockerBridge"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witRowPodmanRootfulFromDocker"
+body = "witRowPodmanRootfulFromDocker"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witRowPodmanRootfulFromPodman"
+body = "witRowPodmanRootfulFromPodman"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witRowPodmanPersistent"
+body = "witRowPodmanPersistent"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witRowPodmanPasta"
+body = "witRowPodmanPasta"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witRowPodmanNoPasta"
+body = "witRowPodmanNoPasta"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witRowUnknown"
+body = "witRowUnknown"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "golden"
+body = """
+goldenScenario
+goldenDecisions"""
+scope = "1"
+expect = "instance"
+
+
+[[model]]
+name = "ContainerMountContainment"
+tool = "alloy"
+file = "formal/alloy/ContainerMountContainment.als"
+budget_seconds = 7  # ceil(3 x 2.1s), local `scripts/formal.py alloy ContainerMountContainment`
+budget_source = "local"
+scope = "4 but exactly 1 Ctx, 2 Vol, 3 Dir, 2 Link"
+calibration = """2026-11-30: 27612 golden instances (8886 distinct, 38669 B) across 3-tier mount ceilings, workspace mounts, relative/absolute/named volumes, symlink/dangling-link containment, and container workdir mapping; rapid property at RAPID_CHECKS=10000 (0.97 s). Seeded-defect calibration via go test -overlay killed 3/3 defects in container_mounts.go (skip ceiling check, module absolute volume allow, local-cwd ignoring MountCeiling)."""
+
+[model.golden]
+command = "golden"
+output = "internal/runtime/testdata/formal/container_mount_containment_golden.json.gz"
+
+[[model.command]]
+name = "mountsWithinCeiling"
+body = "propMountsWithinCeiling[Normal]"
+expect = "pass"
+property = "propMountsWithinCeiling"
+antecedent = "anteMounts"
+
+[[model.command]]
+name = "anteMounts"
+body = "anteMounts"
+expect = "instance"
+
+[[model.command]]
+name = "mutantSkipMountCeilingCheck"
+body = "propMountsWithinCeiling[MutantSkipMountCeilingCheck]"
+expect = "counterexample"
+property = "propMountsWithinCeiling"
+mutant_of = "mountsWithinCeiling"
+
+[[model.command]]
+name = "mutantLexicalContainment"
+body = "propMountsWithinCeiling[MutantLexicalContainment]"
+expect = "counterexample"
+property = "propMountsWithinCeiling"
+mutant_of = "mountsWithinCeiling"
+
+[[model.command]]
+name = "moduleDeniesAbsoluteVolume"
+body = "propModuleDeniesAbsoluteVolume[Normal]"
+expect = "pass"
+property = "propModuleDeniesAbsoluteVolume"
+antecedent = "anteModuleAbsVol"
+
+[[model.command]]
+name = "anteModuleAbsVol"
+body = "anteModuleAbsVol"
+expect = "instance"
+
+[[model.command]]
+name = "mutantAllowModuleAbsVol"
+body = "propModuleDeniesAbsoluteVolume[MutantAllowModuleAbsVol]"
+expect = "counterexample"
+property = "propModuleDeniesAbsoluteVolume"
+mutant_of = "moduleDeniesAbsoluteVolume"
+
+[[model.command]]
+name = "containedStrict"
+body = "propContainedStrict[Normal]"
+expect = "pass"
+property = "propContainedStrict"
+antecedent = "anteContainedStrict"
+
+[[model.command]]
+name = "anteContainedStrict"
+body = "anteContainedStrict"
+expect = "instance"
+
+[[model.command]]
+name = "mutantAllowContainedCeiling"
+body = "propContainedStrict[MutantAllowContainedCeiling]"
+expect = "counterexample"
+property = "propContainedStrict"
+mutant_of = "containedStrict"
+
+[[model.command]]
+name = "moduleDefaultContained"
+body = "propModuleDefaultContained[Normal]"
+expect = "pass"
+property = "propModuleDefaultContained"
+antecedent = "anteModuleDefault"
+
+[[model.command]]
+name = "anteModuleDefault"
+body = "anteModuleDefault"
+expect = "instance"
+
+[[model.command]]
+name = "mutantDefaultModuleLocalCwd"
+body = "propModuleDefaultContained[MutantDefaultModuleLocalCwd]"
+expect = "counterexample"
+property = "propModuleDefaultContained"
+mutant_of = "moduleDefaultContained"
+
+[[model.command]]
+name = "workdirMountedOrExplicitContainer"
+body = "propWorkdirMountedOrExplicitContainer[Normal]"
+expect = "pass"
+property = "propWorkdirMountedOrExplicitContainer"
+antecedent = "anteWorkdir"
+
+[[model.command]]
+name = "anteWorkdir"
+body = "anteWorkdir"
+expect = "instance"
+
+[[model.command]]
+name = "mutantForwardUnmountedWorkdir"
+body = "propWorkdirMountedOrExplicitContainer[MutantForwardUnmountedWorkdir]"
+expect = "counterexample"
+property = "propWorkdirMountedOrExplicitContainer"
+mutant_of = "workdirMountedOrExplicitContainer"
+
+[[model.command]]
+name = "policyContained"
+body = "policyContained[Normal]"
+expect = "pass"
+property = "policyContained"
+antecedent = "anteMounts"
+
+[[model.command]]
+name = "mutantPolicySkipCeiling"
+body = "policyContained[MutantSkipMountCeilingCheck]"
+expect = "counterexample"
+property = "policyContained"
+mutant_of = "policyContained"
+
+[[model.command]]
+name = "witTierContained"
+body = "witTierContained"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witTierLocalCwd"
+body = "witTierLocalCwd"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witTierInclude"
+body = "witTierInclude"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witCLIBypass"
+body = "witCLIBypass"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witWorkdirMappedToVolume"
+body = "witWorkdirMappedToVolume"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witWorkdirOmitted"
+body = "witWorkdirOmitted"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witWorkdirContainerOnly"
+body = "witWorkdirContainerOnly"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witSymlinkEscapeDenied"
+body = "witSymlinkEscapeDenied"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witJunction"
+body = "witJunction"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witRootAbsVolAccepted"
+body = "witRootAbsVolAccepted"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "golden"
+body = """
+goldenScenario
+goldenDecisions
+noJunk"""
+scope = "4 but exactly 1 Ctx, exactly 1 Vol, 3 Dir, 1 Link"
+expect = "instance"
+
+
+[[model]]
+name = "DiscoveryPrecedence"
+tool = "alloy"
+file = "formal/alloy/DiscoveryPrecedence.als"
+budget_seconds = 5  # ceil(3 x 1.5s), local `scripts/formal.py alloy DiscoveryPrecedence`
+budget_source = "local"
+scope = "4 but 3 Entry, 3 PhysDir, 2 ModID, 2 AliasID, 2 VendoredChild, 2 CmdName"
+calibration = """2026-11-30: 16118 golden instances (2184 distinct, 23743 B) across 6-level discovery precedence, os.SameFile physical deduplication, mergeDuplicateModule, CheckModuleCollisions (including libraryOnly ModID-only collisions), and DiscoveredCommandSet.Analyze; rapid property at RAPID_CHECKS=10000 (26.7 s local). Seeded-defect calibration via go test -overlay killed 3/3 defects (mergeDuplicateModule namespace overwrite, CheckModuleCollisions ModID skip, Analyze ambiguity skip)."""
+
+[model.golden]
+command = "golden"
+output = "internal/discovery/testdata/formal/discovery_precedence_golden.json.gz"
+
+[[model.command]]
+name = "dedupPreservesTrustTier"
+body = "propDedupPreservesTrustTier[Normal]"
+expect = "pass"
+property = "propDedupPreservesTrustTier"
+antecedent = "anteDedupTrust"
+
+[[model.command]]
+name = "anteDedupTrust"
+body = "anteDedupTrust"
+expect = "instance"
+
+[[model.command]]
+name = "mutantOverwriteTrustTier"
+body = "propDedupPreservesTrustTier[MutantOverwriteTrustTier]"
+expect = "counterexample"
+property = "propDedupPreservesTrustTier"
+mutant_of = "dedupPreservesTrustTier"
+
+[[model.command]]
+name = "globalPromotionReachesVendored"
+body = "propGlobalPromotionReachesVendored[Normal]"
+expect = "pass"
+property = "propGlobalPromotionReachesVendored"
+antecedent = "anteGlobalVendored"
+
+[[model.command]]
+name = "anteGlobalVendored"
+body = "anteGlobalVendored"
+expect = "instance"
+
+[[model.command]]
+name = "mutantDropGlobalMerge"
+body = "propGlobalPromotionReachesVendored[MutantDropGlobalMerge]"
+expect = "counterexample"
+property = "propGlobalPromotionReachesVendored"
+mutant_of = "globalPromotionReachesVendored"
+
+[[model.command]]
+name = "mutantVendoredNoGlobalInherit"
+body = "propGlobalPromotionReachesVendored[MutantVendoredNoGlobalInherit]"
+expect = "counterexample"
+property = "propGlobalPromotionReachesVendored"
+mutant_of = "globalPromotionReachesVendored"
+
+[[model.command]]
+name = "keptNamespaceWins"
+body = "propKeptNamespaceWins[Normal]"
+expect = "pass"
+property = "propKeptNamespaceWins"
+antecedent = "anteKeptExplicitNS"
+
+[[model.command]]
+name = "anteKeptExplicitNS"
+body = "anteKeptExplicitNS"
+expect = "instance"
+
+[[model.command]]
+name = "mutantOverwriteExplicitNS"
+body = "propKeptNamespaceWins[MutantOverwriteExplicitNS]"
+expect = "counterexample"
+property = "propKeptNamespaceWins"
+mutant_of = "keptNamespaceWins"
+
+[[model.command]]
+name = "admittedSatisfiesScopeFacts"
+body = "propAdmittedSatisfiesScopeFacts[Normal]"
+expect = "pass"
+property = "propAdmittedSatisfiesScopeFacts"
+antecedent = "anteScopeFacts"
+
+[[model.command]]
+name = "anteScopeFacts"
+body = "anteScopeFacts"
+expect = "instance"
+
+[[model.command]]
+name = "mutantSkipCmdSourceCollision"
+body = "propAdmittedSatisfiesScopeFacts[MutantSkipCmdSourceCollision]"
+expect = "counterexample"
+property = "propAdmittedSatisfiesScopeFacts"
+mutant_of = "admittedSatisfiesScopeFacts"
+
+[[model.command]]
+name = "mutantVendoredNoGlobalScopeFacts"
+body = "propAdmittedSatisfiesScopeFacts[MutantVendoredNoGlobalInherit]"
+expect = "counterexample"
+property = "propAdmittedSatisfiesScopeFacts"
+mutant_of = "admittedSatisfiesScopeFacts"
+
+[[model.command]]
+name = "modIDCollisionRejected"
+body = "propModIDCollisionRejected[Normal]"
+expect = "pass"
+property = "propModIDCollisionRejected"
+antecedent = "anteModIDCollision"
+
+[[model.command]]
+name = "anteModIDCollision"
+body = "anteModIDCollision"
+expect = "instance"
+
+[[model.command]]
+name = "mutantSkipModIDCollision"
+body = "propModIDCollisionRejected[MutantSkipModIDCollision]"
+expect = "counterexample"
+property = "propModIDCollisionRejected"
+mutant_of = "modIDCollisionRejected"
+
+[[model.command]]
+name = "ambiguityIffMultiSource"
+body = "propAmbiguityIffMultiSource[Normal]"
+expect = "pass"
+property = "propAmbiguityIffMultiSource"
+antecedent = "anteAmbiguity"
+
+[[model.command]]
+name = "anteAmbiguity"
+body = "anteAmbiguity"
+expect = "instance"
+
+[[model.command]]
+name = "mutantSingleSourceAmbiguous"
+body = "propAmbiguityIffMultiSource[MutantSingleSourceAmbiguous]"
+expect = "counterexample"
+property = "propAmbiguityIffMultiSource"
+mutant_of = "ambiguityIffMultiSource"
+
+[[model.command]]
+name = "witTier1CwdSelfMod"
+body = "witTier1CwdSelfMod"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witCwdModAlsoGlobal"
+body = "witCwdModAlsoGlobal"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witVendoredGlobalPromoted"
+body = "witVendoredGlobalPromoted"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witAliasAdoptedFromDup"
+body = "witAliasAdoptedFromDup"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witCollisionSameModIDResolvedByAlias"
+body = "witCollisionSameModIDResolvedByAlias"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witCollisionSameShortNameDifferentMod"
+body = "witCollisionSameShortNameDifferentMod"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "witAmbiguousRootVsModule"
+body = "witAmbiguousRootVsModule"
+expect = "instance"
+witness = true
+
+[[model.command]]
+name = "golden"
+body = """
+goldenScenario
+goldenDecisions
+noJunk"""
+scope = "4 but 2 Entry, 2 PhysDir, 2 ModID, 1 AliasID, 1 VendoredChild, 1 CmdName"
 expect = "instance"
 
 
