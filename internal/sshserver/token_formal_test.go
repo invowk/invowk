@@ -417,4 +417,24 @@ func TestHostCallbackToken_LifecycleHandshakeBinding(t *testing.T) {
 			t.Fatal("acceptConn() after closeAcceptedConns returned true, want false")
 		}
 	})
+
+	t.Run("teardown ignores closed-connection error when serve loop already exited", func(t *testing.T) {
+		t.Parallel()
+
+		srv, err := New(DefaultConfig())
+		if err != nil {
+			t.Fatalf("New() error = %v", err)
+		}
+		srv.hooks = &lifecycleHooks{
+			beforeShutdown: func() {
+				srv.base.WaitForShutdown()
+			},
+		}
+		if err := srv.Start(t.Context()); err != nil {
+			t.Fatalf("Start() error = %v", err)
+		}
+		if err := srv.Stop(); err != nil {
+			t.Fatalf("Stop() error = %v, want nil when serve already closed", err)
+		}
+	})
 }
