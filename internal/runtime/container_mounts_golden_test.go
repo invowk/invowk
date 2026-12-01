@@ -301,9 +301,11 @@ func TestContainerMountContainment_GoldenVectors(t *testing.T) {
 			report.Errorf("instance %d: resolveWorkspaceMountHostRoot err=%v, model dWorkspaceAccepted=%v", i, wsErr, c.dWorkspaceAccepts)
 		}
 
-		volSource, _, _ := strings.Cut(string(rtCfg.Volumes[0]), ":")
-		if gotKind := classifyVolumeSource(volSource); gotKind != c.volKind {
-			report.Errorf("instance %d: classifyVolumeSource(%q) = %q, model %q", i, volSource, gotKind, c.volKind)
+		parsedVol, parseErr := parseVolumeMountSpec(string(rtCfg.Volumes[0]))
+		if parseErr != nil {
+			report.Errorf("instance %d: parseVolumeMountSpec(%q) = %v", i, rtCfg.Volumes[0], parseErr)
+		} else if parsedVol.sourceKind != c.volKind {
+			report.Errorf("instance %d: classifyVolumeSource(%q) = %q, model %q", i, parsedVol.source, parsedVol.sourceKind, c.volKind)
 		}
 
 		resolvedVols, volErr := resolveContainerVolumes(execCtx, rtCfg.Volumes, invowkDir, ceilings)
