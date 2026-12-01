@@ -88,10 +88,14 @@ func (m *interactiveModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.result = &msg.result
 		m.state = stateCompleted
+		if m.componentDoneCh != nil {
+			ch := m.componentDoneCh
+			m.componentDoneCh = nil
+			cancelComponentResponse(ch)
+		}
 		m.activeComponent = nil
 		m.activeComponentType = ""
 		m.activeComponentMeta = programStatusMeta{}
-		m.componentDoneCh = nil
 		if m.screen.emu.IsAltScreen() {
 			m.ensureEmulatorGroundState()
 			m.writeScreen(outputMsg{data: []byte(leaveAltScreen)})
@@ -290,9 +294,7 @@ func (m *interactiveModel) handleKeyMsg(msg tea.KeyPressMsg) (tea.Model, tea.Cmd
 			if m.componentDoneCh != nil {
 				ch := m.componentDoneCh
 				m.componentDoneCh = nil
-				go func() {
-					ch <- ComponentResponse{Err: ErrCancelled}
-				}()
+				cancelComponentResponse(ch)
 			}
 			return m, tea.Quit
 		}
@@ -312,6 +314,10 @@ func (m *interactiveModel) handleKeyMsg(msg tea.KeyPressMsg) (tea.Model, tea.Cmd
 
 // handleTUIComponentRequest creates an embedded TUI component and switches to TUI state.
 func (m *interactiveModel) handleTUIComponentRequest(msg TUIComponentMsg) (tea.Model, tea.Cmd) {
+	if m.state == stateCompleted || m.quitting {
+		cancelComponentResponse(msg.ResponseCh)
+		return m, nil
+	}
 	if msg.Component == ComponentTypeWrite {
 		return m.handleStyledTextRequest(msg)
 	}
@@ -535,4 +541,19 @@ func (m *interactiveModel) handleWindowSize(msg tea.WindowSizeMsg) (tea.Model, t
 		_ = m.terminal.Resize(int(cols), int(rows)) //nolint:errcheck // Best-effort resize
 	}
 	return m, nil
+}
+
+func cancelComponentResponse(ch chan<- ComponentResponse) {
+	if ch == nil {
+		return
+	}
+	resp := ComponentResponse{Err: ErrCancelled}
+	select {
+	case ch <- resp:
+		return
+	default:
+	}
+	go func() {
+		ch <- resp
+	}()
 }

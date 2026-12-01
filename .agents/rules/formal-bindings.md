@@ -3,6 +3,8 @@ paths:
   - "pkg/invowkmod/**"
   - "pkg/invowkfile/**"
   - "pkg/fspath/**"
+  - "internal/acpclient/**"
+  - "internal/agentcmd/**"
   - "internal/app/deps/**"
   - "internal/app/modulecache/**"
   - "internal/app/moduleops/**"
@@ -13,6 +15,7 @@ paths:
   - "internal/provision/**"
   - "internal/runtime/**"
   - "internal/sshserver/**"
+  - "internal/tui/**"
   - "internal/tuiserver/**"
   - "internal/watch/**"
 ---

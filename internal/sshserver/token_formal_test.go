@@ -3,13 +3,17 @@
 package sshserver
 
 import (
+	"context"
+	"errors"
 	"fmt"
+	"net"
 	"testing"
 	"time"
 
 	gossh "golang.org/x/crypto/ssh"
 	"pgregory.net/rapid"
 
+	"github.com/invowk/invowk/internal/core/serverbase"
 	"github.com/invowk/invowk/internal/testutil"
 )
 
@@ -313,4 +317,104 @@ func closedSignal(client *gossh.Client) <-chan struct{} {
 		close(closed)
 	}()
 	return closed
+}
+
+// TestHostCallbackToken_LifecycleHandshakeBinding binds Server.publish,
+// Server.failStart, Server.teardown, serveGate.open, serveGate.wait,
+// Server.acceptConn, and Server.forgetConn to HostCallbackToken.tla.
+func TestHostCallbackToken_LifecycleHandshakeBinding(t *testing.T) {
+	t.Parallel()
+
+	t.Run("serveGate open and wait handle nil, open, and cancel", func(t *testing.T) {
+		t.Parallel()
+
+		var nilGate *serveGate
+		nilGate.open()
+		if !nilGate.wait(t.Context()) {
+			t.Fatal("nil serveGate.wait() returned false, want true")
+		}
+
+		canceledCtx, cancel := context.WithCancel(t.Context())
+		cancel()
+		gate := newServeGate()
+		if gate.wait(canceledCtx) {
+			t.Fatal("unopened serveGate.wait(canceled) returned true, want false")
+		}
+		gate.open()
+		gate.open() // idempotent
+		if !gate.wait(t.Context()) {
+			t.Fatal("opened serveGate.wait() returned false, want true")
+		}
+	})
+
+	t.Run("publish refuses tornDown server and failStart transitions to Failed", func(t *testing.T) {
+		t.Parallel()
+
+		srv, err := New(DefaultConfig())
+		if err != nil {
+			t.Fatalf("New() error = %v", err)
+		}
+		if err := srv.teardown(t.Context()); err != nil {
+			t.Fatalf("teardown() error = %v", err)
+		}
+		if srv.publish(nil, nil, newServeGate()) {
+			t.Fatal("publish() succeeded after teardown, want false")
+		}
+		cause := errors.New("start aborted")
+		if failErr := srv.failStart(t.Context(), cause); !errors.Is(failErr, cause) {
+			t.Fatalf("failStart() error = %v, want %v", failErr, cause)
+		}
+		if srv.State() != serverbase.StateFailed {
+			t.Fatalf("State() = %v, want Failed", srv.State())
+		}
+	})
+
+	t.Run("acceptConn refuses after teardown and forgetConn clears accepted and tokenConns", func(t *testing.T) {
+		t.Parallel()
+
+		srv, err := New(DefaultConfig())
+		if err != nil {
+			t.Fatalf("New() error = %v", err)
+		}
+		tok, err := srv.GenerateToken("exec-hs")
+		if err != nil {
+			t.Fatalf("GenerateToken() error = %v", err)
+		}
+		c1, c2 := net.Pipe()
+		defer func() {
+			_ = c1.Close()
+			_ = c2.Close()
+		}()
+		tc := &tokenConn{Conn: c1, server: srv}
+		if !srv.acceptConn(tc) {
+			t.Fatal("acceptConn() before Stop returned false, want true")
+		}
+		if _, ok := srv.admitConn(tok.Value, tc); !ok {
+			t.Fatal("admitConn() returned false before Close")
+		}
+		srv.forgetConn(tc)
+
+		srv.connMu.Lock()
+		_, stillAccepted := srv.accepted[tc]
+		srv.connMu.Unlock()
+		if stillAccepted {
+			t.Fatal("forgetConn() left connection in accepted set")
+		}
+		srv.tokenMu.RLock()
+		connsLen := len(srv.conns[tok.Value])
+		srv.tokenMu.RUnlock()
+		if connsLen != 0 {
+			t.Fatalf("forgetConn() left %d connections indexed under token", connsLen)
+		}
+
+		srv.closeAcceptedConns()
+		c3, c4 := net.Pipe()
+		defer func() {
+			_ = c3.Close()
+			_ = c4.Close()
+		}()
+		if srv.acceptConn(&tokenConn{Conn: c3, server: srv}) {
+			t.Fatal("acceptConn() after closeAcceptedConns returned true, want false")
+		}
+	})
 }

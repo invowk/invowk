@@ -24,11 +24,17 @@ E2 == CHOOSE e \in Execs \ {E1} : TRUE
 
 Proj == [e1_exec |-> exec[E1], e1_usable |-> token[E1] = "valid", e1_session |-> session[E1],
          e2_exec |-> exec[E2], e2_usable |-> token[E2] = "valid", e2_session |-> session[E2],
-         server |-> server]
+         server |-> server, tornDown |-> tornDown, acceptClosed |-> acceptClosed]
+
+PendingMicroStep ==
+    \/ (server /= "starting" /\ server' = "starting")
+    \/ (server /= "stopping" /\ server' = "stopping")
+    \/ stopPC' /= "idle"
+    \/ publishPC' /= "idle"
 
 TraceInit == Init /\ TraceStart(Proj)
 
-TraceNext == Next /\ TraceAdvanceOnChange(Proj, Proj')
+TraceNext == Next /\ TraceAdvanceAt(Proj' /= Proj /\ ~PendingMicroStep, Proj')
 
 TraceSpec == TraceInit /\ [][TraceNext]_<<vars, i>>
 =============================================================================
