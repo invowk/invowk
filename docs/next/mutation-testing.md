@@ -29,19 +29,19 @@ Reports are generated under `artifacts/mutation/<profile>/<module>/` and are ign
 - `resolved-targets.txt`
 - `excluded-packages.txt`
 - `not-covered-packages.txt`
-- `go-mutesting.log`
-- `go-mutesting-summary.json`, when emitted
-- `go-mutesting-agentic.json`, when escaped mutants are emitted
+- `mutago.log`
+- `mutago-summary.json`, when emitted
+- `mutago-agentic.json`, when escaped mutants are emitted
 
 Committed baselines live under `tools/mutation/baselines/`. The first accepted-survivor pass was generated from completed advisory full scans, then immediately tightened with focused tests for high-value survivors. The current committed baselines accept 2 root-module survivor rows covering 2 stable mutant IDs and 0 `tools/goplint` survivor rows covering 0 stable mutant IDs. Treat baseline updates as explicit review events: kill high-value survivors with focused tests first, then run `make mutation-baseline-update MUTATION_MODULE=<module>` or regenerate from a reviewed full report to remove killed historical survivors and accept the remaining current set.
 
 ## Operating Model
 
-The wrapper verifies the pinned `go-mutesting` version before running. The tool (`github.com/jonbaldie/go-mutesting/v2`) is pinned in the root `go.mod` tool directive and mirrored in `scripts/mutation.sh`; see `.agents/rules/version-pinning.md` for the current version. Upgrade it only through the version-pinning workflow.
+The wrapper verifies the pinned `mutago` version before running. The tool (`github.com/quality-gates/mutago/v2`) is pinned in the root `go.mod` tool directive and mirrored in `scripts/mutation.sh`; see `.agents/rules/version-pinning.md` for the current version. Upgrade it only through the version-pinning workflow.
 
 Current terminal labels are `KILLED` for mutants caught by tests and `ESCAPED`
-for mutants that survived. Use `go-mutesting-summary.json`,
-`go-mutesting-agentic.json`, and stable mutant IDs as the source of truth for
+for mutants that survived. Use `mutago-summary.json`,
+`mutago-agentic.json`, and stable mutant IDs as the source of truth for
 automation. Historical triage notes produced with `go-mutesting v2.7.0` may
 refer to the older inverted `PASS`/`FAIL` terminal labels; keep those
 interpretations scoped to that historical tool version.

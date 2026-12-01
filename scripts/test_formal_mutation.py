@@ -421,8 +421,8 @@ class RerunAndReportTests(unittest.TestCase):
     def write_group(self, n: int, stats: dict, escaped: list[dict], baseline: list[dict]) -> None:
         group = self.dir / f"group-{n}"
         group.mkdir()
-        (group / "go-mutesting-summary.json").write_text(json.dumps(stats))
-        (group / "go-mutesting-agentic.json").write_text(json.dumps({"mutants": escaped}))
+        (group / "mutago-summary.json").write_text(json.dumps(stats))
+        (group / "mutago-agentic.json").write_text(json.dumps({"mutants": escaped}))
         mutant = {"mutator": {"originalFilePath": f"f{n}.go"}}
         (group / "report.json").write_text(json.dumps({"killed": [mutant] * stats["killedCount"], "escaped": [mutant] * stats["escapedCount"]}))
         (group / "baseline.json").write_text(json.dumps({"version": 1, "mutants": baseline or None}))
@@ -434,7 +434,7 @@ class RerunAndReportTests(unittest.TestCase):
         stats = fm.merge_reports(self.dir, "formal-mutation: timeout-kill file=f0.go function=F\n")
         self.assertEqual((self.dir / "run-metadata.txt").read_text(), "timeout_kills[f0.go]=1\n")
         self.assertEqual((stats["totalMutantsCount"], stats["killedCount"], stats["msi"]), (6, 4, 83.33))
-        self.assertEqual(json.loads((self.dir / "go-mutesting-agentic.json").read_text())["mutants"], [{"id": "e1"}])
+        self.assertEqual(json.loads((self.dir / "mutago-agentic.json").read_text())["mutants"], [{"id": "e1"}])
         self.assertEqual(
             (self.dir / "per-file.tsv").read_text(),
             "file\tkilled\tescaped\tskipped\terrored\ttimeout-kill\nf0.go\t3\t1\t0\t0\t1\nf1.go\t1\t0\t0\t0\t0\n",
@@ -450,7 +450,7 @@ class RerunAndReportTests(unittest.TestCase):
                          {"version": 1, "digest": "d2", "mutants": [{"id": "e1", "file": "f0.go", "mutator": "m", "line": 9}]})
 
     def test_merge_baselines_keeps_one_entry_per_id(self) -> None:
-        # go-mutesting writes both same-diff mutants; the merged baseline keeps the first.
+        # mutago writes both same-diff mutants; the merged baseline keeps the first.
         self.write_group(0, {"killedCount": 0, "escapedCount": 2}, [], [
             {"id": "e1", "file": "f0.go", "mutator": "m", "line": 12},
             {"id": "e1", "file": "f0.go", "mutator": "m", "line": 9},
@@ -799,7 +799,7 @@ class AnchorTests(Fixture):
         return failures, [line for line in report if line.startswith("stale survivor ")]
 
     def test_mutant_id_matches_go_mutesting(self) -> None:
-        # go-mutesting v2.10.46 MutantIDAt (occurrence=0 keeps MutantID compatibility).
+        # mutago v2.10.45 MutantIDAt (occurrence=0 keeps MutantID compatibility).
         removed, added = "\tif cmdInfo.ModuleID != nil {\n", "\tif cmdInfo.ModuleID == nil {\n"
         occ0 = fm.mutant_id("internal/app/deps/deps.go", "conditional/negated", removed, added)
         self.assertEqual(occ0, "e9702c74714610e1edb5145d5f921fa7")
@@ -842,7 +842,7 @@ class AnchorTests(Fixture):
         self.assertEqual(self.check([good]), ([], []))
 
     def test_reindented_line_fails(self) -> None:
-        # go-mutesting hashes the indentation: a re-indented line is a new mutant.
+        # mutago hashes the indentation: a re-indented line is a new mutant.
         good = self.entry("\tif x > 0 {\n", "\tif x <= 0 {\n")
         self.write(ANCHORED.replace("\tif x", "\t\tif x"))
         self.assertIn("mutated code gone", self.check([good])[0][0])
@@ -1519,7 +1519,7 @@ class RefreshTests(Fixture):
             status = report.pop("status", "escaped")
             lists[status].append(report)
         (self.run_dir / "report.json").write_text(json.dumps(lists))
-        (self.run_dir / "go-mutesting-agentic.json").write_text(json.dumps({"mutants": [
+        (self.run_dir / "mutago-agentic.json").write_text(json.dumps({"mutants": [
             {"id": NEW.id, "description": "Changes: `return x` → `return 0`"}]}))
         return plan
 
@@ -1564,7 +1564,7 @@ class RefreshTests(Fixture):
         self.assertEqual(fm.diff_anchor(after_blank), ("", "\t\tbreak\n", "\tif x > 0 {"))
         only_blank = "--- Original\n+++ New\n@@ -1,2 +1,3 @@\n \n+\t\tbreak\n \t}\n"
         self.assertEqual(fm.diff_anchor(only_blank), ("", "\t\tbreak\n", ""))
-        # go-mutesting v2.10.46's MutantIDAt (occurrence=0) of a real formal-bindings survivor.
+        # mutago v2.10.45's MutantIDAt (occurrence=0) of a real formal-bindings survivor.
         real = ("--- Original\n+++ New\n@@ -262,3 +262,3 @@\n \tmoduleID := x\n"
                 "-\tif cmdInfo.ModuleID != nil {\n+\tif cmdInfo.ModuleID == nil {\n \t\treturn\n")
         removed, added, _context = fm.diff_anchor(real)
@@ -2140,8 +2140,8 @@ class RefreshTests(Fixture):
         shard_dir.mkdir(parents=True)
         (run_dir / fm.PLAN_FILE).write_text(json.dumps(plan))
         (shard_dir / ".worker-root").write_text(worker_root + "\n")
-        (shard_dir / "go-mutesting-summary.json").write_text(json.dumps({"killedCount": 1, "escapedCount": 1}))
-        (shard_dir / "go-mutesting-agentic.json").write_text(json.dumps({"mutants": [{"id": NEW.id}]}))
+        (shard_dir / "mutago-summary.json").write_text(json.dumps({"killedCount": 1, "escapedCount": 1}))
+        (shard_dir / "mutago-agentic.json").write_text(json.dumps({"mutants": [{"id": NEW.id}]}))
         (shard_dir / "report.json").write_text(json.dumps({"escaped": [NEW.report(prefix=worker_root + "/")]}))
         stats = fm.merge_reports(run_dir, "")
         self.assertEqual(stats["totalMutantsCount"], 2)
@@ -2182,7 +2182,7 @@ class RefreshTests(Fixture):
             st = r.pop("status", "escaped")
             lists[st].append(r)
         (scoped_dir / "report.json").write_text(json.dumps(lists))
-        (scoped_dir / "go-mutesting-agentic.json").write_text(json.dumps({"mutants": [
+        (scoped_dir / "mutago-agentic.json").write_text(json.dumps({"mutants": [
             {"id": NEW.id, "description": "Changes: `return x` → `return 0`"}]}))
 
         lines = fm.refresh(scoped_dir, ["Evaluate"], False, self.models, root=self.root, paths=self.paths,
@@ -2225,7 +2225,7 @@ class RefreshTests(Fixture):
         (rem_dir / "run-metadata.txt").write_text(
             f"profile=full\ninputs_digest={plan_digest}\nscope_mode=scoped\n")
         (rem_dir / "report.json").write_text(json.dumps({s: [] for s in fm.RERUN_STATUSES}))
-        (rem_dir / "go-mutesting-agentic.json").write_text(json.dumps({"mutants": []}))
+        (rem_dir / "mutago-agentic.json").write_text(json.dumps({"mutants": []}))
         rem_lines = fm.refresh(rem_dir, ["a/a.go:OldHelper"], False, self.models, root=self.root, paths=self.paths,
                                build=self.build)
         self.assertIn(f"removed {deleted_spec.id} OldHelper conditional/negated :24 (not generated; the function is gone)",

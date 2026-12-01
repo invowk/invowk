@@ -52,7 +52,7 @@ updates:
           # second pin or procedure.
           - "github.com/invowk/goplint"
           - "github.com/golangci/golangci-lint/v2"
-          - "github.com/jonbaldie/go-mutesting/v2"
+          - "github.com/quality-gates/mutago/v2"
           - "cuelang.org/go"
           - "golang.org/x/tools"
           - "github.com/invowk/golua"

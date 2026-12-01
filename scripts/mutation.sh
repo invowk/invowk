@@ -7,9 +7,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 GO_CMD="${GO_CMD:-go}"
-GO_MUTESTING_TOOL="go-mutesting"
-GO_MUTESTING_MODULE="github.com/jonbaldie/go-mutesting/v2"
-GO_MUTESTING_VERSION="v2.10.46"
+MUTATION_TOOL="mutago"
+MUTATION_MODULE="github.com/quality-gates/mutago/v2"
+MUTATION_VERSION="v2.10.45"
 readonly MUTATION_RAPID_SEED=20260924
 readonly MUTATION_RAPID_SHRINKTIME=2s
 DEFAULT_REPORT_DIR="artifacts/mutation"
@@ -23,7 +23,7 @@ FORMAL_PLAN_FILE="formal-plan.json"
 # reads the plan.
 PYTHON="${PYTHON:-python3}"
 
-GO_MUTESTING_BIN=""
+MUTATION_BIN=""
 MUTATION_RESTORE_MODULES=()
 MUTATION_CLEANUP_DIR=""
 MUTATION_FORMAL_WORKERS=()
@@ -570,25 +570,25 @@ interrupted_status() {
 	[[ "$status" =~ ^[0-9]+$ ]] && ((status >= 128))
 }
 
-go_mutesting_binary() {
-	(cd "$REPO_ROOT" && "$GO_CMD" tool -n "$GO_MUTESTING_TOOL")
+mutation_binary() {
+	(cd "$REPO_ROOT" && "$GO_CMD" tool -n "$MUTATION_TOOL")
 }
 
-verify_go_mutesting_version() {
+verify_mutation_version() {
 	local binary
 	local resolved_version
 
-	binary="$(go_mutesting_binary)" || die "failed to resolve $GO_MUTESTING_TOOL from the root go.mod tool directive"
-	[[ -x "$binary" ]] || die "resolved $GO_MUTESTING_TOOL is not executable: $binary"
+	binary="$(mutation_binary)" || die "failed to resolve $MUTATION_TOOL from the root go.mod tool directive"
+	[[ -x "$binary" ]] || die "resolved $MUTATION_TOOL is not executable: $binary"
 
-	resolved_version="$("$GO_CMD" version -m "$binary" | awk -v module="$GO_MUTESTING_MODULE" '$1 == "mod" && $2 == module {print $3; found=1} END {if (!found) exit 1}')" ||
+	resolved_version="$("$GO_CMD" version -m "$binary" | awk -v module="$MUTATION_MODULE" '$1 == "mod" && $2 == module {print $3; found=1} END {if (!found) exit 1}')" ||
 		die "failed to read embedded module version from $binary"
 
-	if [[ "$resolved_version" != "$GO_MUTESTING_VERSION" ]]; then
-		die "expected $GO_MUTESTING_MODULE $GO_MUTESTING_VERSION, got $resolved_version"
+	if [[ "$resolved_version" != "$MUTATION_VERSION" ]]; then
+		die "expected $MUTATION_MODULE $MUTATION_VERSION, got $resolved_version"
 	fi
 
-	GO_MUTESTING_BIN="$binary"
+	MUTATION_BIN="$binary"
 }
 
 # Property-based tests (pgregory.net/rapid) must decide each mutant the same way
@@ -624,7 +624,7 @@ common_mutation_args() {
 		"--no-diffs"
 }
 
-build_go_mutesting_args() {
+build_mutago_args() {
 	local profile="$1"
 	local module="$2"
 	local mode="${3:-advisory}"
@@ -670,10 +670,10 @@ remove_stale_tool_reports() {
 
 	for report in \
 		report.json \
-		go-mutesting-summary.json \
-		go-mutesting-agentic.json \
-		go-mutesting-gitlab.json \
-		go-mutesting-report.html; do
+		mutago-summary.json \
+		mutago-agentic.json \
+		mutago-gitlab.json \
+		mutago-report.html; do
 		rm -f "$workdir/$report"
 	done
 }
@@ -685,10 +685,10 @@ collect_tool_reports() {
 
 	for report in \
 		report.json \
-		go-mutesting-summary.json \
-		go-mutesting-agentic.json \
-		go-mutesting-gitlab.json \
-		go-mutesting-report.html; do
+		mutago-summary.json \
+		mutago-agentic.json \
+		mutago-gitlab.json \
+		mutago-report.html; do
 		if [[ -f "$workdir/$report" ]]; then
 			mv -f "$workdir/$report" "$report_dir/$report"
 		fi
@@ -715,8 +715,8 @@ write_run_metadata() {
 		printf 'target_set=%s\n' "$target_set"
 		printf 'mode=%s\n' "$mode"
 		printf 'base_ref=%s\n' "$base_ref"
-		printf 'tool_module=%s\n' "$GO_MUTESTING_MODULE"
-		printf 'tool_version=%s\n' "$GO_MUTESTING_VERSION"
+		printf 'tool_module=%s\n' "$MUTATION_MODULE"
+		printf 'tool_version=%s\n' "$MUTATION_VERSION"
 		printf 'target_count=%s\n' "$target_count"
 		printf 'baseline=%s\n' "$(baseline_path "$module" "$target_set")"
 	} >"$report_dir/run-metadata.txt"
@@ -726,7 +726,7 @@ append_step_summary() {
 	local profile="$1"
 	local module="$2"
 	local report_dir="$3"
-	local summary_file="$report_dir/go-mutesting-summary.json"
+	local summary_file="$report_dir/mutago-summary.json"
 
 	[[ -n "${GITHUB_STEP_SUMMARY:-}" ]] || return 0
 
@@ -763,7 +763,7 @@ run_module_profile() {
 	mkdir -p "$report_dir"
 
 	mapfile -t targets < <(resolve_targets "$module" "$report_dir")
-	mapfile -t args < <(build_go_mutesting_args "$profile" "$module" "$mode" "$base_ref" "$mutant_id")
+	mapfile -t args < <(build_mutago_args "$profile" "$module" "$mode" "$base_ref" "$mutant_id")
 	write_run_metadata "$profile" "$module" "$mode" "$base_ref" "$report_dir"
 	remove_stale_tool_reports "$workdir"
 
@@ -777,8 +777,8 @@ run_module_profile() {
 	set +e
 	(
 		export_rapid_determinism_env
-		cd "$workdir" && "$GO_MUTESTING_BIN" "${args[@]}" "${targets[@]}"
-	) 2>&1 | tee "$report_dir/go-mutesting.log"
+		cd "$workdir" && "$MUTATION_BIN" "${args[@]}" "${targets[@]}"
+	) 2>&1 | tee "$report_dir/mutago.log"
 	status=${PIPESTATUS[0]}
 	set -e
 
@@ -862,7 +862,7 @@ create_formal_workers() {
 	done
 }
 
-# Clean-code pre-flight: go-mutesting ignores --noop together with --exec, so
+# Clean-code pre-flight: mutago ignores --noop together with --exec, so
 # every target file's killer tests (or only FILE... when given) run once on
 # unmutated code first. Each run
 # must pass with every killer reported as passed (not skipped); the measured
@@ -959,7 +959,7 @@ build_formal_mutation_args() {
 	local config
 	local -a args=()
 
-	[[ "$FORMAL_EXEC_SCRIPT" != *[[:space:]]* ]] || die "go-mutesting splits --exec on whitespace: $FORMAL_EXEC_SCRIPT"
+	[[ "$FORMAL_EXEC_SCRIPT" != *[[:space:]]* ]] || die "mutago splits --exec on whitespace: $FORMAL_EXEC_SCRIPT"
 	baseline="$(baseline_path root "$TARGET_SET_FORMAL")"
 	if [[ "$profile" == "dry-run" ]]; then
 		printf '%s\n' "--match=$match" "--baseline=$baseline" "--dry-run"
@@ -1023,7 +1023,7 @@ run_formal_group() {
 	(
 		export_rapid_determinism_env
 		export MUTATION_FORMAL_PLAN="$plan"
-		cd -P "$workdir" && MUTATION_FORMAL_WORKDIR="$PWD" "$GO_MUTESTING_BIN" "${args[@]}" "$@"
+		cd -P "$workdir" && MUTATION_FORMAL_WORKDIR="$PWD" "$MUTATION_BIN" "${args[@]}" "$@"
 	) 2>&1 | tee -a "$log"
 	status=${PIPESTATUS[0]}
 	set -e
@@ -1074,7 +1074,7 @@ run_formal_shards() {
 			shard_dir="$report_dir/$sid"
 			mapfile -t args < <(build_formal_mutation_args "$profile" "$mode" "" "${shard_matches[$i]}" "$exec_timeout" "$shard_dir/baseline.json")
 			shard_status=0
-			run_formal_group "$shard_dir" "$report_dir/go-mutesting.log" "$plan" "${args[@]}" -- "${shard_files[$i]}" || shard_status=$?
+			run_formal_group "$shard_dir" "$report_dir/mutago.log" "$plan" "${args[@]}" -- "${shard_files[$i]}" || shard_status=$?
 			printf 'shard_status[%s]=%s\n' "$sid" "$shard_status" >>"$report_dir/run-metadata.txt"
 			if ((shard_status != 0)) && { ((status == 0)) || ((status == QUALITY_GATE_EXIT_CODE)); }; then
 				status="$shard_status"
@@ -1095,10 +1095,10 @@ run_formal_shards() {
 				sid="${shard_ids[$i]}"
 				shard_dir="$report_dir/$sid"
 				mkdir -p "$shard_dir"
-				: >"$shard_dir/go-mutesting.log"
+				: >"$shard_dir/mutago.log"
 				mapfile -t args < <(build_formal_mutation_args "$profile" "$mode" "" "${shard_matches[$i]}" "$exec_timeout" "$shard_dir/baseline.json")
 				shard_status=0
-				MUTATION_FORMAL_WORKDIR="$worker_workdir" run_formal_group "$shard_dir" "$shard_dir/go-mutesting.log" "$plan" "${args[@]}" -- "${shard_files[$i]}" >/dev/null || shard_status=$?
+				MUTATION_FORMAL_WORKDIR="$worker_workdir" run_formal_group "$shard_dir" "$shard_dir/mutago.log" "$plan" "${args[@]}" -- "${shard_files[$i]}" >/dev/null || shard_status=$?
 				printf '%s\n' "$shard_status" >"$shard_dir/.status"
 				interrupted_status "$shard_status" && exit "$shard_status"
 			done
@@ -1114,8 +1114,8 @@ run_formal_shards() {
 	for ((i = 0; i < ${#shard_ids[@]}; i++)); do
 		sid="${shard_ids[$i]}"
 		shard_dir="$report_dir/$sid"
-		if [[ -f "$shard_dir/go-mutesting.log" ]]; then
-			cat "$shard_dir/go-mutesting.log" | tee -a "$report_dir/go-mutesting.log"
+		if [[ -f "$shard_dir/mutago.log" ]]; then
+			cat "$shard_dir/mutago.log" | tee -a "$report_dir/mutago.log"
 		fi
 		shard_status="$(cat "$shard_dir/.status" 2>/dev/null || printf '1')"
 		printf 'shard_status[%s]=%s\n' "$sid" "$shard_status" >>"$report_dir/run-metadata.txt"
@@ -1181,7 +1181,7 @@ run_formal_rerun() {
 
 	mapfile -t scope < <(formal_mutation rerun-scope --plan "$plan" \
 		--hint "$(baseline_path root "$TARGET_SET_FORMAL")" \
-		--hint "$(repo_path "$report_root")/full/$TARGET_SET_FORMAL/go-mutesting-agentic.json" "${ids[@]}")
+		--hint "$(repo_path "$report_root")/full/$TARGET_SET_FORMAL/mutago-agentic.json" "${ids[@]}")
 	((${#scope[@]} == ${#ids[@]})) || die "could not scope the rerun ids"
 	printf '%s\n' "${scope[@]}" >"$report_dir/rerun-scope.tsv"
 	if ! grep -q $'\t-\t' "$report_dir/rerun-scope.tsv"; then
@@ -1209,7 +1209,7 @@ run_formal_rerun() {
 						groups=("$group")
 					fi
 					mkdir -p "$report_dir/$mutant"
-					: >"$report_dir/$mutant/go-mutesting.log"
+					: >"$report_dir/$mutant/mutago.log"
 					for group in "${groups[@]}"; do
 						match="$(formal_mutation show --plan "$plan" --group "$group" match)"
 						if [[ "$file" == "-" ]]; then
@@ -1219,7 +1219,7 @@ run_formal_rerun() {
 						fi
 						mapfile -t args < <(build_formal_mutation_args rerun "$mode" "$mutant" "$match" "$exec_timeout" "")
 						id_status=0
-						MUTATION_FORMAL_WORKDIR="$worker_workdir" run_formal_group "$report_dir/$mutant/group-$group" "$report_dir/$mutant/go-mutesting.log" "$plan" \
+						MUTATION_FORMAL_WORKDIR="$worker_workdir" run_formal_group "$report_dir/$mutant/group-$group" "$report_dir/$mutant/mutago.log" "$plan" \
 							"${args[@]}" -- "${files[@]}" >/dev/null || id_status=$?
 						printf '%s\n' "$id_status" >"$report_dir/$mutant/.status"
 						interrupted_status "$id_status" && exit "$id_status"
@@ -1243,11 +1243,11 @@ run_formal_rerun() {
 			return "$rerun_interrupted"
 		fi
 		while IFS=$'\t' read -r mutant group file; do
-			if [[ -f "$report_dir/$mutant/go-mutesting.log" ]]; then
-				cat "$report_dir/$mutant/go-mutesting.log"
+			if [[ -f "$report_dir/$mutant/mutago.log" ]]; then
+				cat "$report_dir/$mutant/mutago.log"
 			fi
 			if formal_mutation merge-reports --report-dir "$report_dir/$mutant" >/dev/null &&
-				formal_mutation rerun-record --plan "$plan" --summary "$report_dir/$mutant/go-mutesting-summary.json" --id "$mutant"; then
+				formal_mutation rerun-record --plan "$plan" --summary "$report_dir/$mutant/mutago-summary.json" --id "$mutant"; then
 				:
 			else
 				status=1
@@ -1269,12 +1269,12 @@ run_formal_rerun() {
 				fi
 				mapfile -t args < <(build_formal_mutation_args rerun "$mode" "$mutant" "$match" "$exec_timeout" "")
 				id_status=0
-				run_formal_group "$report_dir/$mutant/group-$group" "$report_dir/$mutant/go-mutesting.log" "$plan" \
+				run_formal_group "$report_dir/$mutant/group-$group" "$report_dir/$mutant/mutago.log" "$plan" \
 					"${args[@]}" -- "${files[@]}" || id_status=$?
 				interrupted_status "$id_status" && return "$id_status"
 			done
 			if formal_mutation merge-reports --report-dir "$report_dir/$mutant" >/dev/null &&
-				formal_mutation rerun-record --plan "$plan" --summary "$report_dir/$mutant/go-mutesting-summary.json" --id "$mutant"; then
+				formal_mutation rerun-record --plan "$plan" --summary "$report_dir/$mutant/mutago-summary.json" --id "$mutant"; then
 				:
 			else
 				status=1
@@ -1345,7 +1345,7 @@ run_formal_profile() {
 		fi
 		printf 'Running mutation profile %s for %s (scoped: %s file(s), jobs=%s)\n' \
 			"$profile" "$TARGET_SET_FORMAL" "${#scoped_files[@]}" "$jobs"
-		: >"$report_dir/go-mutesting.log"
+		: >"$report_dir/mutago.log"
 		run_formal_shards "$profile" "$mode" "$report_dir" "$plan" "$exec_timeout" "$jobs" "${shard_rows[@]}" || status=$?
 	elif ((jobs > 1)) && [[ "$profile" != "dry-run" ]]; then
 		printf 'scope_mode=full\n' >>"$report_dir/run-metadata.txt"
@@ -1360,7 +1360,7 @@ run_formal_profile() {
 		printf 'shard_count=%s\n' "${#shard_rows[@]}" >>"$report_dir/run-metadata.txt"
 		printf 'Running mutation profile %s for %s (%s files in %s shard(s), jobs=%s)\n' \
 			"$profile" "$TARGET_SET_FORMAL" "${#targets[@]}" "${#shard_rows[@]}" "$jobs"
-		: >"$report_dir/go-mutesting.log"
+		: >"$report_dir/mutago.log"
 		run_formal_shards "$profile" "$mode" "$report_dir" "$plan" "$exec_timeout" "$jobs" "${shard_rows[@]}" || status=$?
 	else
 		if [[ "$profile" != "dry-run" ]]; then
@@ -1376,14 +1376,14 @@ run_formal_profile() {
 		groups="$(formal_mutation show --plan "$plan" group-count)"
 		printf 'Running mutation profile %s for %s (%s files in %s match group(s))\n' \
 			"$profile" "$TARGET_SET_FORMAL" "${#targets[@]}" "$groups"
-		: >"$report_dir/go-mutesting.log"
+		: >"$report_dir/mutago.log"
 		for ((group = 0; group < groups; group++)); do
 			group_dir="$report_dir/group-$group"
 			match="$(formal_mutation show --plan "$plan" --group "$group" match)"
 			mapfile -t files < <(formal_mutation show --plan "$plan" --group "$group" files)
 			mapfile -t args < <(build_formal_mutation_args "$profile" "$mode" "" "$match" "$exec_timeout" "$group_dir/baseline.json")
 			group_status=0
-			run_formal_group "$group_dir" "$report_dir/go-mutesting.log" "$plan" "${args[@]}" -- "${files[@]}" || group_status=$?
+			run_formal_group "$group_dir" "$report_dir/mutago.log" "$plan" "${args[@]}" -- "${files[@]}" || group_status=$?
 			# formal_mutation.py refresh refuses a run with a group that has no
 			# status line or a failing one (mutation-partial-refresh design D2).
 			printf 'group_status[%s]=%s\n' "$group" "$group_status" >>"$report_dir/run-metadata.txt"
@@ -1398,7 +1398,7 @@ run_formal_profile() {
 	if [[ "$profile" != "dry-run" ]]; then
 		restore_tracked_mutation_paths root
 		remove_new_untracked_paths root
-		# go-mutesting writes no reports with --update-baseline. merge-reports
+		# mutago writes no reports with --update-baseline. merge-reports
 		# also appends the per-file timeout-kill counts to run-metadata.txt.
 		if [[ "$profile" != "baseline-update" ]]; then
 			formal_mutation merge-reports --report-dir "$report_dir" || status=1
@@ -1586,7 +1586,7 @@ main() {
 		warn "baseline-update intentionally rewrites accepted-survivor baseline files"
 	fi
 
-	verify_go_mutesting_version
+	verify_mutation_version
 	trap cleanup_mutation_paths EXIT
 	trap 'on_mutation_signal INT' INT
 	trap 'on_mutation_signal TERM' TERM

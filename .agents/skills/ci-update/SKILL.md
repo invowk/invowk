@@ -36,7 +36,7 @@ closed allowlist.
 | Component | Files or constraints |
 |-----------|----------------------|
 | `golangci-lint` | Root `go.mod`, `scripts/golangci-lint.sh`, normalized workflow/hook targets, `.agents/rules/version-pinning.md` |
-| `go-mutesting` | Root `go.mod` tool pin, `scripts/mutation.sh`, `.agents/rules/version-pinning.md`, `mutant_id` in `scripts/formal_mutation.py` (copies `internal/baseline` `MutantID`) |
+| `mutago` | Root `go.mod` tool pin, `scripts/mutation.sh`, `.agents/rules/version-pinning.md`, `mutant_id` in `scripts/formal_mutation.py` (copies `internal/baseline` `MutantIDAt`) |
 | `govulncheck` | `.github/workflows/ci.yml` install pin, `.agents/rules/version-pinning.md` |
 | Bencher | Action tag and CLI `version:` input in every workflow using `bencherdev/bencher`, `.agents/rules/version-pinning.md` |
 | `gotestsum` | `.github/workflows/ci.yml`, `.github/workflows/release.yml` |
@@ -45,7 +45,7 @@ closed allowlist.
 | Cosign | Installer action major and `cosign-release` input compatibility in CI and release workflows |
 | UPX | Every inline `UPX_VERSION` installation |
 | D2 | `--version` input of the install script in `.github/workflows/validate-diagrams.yml`, `.agents/rules/version-pinning.md` |
-| Go toolchain | Root `go.mod` `go` directive plus everything listed under version-pinning "Go Toolchain" (`build/bencher/Dockerfile` `golang:` image with `GOTOOLCHAIN=local`, `default.pgo`, `golang.org/x/tools`, golangci-lint, go-mutesting, goplint) |
+| Go toolchain | Root `go.mod` `go` directive plus everything listed under version-pinning "Go Toolchain" (`build/bencher/Dockerfile` `golang:` image with `GOTOOLCHAIN=local`, `default.pgo`, `golang.org/x/tools`, golangci-lint, mutago, goplint) |
 | MCP servers | `.mcp.json` `args` pins, `.agents/rules/version-pinning.md` "MCP Servers" |
 | GitHub Actions | Every repeated `uses:` target found by inventory |
 | Documented pins | `.agents/rules/version-pinning.md` |
@@ -192,7 +192,7 @@ The Dependabot merge gate (`scripts/dependabot-gate.py`,
 `.agents/rules/ci-workflows.md`) never merges a sync-pair dependency: its
 `DENY_GOMOD` and `DENY_NPM` tables and the `exclude-patterns` in
 `.github/dependabot.yml` name the Go modules of the table above
-(golangci-lint, go-mutesting, and goplint and `golang.org/x/tools` from its Go
+(golangci-lint, mutago, and goplint and `golang.org/x/tools` from its Go
 toolchain row) and the dependencies that `.agents/rules/version-pinning.md`
 ties to a manual procedure and the table does not list: `cuelang.org/go`,
 `github.com/invowk/golua` and the six core Docusaurus packages. Each entry

@@ -39,7 +39,7 @@ build configuration. The exceptions below are deliberate. User-facing install in
 - Add or upgrade with `go get -tool <module>/cmd/<tool>@vX.Y.Z` from the root module; remove with `go get -tool <module>/cmd/<tool>@none`.
 - Verify with `go version -m "$(go tool -n <tool>)"` when the tool has no reliable `--version` flag.
 - **Current pinned versions:**
-  - `go-mutesting`: `v2.10.46` (`github.com/jonbaldie/go-mutesting/v2/cmd/go-mutesting`, also pinned and verified by `scripts/mutation.sh`; update both together, and re-check that `mutant_id` in `scripts/formal_mutation.py` still matches its `internal/baseline` `MutantIDAt`, or `triage --check` fails on every anchored survivor)
+  - `mutago`: `v2.10.45` (`github.com/quality-gates/mutago/v2/cmd/mutago`, also pinned and verified by `scripts/mutation.sh`; update both together, and re-check that `mutant_id` in `scripts/formal_mutation.py` still matches its `internal/baseline` `MutantIDAt`, or `triage --check` fails on every anchored survivor)
   - `golangci-lint`: `v2.15.0` (`github.com/golangci/golangci-lint/v2/cmd/golangci-lint`, resolved and verified by `scripts/golangci-lint.sh`)
   - `goplint`: `v0.4.0` (`github.com/invowk/goplint` plus its `cmd/repository-audit` and `cmd/benchmark-policy` commands, built and version-verified by `scripts/goplint.sh`; Dependabot bumps the pin through the root `gomod` ecosystem)
 
@@ -48,7 +48,7 @@ build configuration. The exceptions below are deliberate. User-facing install in
 - On a Go minor-version bump, ALL of these must move together:
   - `build/bencher/Dockerfile` base image (`GOTOOLCHAIN=local` — hard-fails if lagging)
   - `default.pgo` (regenerate)
-  - `golang.org/x/tools`, golangci-lint, go-mutesting, and the goplint pin (releases built for the new Go version)
+  - `golang.org/x/tools`, golangci-lint, mutago, and the goplint pin (releases built for the new Go version)
   - language-image examples such as `golang:1.N` in docs and tests
 - Check that the `github.com/invowk/golua` fork builds on the new Go version before bumping.
 

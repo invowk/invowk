@@ -172,7 +172,6 @@ require (
 	github.com/jessevdk/go-flags v1.6.1 // indirect
 	github.com/jgautheron/goconst v1.11.0 // indirect
 	github.com/jjti/go-spancheck v0.6.5 // indirect
-	github.com/jonbaldie/go-mutesting/v2 v2.10.46 // indirect
 	github.com/julz/importas v0.2.0 // indirect
 	github.com/karamaru-alpha/copyloopvar v1.2.2 // indirect
 	github.com/kevinburke/ssh_config v1.6.0 // indirect
@@ -229,6 +228,7 @@ require (
 	github.com/prometheus/common v0.32.1 // indirect
 	github.com/prometheus/procfs v0.7.3 // indirect
 	github.com/protocolbuffers/txtpbfmt v0.0.0-20261013103202-7c8a61a7a736 // indirect
+	github.com/quality-gates/mutago/v2 v2.10.45 // indirect
 	github.com/quasilyte/go-ruleguard v0.4.5 // indirect
 	github.com/quasilyte/go-ruleguard/dsl v0.3.23 // indirect
 	github.com/quasilyte/gogrep v0.5.0 // indirect
@@ -315,5 +315,5 @@ tool (
 	github.com/invowk/goplint
 	github.com/invowk/goplint/cmd/benchmark-policy
 	github.com/invowk/goplint/cmd/repository-audit
-	github.com/jonbaldie/go-mutesting/v2/cmd/go-mutesting
+	github.com/quality-gates/mutago/v2/cmd/mutago
 )

@@ -148,7 +148,7 @@ Use `make tidy` for the root module. Run `make test` after upgrading.
 
 Do not upgrade these with a bare `go get`:
 
-- Go tool dependencies (golangci-lint, go-mutesting, goplint): use
+- Go tool dependencies (golangci-lint, mutago, goplint): use
   `go get -tool <module>/cmd/<tool>@vX.Y.Z` and update the wrapper scripts and
   pins together (`.agents/rules/version-pinning.md` "Go Tool Dependencies"; the
   ci-update skill's "Required Sync Pairs").
