@@ -6,6 +6,8 @@ import (
 	"errors"
 	"strings"
 	"testing"
+
+	"github.com/charmbracelet/x/ansi"
 )
 
 func TestFormat_Markdown(t *testing.T) {
@@ -23,7 +25,7 @@ func TestFormat_Markdown(t *testing.T) {
 	}
 
 	// The result should contain the header text (rendering may add ANSI codes)
-	if !strings.Contains(result, "Hello World") {
+	if !strings.Contains(ansi.Strip(result), "Hello World") {
 		t.Errorf("expected result to contain 'Hello World', got %q", result)
 	}
 }
@@ -314,7 +316,7 @@ func TestFormatCode_EmptyLanguage(t *testing.T) {
 	}
 
 	// Should still work with empty language
-	if !strings.Contains(result, "some code") {
+	if !strings.Contains(ansi.Strip(result), "some code") {
 		t.Errorf("expected result to contain 'some code', got %q", result)
 	}
 }
@@ -441,5 +443,81 @@ func TestFormat_InvalidType(t *testing.T) {
 	}
 	if !errors.Is(err, ErrInvalidFormatType) {
 		t.Errorf("error should wrap ErrInvalidFormatType, got: %v", err)
+	}
+}
+
+func TestFormat_GlamourThemes(t *testing.T) {
+	t.Parallel()
+
+	content := "# Heading\n\nSome **bold** text with `code` and [link](https://example.com)."
+
+	nottyOut, err := Format(FormatOptions{
+		Content:      content,
+		Type:         FormatMarkdown,
+		GlamourTheme: "notty",
+		Config:       DefaultConfig(),
+	})
+	if err != nil {
+		t.Fatalf("Format(notty) error = %v", err)
+	}
+	if strings.Contains(nottyOut, "\x1b[") {
+		t.Errorf("Format(notty) should omit ANSI escapes, got %q", nottyOut)
+	}
+	if !strings.Contains(nottyOut, "Heading") || !strings.Contains(nottyOut, "https://example.com") {
+		t.Errorf("Format(notty) missing expected content or visible URL, got %q", nottyOut)
+	}
+
+	darkOut, err := Format(FormatOptions{
+		Content:      content,
+		Type:         FormatMarkdown,
+		GlamourTheme: "dark",
+		Config:       DefaultConfig(),
+	})
+	if err != nil {
+		t.Fatalf("Format(dark) error = %v", err)
+	}
+	lightOut, err := Format(FormatOptions{
+		Content:      content,
+		Type:         FormatMarkdown,
+		GlamourTheme: "light",
+		Config:       DefaultConfig(),
+	})
+	if err != nil {
+		t.Fatalf("Format(light) error = %v", err)
+	}
+	if !strings.Contains(darkOut, "\x1b[") || !strings.Contains(lightOut, "\x1b[") {
+		t.Error("Format(dark) and Format(light) should contain ANSI styling")
+	}
+	if darkOut == lightOut {
+		t.Error("Format(light) output should differ from Format(dark) output")
+	}
+
+	for _, autoTheme := range []string{"", "auto"} {
+		autoOut, autoErr := Format(FormatOptions{
+			Content:      content,
+			Type:         FormatMarkdown,
+			GlamourTheme: autoTheme,
+			Config:       DefaultConfig(),
+		})
+		if autoErr != nil {
+			t.Fatalf("Format(%q) error = %v", autoTheme, autoErr)
+		}
+		if !strings.Contains(ansi.Strip(autoOut), "Heading") {
+			t.Errorf("Format(%q) missing expected content, got %q", autoTheme, autoOut)
+		}
+	}
+
+	codeNotty, err := Format(FormatOptions{
+		Content:      "package main\nfunc main() {}",
+		Type:         FormatCode,
+		Language:     "go",
+		GlamourTheme: "notty",
+		Config:       DefaultConfig(),
+	})
+	if err != nil {
+		t.Fatalf("Format(code, notty) error = %v", err)
+	}
+	if strings.Contains(codeNotty, "\x1b[") {
+		t.Errorf("Format(code, notty) should omit ANSI escapes, got %q", codeNotty)
 	}
 }

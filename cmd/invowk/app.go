@@ -293,14 +293,7 @@ func (a *App) glamourStyle(ctx context.Context, rootFlags *rootFlagValues) glamo
 	if cfg, err := loadUIConfig(ctx, a, rootFlags); err == nil && cfg != nil {
 		scheme = cfg.UI.ColorScheme
 	}
-	style := resolveGlamourStyle(true, scheme)
-	// Glamour's "auto" style checks os.Stdout.Fd() and falls back to "notty"
-	// when stdout is piped; use "dark" when color is forced/enabled on stderr
-	// while stdout is non-TTY so styling is not silently dropped.
-	if style == glamourThemeAuto && !stdoutIsTerminal(a.stdout) {
-		return glamourThemeDark
-	}
-	return style
+	return resolveGlamourStyle(true, scheme, a.stdout)
 }
 
 func (o *cliExecutionObserver) CommandStarting(name invowkfile.CommandName) {

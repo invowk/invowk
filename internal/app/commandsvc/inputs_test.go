@@ -332,6 +332,8 @@ func unsupportedPlatform() invowkfile.PlatformType {
 	switch invowkfile.CurrentPlatform() {
 	case invowkfile.PlatformLinux:
 		return invowkfile.PlatformWindows
+	case invowkfile.PlatformMac:
+		return invowkfile.PlatformLinux
 	case invowkfile.PlatformWindows:
 		return invowkfile.PlatformMac
 	default:

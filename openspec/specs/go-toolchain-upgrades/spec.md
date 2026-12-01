@@ -19,12 +19,12 @@ Invowk SHALL upgrade the Go toolchain by updating every Go module's `go` directi
 - **AND** the change MUST NOT be considered complete while any toolchain-pinned image would fail to build the modules
 
 ### Requirement: Toolchain-coupled analysis tools are upgraded with the toolchain
-Invowk SHALL upgrade tools that parse or type-check Go source (golangci-lint, `golang.org/x/tools`, go-mutesting) to releases built for the new Go version as part of the toolchain upgrade, using exact version pins.
+Invowk SHALL upgrade tools that parse or type-check Go source (golangci-lint, `golang.org/x/tools`, mutago) to releases built for the new Go version as part of the toolchain upgrade, using exact version pins.
 
 #### Scenario: Analysis tools understand the new Go version
 - **WHEN** the Go toolchain is upgraded to a new minor version
 - **THEN** `golang.org/x/tools` MUST be upgraded in both Go modules to a release synchronized with that Go version
-- **AND** golangci-lint and go-mutesting MUST be upgraded to exact versions released for that Go version
+- **AND** golangci-lint and mutago MUST be upgraded to exact versions released for that Go version
 - **AND** every enforcing pin location (tool directives, wrapper scripts, wrapper test fixtures, version-pinning documentation) MUST record the same new versions
 
 ### Requirement: Toolchain-bound artifacts are regenerated, not hand-edited

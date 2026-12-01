@@ -22,7 +22,6 @@ func startAndStop(t *testing.T, srv *Server) {
 	}
 }
 
-//nolint:paralleltest // t.Chdir scopes the working-directory assertion and forbids t.Parallel.
 func TestStartEphemeralHostKeyWritesNoKeyFile(t *testing.T) {
 	// No HostKeyPath: the server must fall back to an in-memory key instead
 	// of wish's default, which writes ./id_ed25519 into the process working

@@ -54,7 +54,7 @@ func writeTestSSHKey(t *testing.T, dir string) {
 
 // TestTrySSHAuthIgnoresRelativeHome changes the working directory, so it
 // does not run in parallel.
-func TestTrySSHAuthIgnoresRelativeHome(t *testing.T) { //nolint:paralleltest // t.Chdir mutates process cwd.
+func TestTrySSHAuthIgnoresRelativeHome(t *testing.T) {
 	work := t.TempDir()
 	writeTestSSHKey(t, work)
 	t.Chdir(work)
@@ -75,7 +75,7 @@ func TestTrySSHAuthIgnoresRelativeHome(t *testing.T) { //nolint:paralleltest // 
 // with a relative home still works": with HOME=. and a key under the current
 // directory, an https:// URL passes the gate and token authentication is
 // chosen, not SSH keys from the current directory.
-func TestHTTPSAuthWithRelativeHome(t *testing.T) { //nolint:paralleltest // t.Chdir mutates process cwd.
+func TestHTTPSAuthWithRelativeHome(t *testing.T) {
 	work := t.TempDir()
 	writeTestSSHKey(t, work)
 	t.Chdir(work)

@@ -1,6 +1,6 @@
 # Commands
 
-Run targets from the repository root. Go comes from the `go` directive in `go.mod`. Optional tools: Docker or Podman (container tests), UPX (`build-upx`), gotestsum (`make test` uses it when present), govulncheck (`vulncheck`), Node (website; CI uses the workflows' `node-version`, `website/package.json` sets `engines`), and Java for the formal targets only (JDK version: version-pinning "Formal-Verification Tools"; `scripts/formal.py fetch` downloads and verifies the jars). Tool versions live in `.agents/rules/version-pinning.md`; never install a pinned tool with `@latest`. Run go-mutesting only through the Make targets or `go tool go-mutesting`.
+Run targets from the repository root. Go comes from the `go` directive in `go.mod`. Optional tools: Docker or Podman (container tests), UPX (`build-upx`), gotestsum (`make test` uses it when present), govulncheck (`vulncheck`), Node (website; CI uses the workflows' `node-version`, `website/package.json` sets `engines`), and Java for the formal targets only (JDK version: version-pinning "Formal-Verification Tools"; `scripts/formal.py fetch` downloads and verifies the jars). Tool versions live in `.agents/rules/version-pinning.md`; never install a pinned tool with `@latest`. Run mutago only through the Make targets or `go tool mutago`.
 
 | Group | Targets (`make <target>` unless shown) |
 |-------|----------------------------------------|

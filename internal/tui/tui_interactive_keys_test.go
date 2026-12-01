@@ -78,7 +78,7 @@ func keyEncodingCases() []keyEncodingCase {
 		keyEncodingCase{name: "shift+up", key: tea.KeyPressMsg{Code: tea.KeyUp, Mod: tea.ModShift}, want: "\x1b[A"},
 		keyEncodingCase{name: "shift+enter", key: tea.KeyPressMsg{Code: tea.KeyEnter, Mod: tea.ModShift}, want: "\r"},
 		keyEncodingCase{name: "ctrl+backspace", key: tea.KeyPressMsg{Code: tea.KeyBackspace, Mod: tea.ModCtrl}, want: "\x7f"},
-		keyEncodingCase{name: "alt+ctrl+left", key: tea.KeyPressMsg{Code: tea.KeyLeft, Mod: tea.ModAlt | tea.ModCtrl}, want: "\x1b\x1b[D"},
+		keyEncodingCase{name: "alt+ctrl+left", key: tea.KeyPressMsg{Code: tea.KeyLeft, Mod: tea.ModAlt | tea.ModCtrl}, want: "\x1b[1;3D"},
 		keyEncodingCase{name: "super+left", key: tea.KeyPressMsg{Code: tea.KeyLeft, Mod: tea.ModSuper}, want: "\x1b[D"},
 		keyEncodingCase{name: "alt+shift+a", key: tea.KeyPressMsg{Code: 'a', ShiftedCode: 'A', Mod: tea.ModShift | tea.ModAlt}, want: "\x1bA"},
 		keyEncodingCase{name: "alt+shift+o no shifted code", key: tea.KeyPressMsg{Code: 'o', Mod: tea.ModShift | tea.ModAlt}, want: "\x1bO"},

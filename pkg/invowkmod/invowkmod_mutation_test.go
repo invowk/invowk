@@ -440,7 +440,7 @@ func testModuleResolveScriptPath(t *testing.T) {
 	}
 }
 
-func TestModuleContainsPathReturnsFalseWhenAbsFails(t *testing.T) { //nolint:paralleltest // t.Chdir mutates process cwd.
+func TestModuleContainsPathReturnsFalseWhenAbsFails(t *testing.T) {
 	tempDir := t.TempDir()
 	deletedDir := filepath.Join(tempDir, "deleted-cwd")
 	if err := os.Mkdir(deletedDir, 0o755); err != nil {

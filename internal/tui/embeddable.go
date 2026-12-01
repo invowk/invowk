@@ -9,13 +9,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/invowk/invowk/internal/tui/component"
-	"github.com/invowk/invowk/pkg/types"
-
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/muesli/reflow/ansi"
-	"github.com/muesli/reflow/truncate"
+	"github.com/charmbracelet/x/ansi"
+
+	"github.com/invowk/invowk/internal/tui/component"
+	"github.com/invowk/invowk/pkg/types"
 )
 
 const (
@@ -510,8 +509,12 @@ func compositeLineANSI(baseLine, overlayLine string, startX, maxWidth int) strin
 	// Part 1: Base content before the overlay (0 to startX)
 	if startX > 0 {
 		if baseWidth >= startX {
-			// Truncate base to startX width, preserving ANSI codes
-			result.WriteString(truncate.String(baseLine, uint(startX)))
+			// Truncate base to startX display cells, preserving ANSI codes.
+			left := ansi.Truncate(baseLine, startX, "")
+			result.WriteString(left)
+			if leftWidth := lipgloss.Width(left); leftWidth < startX {
+				result.WriteString(strings.Repeat(" ", startX-leftWidth))
+			}
 		} else {
 			// Base is shorter than startX, pad with spaces
 			result.WriteString(baseLine)
@@ -533,9 +536,18 @@ func compositeLineANSI(baseLine, overlayLine string, startX, maxWidth int) strin
 		result.WriteString(ansiReset)
 
 		if baseWidth > overlayEnd {
-			// We need to skip the first overlayEnd characters of the base
-			// and get the rest. This requires walking the string ANSI-aware.
-			suffix := getANSISuffix(baseLine, overlayEnd)
+			// Skip the first overlayEnd display cells of the base, preserving ANSI codes.
+			// When a wide grapheme straddles overlayEnd, advance past it and pad the
+			// uncovered trailing cells so column alignment remains exact.
+			skip := overlayEnd
+			suffix := ansi.TruncateLeft(baseLine, skip, "")
+			for baseWidth-lipgloss.Width(suffix) < overlayEnd {
+				skip++
+				suffix = ansi.TruncateLeft(baseLine, skip, "")
+			}
+			if uncovered := (baseWidth - lipgloss.Width(suffix)) - overlayEnd; uncovered > 0 {
+				result.WriteString(strings.Repeat(" ", uncovered))
+			}
 			result.WriteString(suffix)
 		} else {
 			// Base doesn't extend past the overlay, just pad
@@ -545,44 +557,6 @@ func compositeLineANSI(baseLine, overlayLine string, startX, maxWidth int) strin
 
 	// Ensure line ends with ANSI reset to prevent state leaking to next line
 	result.WriteString(ansiReset)
-
-	return result.String()
-}
-
-// getANSISuffix returns the portion of a string after skipping `skipWidth` visible characters.
-// It properly handles ANSI escape sequences, preserving them in the output.
-func getANSISuffix(s string, skipWidth int) string {
-	var result strings.Builder
-	var visibleCount int
-	var inEscape bool
-	var escapeSeq strings.Builder
-
-	for _, r := range s {
-		if inEscape {
-			escapeSeq.WriteRune(r)
-			if ansi.IsTerminator(r) {
-				inEscape = false
-				// If we're past skipWidth, include escape sequences in output
-				if visibleCount >= skipWidth {
-					result.WriteString(escapeSeq.String())
-				}
-				escapeSeq.Reset()
-			}
-			continue
-		}
-
-		if r == ansi.Marker {
-			inEscape = true
-			escapeSeq.WriteRune(r)
-			continue
-		}
-
-		// Regular visible character
-		if visibleCount >= skipWidth {
-			result.WriteRune(r)
-		}
-		visibleCount++
-	}
 
 	return result.String()
 }

@@ -4,7 +4,7 @@
 Define the repository-wide lint tooling, module coverage, and blocking quality-gate contracts used by local development, pre-commit, and CI, including goplint baseline, exception, semantic, and soundness assurance.
 ## Requirements
 ### Requirement: Golangci-lint version is normalized
-Invowk SHALL resolve golangci-lint through one exact repository-governed version contract used by local Make targets, pre-commit hooks, and GitHub Actions.
+Invowk SHALL resolve golangci-lint through one exact repository-governed version contract (`v2.15.0`) used by local Make targets, pre-commit hooks, and GitHub Actions.
 
 #### Scenario: Latest release is checked before changing the pin
 - **WHEN** maintainers implement or update the golangci-lint pin
@@ -24,7 +24,7 @@ Invowk SHALL resolve golangci-lint through one exact repository-governed version
 
 #### Scenario: Version documentation remains synchronized
 - **WHEN** the golangci-lint version changes
-- **THEN** `AGENTS.md`, `.agents/rules/version-pinning.md`, workflow configuration, pre-commit configuration, Make targets, and any wrapper or tool-pin files that mention golangci-lint MUST describe the same version source and current version
+- **THEN** `AGENTS.md`, `.agents/rules/version-pinning.md`, workflow configuration, pre-commit configuration, Make targets, wrapper script tests, and any wrapper or tool-pin files that mention golangci-lint MUST describe the same version source and current version
 
 ### Requirement: Lint automation covers every Go module
 Invowk SHALL lint the root Go module — its only Go module after the goplint extraction — anywhere the repository advertises full lint coverage, and SHALL NOT advertise coverage of external tool repositories it does not lint.
@@ -49,7 +49,7 @@ Invowk SHALL lint the root Go module — its only Go module after the goplint ex
 - **THEN** the automation MUST make clear the repository has a single Go module and that the pinned `github.com/invowk/goplint` tool dependency is linted in its own repository
 
 ### Requirement: Golangci-lint formatter policy is enforced
-Invowk SHALL enforce every configured golangci-lint v2 formatter policy instead of leaving formatter sections as documentation-only configuration.
+Invowk SHALL enforce every configured golangci-lint v2 formatter policy instead of leaving formatter sections as documentation-only configuration, keeping `gofumpt` as the sole authoritative Go formatter for the root module under Go 1.27 unless config verification proves bundled `gofmt`/`goimports` parity.
 
 #### Scenario: Formatter check runs for root module
 - **WHEN** the repository formatter check runs

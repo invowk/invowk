@@ -74,6 +74,7 @@ class SkillPackageValidationTests(unittest.TestCase):
 
     def test_excludes_unmanaged_skill_families(self) -> None:
         self.write_skill("speckit.example", with_interface=False)
+        self.write_skill("openspec", with_interface=False)
         self.write_skill("openspec-example", with_interface=False)
         self.assertEqual([], MODULE.validate_root(self.root))
 

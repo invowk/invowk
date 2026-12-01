@@ -280,7 +280,7 @@ func buildExecuteRequest(cmd *cobra.Command, rootFlags *rootFlagValues, cmdFlags
 // an ExitError (non-zero exit code). This prevents double-printing of the error.
 func silenceOnExitError(cmd *cobra.Command, err error) {
 	if err != nil {
-		if _, ok := errors.AsType[*ExitError](err); ok { //nolint:errcheck // type match only; error is handled via ok
+		if _, ok := errors.AsType[*ExitError](err); ok {
 			cmd.SilenceErrors = true
 			cmd.SilenceUsage = true
 		}

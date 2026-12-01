@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: MPL-2.0
+# Opt back into writing report.json (default false in mutago / go-mutesting v2.10.5+).
+json_output: true

@@ -58,7 +58,7 @@ func FormatError(err error, filePath string) error {
 		return nil
 	}
 
-	if _, isCUE := goerrors.AsType[errors.Error](err); !isCUE { //nolint:errcheck // Only the type-match verdict matters; the CUE errors are re-extracted below.
+	if _, isCUE := goerrors.AsType[errors.Error](err); !isCUE {
 		// Fallback: not a CUE error, return as-is.
 		return fmt.Errorf("%s: %w", filePath, err)
 	}

@@ -15,6 +15,7 @@ paths:
   - ".goreleaser.yaml"
   - "website/package.json"
   - "openspec/config.yaml"
+  - ".agents/skills/openspec/**"
   - ".agents/skills/openspec-*/**"
 ---
 
@@ -39,8 +40,8 @@ build configuration. The exceptions below are deliberate. User-facing install in
 - Add or upgrade with `go get -tool <module>/cmd/<tool>@vX.Y.Z` from the root module; remove with `go get -tool <module>/cmd/<tool>@none`.
 - Verify with `go version -m "$(go tool -n <tool>)"` when the tool has no reliable `--version` flag.
 - **Current pinned versions:**
-  - `go-mutesting`: `v2.8.3` (`github.com/jonbaldie/go-mutesting/v2/cmd/go-mutesting`, also pinned and verified by `scripts/mutation.sh`; update both together, and re-check that `mutant_id` in `scripts/formal_mutation.py` still matches its `internal/baseline` `MutantID`, or `triage --check` fails on every anchored survivor)
-  - `golangci-lint`: `v2.13.1` (`github.com/golangci/golangci-lint/v2/cmd/golangci-lint`, resolved and verified by `scripts/golangci-lint.sh`)
+  - `mutago`: `v2.10.45` (`github.com/quality-gates/mutago/v2/cmd/mutago`, also pinned and verified by `scripts/mutation.sh`; update both together, and re-check that `mutant_id` in `scripts/formal_mutation.py` still matches its `internal/baseline` `MutantIDAt`, or `triage --check` fails on every anchored survivor)
+  - `golangci-lint`: `v2.15.0` (`github.com/golangci/golangci-lint/v2/cmd/golangci-lint`, resolved and verified by `scripts/golangci-lint.sh`)
   - `goplint`: `v0.4.0` (`github.com/invowk/goplint` plus its `cmd/repository-audit` and `cmd/benchmark-policy` commands, built and version-verified by `scripts/goplint.sh`; Dependabot bumps the pin through the root `gomod` ecosystem)
 
 ### Go Toolchain
@@ -48,7 +49,7 @@ build configuration. The exceptions below are deliberate. User-facing install in
 - On a Go minor-version bump, ALL of these must move together:
   - `build/bencher/Dockerfile` base image (`GOTOOLCHAIN=local` — hard-fails if lagging)
   - `default.pgo` (regenerate)
-  - `golang.org/x/tools`, golangci-lint, go-mutesting, and the goplint pin (releases built for the new Go version)
+  - `golang.org/x/tools`, golangci-lint, mutago, and the goplint pin (releases built for the new Go version)
   - language-image examples such as `golang:1.N` in docs and tests
 - Check that the `github.com/invowk/golua` fork builds on the new Go version before bumping.
 
@@ -58,10 +59,10 @@ build configuration. The exceptions below are deliberate. User-facing install in
 - When upgrading, update the version in ALL workflow files that reference it.
 - **Current pinned versions:**
   - `gotestsum`: `v1.13.0` (`.github/workflows/ci.yml`, `.github/workflows/release.yml`)
-  - `govulncheck`: `v1.7.0` (`.github/workflows/ci.yml`)
-  - `cosign`: `v3.1.4` (`cosign-release` input in `.github/workflows/release-signing.yml` and `.github/workflows/release.yml`)
-  - UPX: `5.2.0` (`UPX_VERSION` in `.github/workflows/ci.yml`, `.github/workflows/release-signing.yml` and `.github/workflows/release.yml`)
-  - D2: `v0.7.1` (`.github/workflows/validate-diagrams.yml`)
+  - `govulncheck`: `v1.10.0` (`.github/workflows/ci.yml`)
+  - `cosign`: `v3.1.6` (`cosign-release` input in `.github/workflows/release-signing.yml` and `.github/workflows/release.yml`)
+  - UPX: `5.3.1` (`UPX_VERSION` in `.github/workflows/ci.yml`, `.github/workflows/release-signing.yml` and `.github/workflows/release.yml`)
+  - D2: `v0.10.1` (`.github/workflows/validate-diagrams.yml`)
 
 ### Formal-Verification Tools (`formal/manifest.toml`)
 - Jars and optional binaries are downloaded by `scripts/formal.py` into `bin/formal/` and SHA-256 verified before every use; the manifest records version, URL, and checksum (archive + binary SHA-256 per platform for `everystate`).
@@ -70,20 +71,20 @@ build configuration. The exceptions below are deliberate. User-facing install in
 - **Current pinned versions:**
   - Alloy Analyzer: `6.2.0` (`org.alloytools.alloy.dist.jar`)
   - TLA+ tools: `1.7.4` (`tla2tools.jar`)
-  - `everystate` (opt-in local fast/parity TLA+ checker, lazy-fetched): `0.4.4` (`mattzcarey/everystate`, `linux_amd64`, `linux_arm64`, `darwin_amd64`, `darwin_arm64`, `windows_amd64`)
+  - `everystate` (opt-in local fast/parity TLA+ checker, lazy-fetched): `0.4.6` (`mattzcarey/everystate`, `linux_amd64`, `linux_arm64`, `darwin_amd64`, `darwin_arm64`, `windows_amd64`)
   - JDK: Temurin `jdk-25.0.4.1+1` in CI (written as its semver `25.0.4+101.0.LTS`) (`FORMAL_JAVA_VERSION` in `.github/workflows/formal-verification.yml`, installed with `actions/setup-java@v6` and checked with `java -version`); any Java 25 locally
 
 ### MCP Servers (`.mcp.json`)
 - MUST pin to an exact version: `@upstash/context7-mcp@X.Y.Z` (never `@latest`).
 - **Current pinned versions:**
-  - `@upstash/context7-mcp`: `4.0.3`
+  - `@upstash/context7-mcp`: `4.9.2`
   - `@modelcontextprotocol/server-github`: `2025.4.8`
 
 ### GitHub Actions
 - Pin to major version tags (e.g., `@v6`). Dependabot manages minor/patch bumps weekly.
 - All workflows MUST use the same major version for a given action (no stale pins like `@v4` when others use `@v6`).
-- **Exception**: `sigstore/cosign-installer` is pinned to `@v4.1.3` (exact version) because the floating `@v4` major tag has not been published yet. Switch to `@v4` when available.
-- **Exception**: `bencherdev/bencher` is pinned to the exact release tag `@v0.6.17` with CLI `version: 0.6.17` because upstream has no stable major tag for the action.
+- **Exception**: `sigstore/cosign-installer` is pinned to `@v4.1.4` (exact version) because the floating `@v4` major tag has not been published yet. Switch to `@v4` when available.
+- **Exception**: `bencherdev/bencher` is pinned to the exact release tag `@v0.6.19` with CLI `version: 0.6.19` because upstream has no stable major tag for the action.
 
 ### Container Images
 - NEVER use Alpine or Windows container images.
@@ -93,11 +94,11 @@ build configuration. The exceptions below are deliberate. User-facing install in
 - The image policy for docs, tests, CUE snippets and examples (`debian:stable-slim` only; no Alpine, Windows or `ubuntu:*` images) lives in `AGENTS.md` "Hard invariants".
 
 ### GoReleaser
-- Pin via semver range in the goreleaser-action `version` input (current track: `~> v2.16`).
+- Pin via semver range in the goreleaser-action `version` input (current track: `~> v2.20`).
 
 ### OpenSpec CLI
-- `@fission-ai/openspec` is a local developer tool (no CI use). Current version: `2.0.0`, recorded as `generatedBy` in `.agents/skills/openspec-*/SKILL.md`.
-- Upgrade with `npm install -g @fission-ai/openspec@X.Y.Z`, then `openspec update --dry-run` and `openspec update` in the repo, and commit the regenerated skills and `.agents/skills/.openspec-target`. Never hand-edit `openspec-*` skills: `openspec update` overwrites them. Customise through `openspec/config.yaml`.
+- `@fission-ai/openspec` is a local developer tool (no CI use). Current version: `2.2.0` (`openspec 2.2.0+` no longer emits `generatedBy` in skill frontmatter).
+- Upgrade with `npm install -g @fission-ai/openspec@X.Y.Z`, then `openspec update --dry-run` and `openspec update` in the repo, and commit the regenerated skills and `.agents/skills/.openspec-target`. Never hand-edit `openspec` or `openspec-*` skills: `openspec update` overwrites them. Customise through `openspec/config.yaml`.
 
 ### npm Dependencies (website)
 - Pinned via `package-lock.json`. Core Docusaurus packages use exact versions; others may use caret/tilde ranges (the lockfile provides determinism).

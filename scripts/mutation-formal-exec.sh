@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MPL-2.0
 #
-# go-mutesting --exec command for the formal-bindings target set.
+# mutago --exec command for the formal-bindings target set.
 #
 # For one mutant it finds the planned function that contains the first changed
 # line, applies the mutant through `go test -overlay` (the tracked file is never
@@ -9,7 +9,7 @@
 # that own them: -count=1, no -short (golden vectors replay in full), no -race,
 # no trace validation or TLC.
 #
-# Exit codes follow go-mutesting's --exec contract:
+# Exit codes follow mutago's --exec contract:
 #   0 killed (a test failed, or the test binary timed out: logged as timeout-kill)
 #   1 escaped (every killer test passed)
 #   2 skipped (the mutant does not build, or test setup failed)
@@ -51,7 +51,7 @@ require_env() {
 }
 
 # classify_output STATUS OUTPUT_FILE FILE FUNCTION prints nothing and returns
-# the go-mutesting exit code for a finished `go test`.
+# the mutago exit code for a finished `go test`.
 classify_output() {
 	local status="$1"
 	local output="$2"

@@ -82,7 +82,7 @@ func runTuiFormat(cmd *cobra.Command, args []string) error {
 	}
 
 	neverColor := colorModeFromCmd(cmd) == colorModeNever
-	if neverColor && formatTheme == "" {
+	if neverColor && (formatTheme == "" || formatTheme == glamourThemeAuto.String()) {
 		formatTheme = glamourThemeNotty.String()
 	}
 

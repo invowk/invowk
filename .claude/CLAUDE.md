@@ -80,7 +80,7 @@ When a file in `.agents/rules/` is added, renamed or removed, update this index 
 - Meta: [`.agents/skills/learn/`]
 - User-only, never auto-invoke:
   - [`.agents/skills/speckit.specify/`] [`.agents/skills/speckit.clarify/`] [`.agents/skills/speckit.plan/`] [`.agents/skills/speckit.tasks/`] [`.agents/skills/speckit.taskstoissues/`] [`.agents/skills/speckit.implement/`] [`.agents/skills/speckit.analyze/`] [`.agents/skills/speckit.checklist/`] [`.agents/skills/speckit.constitution/`]
-  - [`.agents/skills/openspec-apply-change/`] [`.agents/skills/openspec-archive-change/`] [`.agents/skills/openspec-explore/`] [`.agents/skills/openspec-propose/`] [`.agents/skills/openspec-sync-specs/`] [`.agents/skills/openspec-update-change/`]
+  - [`.agents/skills/openspec/`] [`.agents/skills/openspec-apply-change/`] [`.agents/skills/openspec-archive-change/`] [`.agents/skills/openspec-explore/`] [`.agents/skills/openspec-propose/`] [`.agents/skills/openspec-sync-specs/`] [`.agents/skills/openspec-update-change/`]
 
 ## Agents and commands
 

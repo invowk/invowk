@@ -77,10 +77,10 @@ func handleVirtualShDirBuiltin(ctx context.Context, args []string) (bool, error)
 		if len(args) >= 3 && hc.Stderr != nil {
 			fmt.Fprintf(hc.Stderr, "%s: %s\n", args[1], args[2])
 		}
-		return true, interp.ExitStatus(1)
+		return true, interp.ExitStatus(1) //nolint:wrapcheck // mvdan/sh execHandler interprets interp.ExitStatus directly.
 	case virtualShDirStackSentinel:
 		if len(args) < 3 {
-			return true, interp.ExitStatus(1)
+			return true, interp.ExitStatus(1) //nolint:wrapcheck // mvdan/sh execHandler interprets interp.ExitStatus directly.
 		}
 		cmdName := args[1]
 		origArgs := args[2:]

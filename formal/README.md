@@ -51,7 +51,7 @@ re-verifies the checksum before use.
 
 ### Opt-in `everystate` engine and CI promotion criteria
 
-`everystate` (`v0.4.4`, pinned in `[tools.everystate]` of `formal/manifest.toml`)
+`everystate` (`v0.4.6`, pinned in `[tools.everystate]` of `formal/manifest.toml`)
 is available as an opt-in local fast-iteration and dual-engine parity checker
 via `make formal-tla-fast` or `FORMAL_TLA_ENGINE=everystate|both`:
 
@@ -166,7 +166,7 @@ added entry fails against the base. The survivor-triage follow-up empties
 `unresolved_elements` and `orphaned_survivors` and binds the gaps.
 
 Each ledger survivor is anchored to the code it mutates: `removed` and `added`
-hold the exact diff lines go-mutesting hashes into the stable id, plus
+hold the exact diff lines mutago hashes into the stable id, plus
 `context` (the unchanged line before the insertion) for a mutant that removes no
 line. `triage --check` fails, naming the id and symbol, when the anchor does not
 hash to the id with the baseline's mutator, when the symbol no longer names a
@@ -188,7 +188,7 @@ that `triage --check` rejects until a person writes the class and the reason,
 re-anchors kept entries, drops the refreshed ids from `stale_survivors`, and
 names the reruns still owed; every other entry stays byte-identical. A full
 `mutation-formal-baseline-update` writes only the top-level digest. Mutants with the same diff lines at different
-places share one go-mutesting id, and go-mutesting's baseline matches by id, so
+places share one mutago id, and mutago's baseline matches by id, so
 the baseline lists each id once: the merge keeps the first entry and
 `triage --check` fails on a repeated id.
 

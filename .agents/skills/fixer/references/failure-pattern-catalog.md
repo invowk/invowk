@@ -51,11 +51,11 @@ correctly aborts.
 `artifacts/mutation/<profile>/<module>/`. Check with:
 
 ```bash
-git ls-files report.json go-mutesting-summary.json go-mutesting-agentic.json \
-  go-mutesting-gitlab.json go-mutesting-report.html
+git ls-files report.json mutago-summary.json mutago-agentic.json \
+  mutago-gitlab.json mutago-report.html
 ```
 
-Never commit root-level go-mutesting output unless it is deliberately a docs or
+Never commit root-level mutago output unless it is deliberately a docs or
 release artifact with an explicit path and owner; run `make test-scripts` after
 changing mutation tooling. If a tool starts writing a new root-level report name,
 add collection/cleanup coverage and ignore/tracking checks in the same patch.

@@ -2,14 +2,15 @@
 
 This reference covers the validation and repair loop for agent-written D2, how to read D2
 errors, and how the repository's CI checks diagrams. Behaviour below was observed with D2
-v0.7.1, the version CI pins.
+v0.10.1, the version CI pins (with open-source TALA bundled).
 
 ## Validation Pipeline
 
-`d2 validate` only parses. Compile errors (unknown shape, invalid `direction`, invalid style
-keyword, `_` at the root, unresolved `${var}`) pass validation with "is valid D2" and fail only
-when the file is compiled. So the loop needs a compile check, and that check must write outside
-the repository:
+`d2 validate` (v0.10.1) catches syntax errors, many compile-time errors (unknown shape, invalid
+`direction`, invalid `style.*` keyword, `_` at the root, unresolved `${var}`), and source
+warnings (such as `[deprecated-sequence-diagram]` and `[markdown-in-hover-tooltip]`). However,
+layout-engine-specific constraints (such as TALA `near` targets) are verified only when
+compiled. So the loop still includes a TALA compile check writing outside the repository:
 
 ```bash
 #!/bin/bash
@@ -17,20 +18,22 @@ set -euo pipefail
 
 D2_FILE="$1"
 SCRATCH="$(mktemp -d)"   # outside the repository; never render next to the source
+trap 'rm -rf "$SCRATCH"' EXIT
 
 # Stage 1: Format (canonicalize)
 d2 fmt "$D2_FILE"
 
-# Stage 2: Validate (parse errors only, fast)
+# Stage 2: Validate (parse + static compile checks + warnings, fast)
 d2 validate "$D2_FILE"
 
-# Stage 3: Compile check (catches compile errors that validate misses)
-d2 "$D2_FILE" "$SCRATCH/out.svg"   # uses the file's d2-config engine (TALA)
+# Stage 3: Compile check (catches layout-time errors; TALA is bundled in v0.9.0+)
+d2 --layout=tala "$D2_FILE" "$SCRATCH/out.svg"
 ```
 
-Without TALA, compile-check with `d2 --layout=elk "$D2_FILE" "$SCRATCH/out.svg"`: an explicit
-`--layout` on the CLI overrides the file's `d2-config` engine. TALA-only features (such as
-`near` pointing at another object) can fail under ELK even though they are valid under TALA.
+Note that `d2 --layout=elk "$D2_FILE" "$SCRATCH/out.svg"` overrides the file's `d2-config`
+engine, and TALA-only features (such as `near` pointing at another object) can fail under ELK
+even though they are valid under TALA. Because TALA is bundled in D2 `v0.9.0+`, always
+smoke-compile production diagrams with `--layout=tala`.
 
 Stage 4 is the committed render, and only after the compile check passes:
 
@@ -51,16 +54,17 @@ are written to the same location for local preview only; never commit them.
 
 ## Error Output Format
 
-D2 v0.7.1 prints errors in three shapes, depending on the command:
+D2 v0.10.1 prints errors in three shapes, depending on the command:
 
 ```
-err: oss.terrastruct.com/d2/d2cli.validateCmd: 1:17: unexpected text after unquoted string
-err: failed to fmt: /abs/path/diagram.d2:1:17: unexpected text after unquoted string
-err: failed to compile diagram.d2: /abs/path/diagram.d2:1:12: unknown shape "invalid_shape"
+err: /abs/path/diagram.d2:1:9: double quoted strings must be terminated with "
+err: failed to fmt: /abs/path/diagram.d2:1:9: double quoted strings must be terminated with "
+err: failed to compile /abs/path/diagram.d2: /abs/path/diagram.d2:1:13: unknown shape "invalid_shape"
 ```
 
-`d2 validate` uses the first shape (line and column only). `d2 fmt` also parses, so it fails
-on the same parse errors with the second shape. Compiling uses the third.
+`d2 validate` uses the first shape (`err: <path>:<line>:<col>: <msg>` for both parse and
+static compile errors, and prints `warn: ...` for source warnings). `d2 fmt` uses the second
+shape on parse errors. Compiling prints the location error line followed by the third shape.
 
 ### Parsing Errors Programmatically
 
@@ -69,8 +73,7 @@ import re
 from dataclasses import dataclass
 
 D2_ERROR = re.compile(
-    r'^err: (?:failed to (?:compile \S*?|fmt): \S*?:|\S*validateCmd: )'
-    r'(?P<line>\d+):(?P<col>\d+): (?P<msg>.+)$'
+    r'^err: (?:failed to (?:compile \S*?|fmt): )?\S*?:(?P<line>\d+):(?P<col>\d+): (?P<msg>.+)$'
 )
 
 @dataclass
@@ -95,7 +98,7 @@ def parse_d2_errors(stderr: str) -> list[D2Error]:
 ## Self-Correction Loop Pattern
 
 Agents should retry with automatic error correction, treating a failed `fmt` or compile exactly
-like a failed validation (tested against D2 v0.7.1 with parse and compile errors):
+like a failed validation (tested against D2 v0.10.1 with parse and compile errors):
 
 ```python
 import subprocess
@@ -151,8 +154,9 @@ def generate_and_check_d2(
 
 ## Common Errors and Fixes
 
-Messages observed with D2 v0.7.1. Rows marked "validate" are parse errors, which `d2 fmt` also
-reports. "Compile" errors are reported only when the file is compiled, never by `d2 validate`.
+Messages observed with D2 v0.10.1. Rows marked "validate" are caught by `d2 validate` (and
+parse errors are also caught by `d2 fmt`). "Compile" errors are reported only when the diagram
+is compiled with its layout engine.
 
 | Error message | Reported by | Cause | Fix |
 |---|---|---|---|
@@ -160,11 +164,12 @@ reports. "Compile" errors are reported only when the file is compiled, never by 
 | `edge map keys must be reserved keywords` | validate | Unquoted edge label containing `{...}` (e.g. `200 OK\n{orderId}`) | Quote the label |
 | `double quoted strings must be terminated with "` | validate | Missing closing quote | Close the string |
 | `maps must be terminated with }` | validate | Missing closing brace | Close the block |
-| `unknown shape "X"` | compile | Invalid shape name | Use a shape from the reference below |
-| `direction must be one of up, down, right, left, got "X"` | compile | Invalid direction value | Use `up`, `down`, `right` or `left` |
-| `invalid style keyword: "X"` | compile | Misspelled `style.` property (e.g. `style.fil`) | Fix the keyword |
+| `unknown shape "X"` | validate | Invalid shape name | Use a shape from the reference below |
+| `direction must be one of up, down, right, left, got "X"` | validate | Invalid direction value | Use `up`, `down`, `right` or `left` |
+| `invalid style keyword: "X"` | validate | Misspelled `style.` property (e.g. `style.fil`) | Fix the keyword |
+| `could not resolve variable "X"` | validate | `${X}` with no matching `vars` entry | Define the variable or remove the substitution |
 | `invalid underscore: no parent` | compile | `_` used at the root level | Reference the object directly |
-| `could not resolve variable "X"` | compile | `${X}` with no matching `vars` entry | Define the variable or remove the substitution |
+| `near` target / layout constraint errors | compile | Invalid `near` target or layout failure | Fix the `near` target or container nesting |
 
 Some mistakes produce no error at all, so inspect the render for unexpected extra shapes:
 
@@ -194,24 +199,26 @@ up      down      right      left
 
 ## Determinism Configuration
 
-Keep `d2-config` layout-only and pass seeds on the CLI; `tala-seeds` is not a config key. In
+Keep `d2-config` layout-only (`layout-engine: tala`) and pass seeds on the CLI; although
+`v0.9.0+` supports `vars.d2-config.data.tala-seeds`, diagram data overrides `--tala-seeds`. In
 this repository `scripts/render-diagrams.sh` adds `--tala-seeds=100` when the installed TALA
 supports it, and records the layout and seed in each SVG's stamp. Do not hand-roll render
 commands for committed SVGs.
 
 **Why seeds matter:**
 - TALA runs every seed in its list in parallel and returns the best layout; without the flag it
-  uses its default list (`[1,2,3]` in v0.7.1), so a different list can produce a different layout
+  uses its default list (`[1,2,3]` in v0.10.1), so a different list can produce a different layout
 - Different seed lists or TALA versions make version-control diffs noisy
 - One fixed seed per project keeps renders reproducible
 
 ## CI/CD Integration
 
-`.github/workflows/validate-diagrams.yml` is the CI contract. It installs D2 pinned to v0.7.1,
-then for every `docs/diagrams/**/*.d2` runs `d2 fmt --check` and `d2 validate`, runs
-`scripts/check-diagram-readability.sh`, and runs `scripts/check-diagram-renders.sh`, which checks
-the committed SVG stamps and manifests without TALA. CI does not compile or render, so compile
-errors are caught only by the local loop and `make render-diagrams`.
+`.github/workflows/validate-diagrams.yml` is the CI contract. It installs D2 pinned to v0.10.1
+(which bundles open-source TALA), runs `d2 fmt --check` and `d2 validate` on every
+`docs/diagrams/**/*.d2`, runs a temporary-output `--layout=tala` smoke compilation across all 23
+production `.d2` files (catching compile and layout errors without flaky cross-OS SVG byte
+diffs), runs `scripts/check-diagram-readability.sh`, and runs `scripts/check-diagram-renders.sh`
+to verify committed SVG stamps and manifests.
 
 For this repository, do not add CI auto-commit steps for rendered diagrams.
 Render locally with `make render-diagrams`, review source and SVG diffs together,

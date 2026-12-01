@@ -14,7 +14,7 @@ const (
 	interactiveLockMods = tea.ModCapsLock | tea.ModNumLock | tea.ModScrollLock
 	// interactiveDroppedMods are the modifiers a special key loses when the
 	// legacy encoding has no form for them (design D6 step 5); Alt stays, as
-	// vt sends it as an ESC prefix.
+	// vt encodes it (ESC prefix or xterm modifier parameter).
 	interactiveDroppedMods = vt.ModShift | vt.ModCtrl | vt.ModMeta | tea.ModHyper | tea.ModSuper
 )
 

@@ -8,7 +8,7 @@ D2 supports multiple layout engines, each with different strengths. Choosing the
 |--------|--------------|---------|-------|----------|
 | **dagre** | Bundled | Basic | Fast | Simple diagrams, quick drafts |
 | **ELK** | Bundled | Orthogonal | Medium | Complex graphs and dense relationships |
-| **TALA** | License-dependent | Constraint-aware | Medium | Layouts needing relative positioning (`near` to other objects) |
+| **TALA** | Bundled (open source, v0.9.0+) | Constraint-aware | Medium | Layouts needing relative positioning (`near` to other objects) |
 
 ## Configuration
 
@@ -55,7 +55,6 @@ layout plugin was used).
 - Quick drafts and prototypes
 - Simple flowcharts
 - When render speed matters
-- When TALA license isn't available
 
 ### Example
 
@@ -92,12 +91,13 @@ a -> d -> c
 - Complex dependency graphs
 - When edge crossings are a problem
 - Architectural diagrams with many connections
-- When TALA isn't available but dagre isn't sufficient
+- Local preview when comparing against TALA (`--allow-elk`)
 
 ### Configuration Options
 
-ELK options are CLI flags, not `d2-config` keys (an `elk: {...}` block inside `d2-config` fails
-to compile with `"elk" needs a value`). `d2 layout elk` lists them; in v0.7.1:
+ELK options can be passed as CLI flags or set in `vars.d2-config.data` (in v0.10.0+; an `elk: {...}`
+block directly inside `d2-config` fails to compile with `"elk" needs a value`). `d2 layout elk`
+lists them; in v0.10.1:
 
 ```bash
 d2 --layout=elk \
@@ -114,8 +114,9 @@ flags never belong in committed render commands.
 
 ## TALA (Terrastruct Auto Layout Algorithm)
 
-**TALA** is a proprietary layout engine with constraint-oriented features that
-are not available in every installation.
+**TALA** is D2's native, constraint-oriented layout and edge-routing engine. Starting in
+D2 `v0.9.0` (Invowk pins `v0.10.1`), TALA is open source and bundled directly with D2—no
+separate plugin installation, `--tala` installer flag, or API token is required.
 
 ### Strengths
 
@@ -126,16 +127,15 @@ are not available in every installation.
 
 ### Weaknesses
 
-- Requires separate installation and may require a commercial license
 - Slightly slower than dagre
-- Requires additional installation
+- Default `[1,2,3]` seed selection can vary across versions if not pinned via `--tala-seeds`
 
 ### Unique Features
 
 #### Grid Layouts
 
 Grids are not TALA-only: D2 lays out `grid-*` containers itself, and dagre and ELK render the
-same grid (checked with D2 v0.7.1). TALA is still the repository engine for the rest of the diagram.
+same grid (checked with D2 v0.10.1). TALA is still the repository engine for the rest of the diagram.
 
 ```d2
 vars: {
@@ -195,12 +195,11 @@ legend: Legend {
 **Use `--tala-seeds` CLI flag for reproducible layouts:**
 
 ```bash
-# TALA seeds is a CLI flag, NOT a d2-config option
 # Seed 100 provides optimal compactness for flowcharts while maintaining C4 quality
 d2 --layout=tala --tala-seeds=100 diagram.d2 diagram.svg
 ```
 
-> **⚠️ Common Mistake:** Putting `tala-seeds` inside `d2-config` causes `"tala-seeds" is not a valid config` errors. The `--tala-seeds` flag is TALA-specific and must be passed via CLI, not in the D2 file.
+> **⚠️ Note:** Putting `tala-seeds` directly inside `vars.d2-config` fails to compile (`"tala-seeds" is not a valid config`). While D2 `v0.9.0+` supports `vars.d2-config.data.tala-seeds` (which takes precedence over `--tala-seeds`), Invowk keeps `d2-config` layout-only and passes `--tala-seeds=100` from `scripts/render-diagrams.sh`.
 
 ### When to Use
 
@@ -210,27 +209,17 @@ d2 --layout=tala --tala-seeds=100 diagram.d2 diagram.svg
 - When you need `near` positioning
 - Committed repository renders (`make render-diagrams` applies the deterministic seed)
 
-### Installation
+### Verification and Availability
+
+TALA is bundled as `tala (built-in)` in D2 `v0.9.0+` (`v0.10.1` pinned in this repository):
 
 ```bash
-# Check if TALA is installed
+# Check bundled layout engines and TALA flags
 d2 layout
-
-# Install TALA (requires license)
-# Follow instructions at https://terrastruct.com/tala
+d2 layout tala
 ```
 
-### License and Availability
-
-Do not encode prices or plan names in this skill because they are external and
-volatile. Before introducing a new TALA dependency, verify current installation,
-license, authentication, and CI terms in the official D2/TALA documentation.
-
-For CI/CD, set the TALA API token via environment variable or a TStruct auth file:
-
-```bash
-export TSTRUCT_TOKEN="your-api-token"
-```
+Do not pass `--tala` to `d2lang.com/install.sh` (removed in `v0.9.0+`) and do not configure `TSTRUCT_TOKEN` or separate TALA plugins for CI or local renders.
 
 ## Engine Selection Guide
 
@@ -239,10 +228,10 @@ export TSTRUCT_TOKEN="your-api-token"
 ```
 Is this a quick draft?
 ├─ Yes → Use dagre
-└─ No → Is TALA available?
-         ├─ Yes → Use TALA
+└─ No → Is this a committed Invowk diagram?
+         ├─ Yes → Use TALA (bundled in v0.10.1)
          └─ No → Is the graph complex?
-                  ├─ Yes → Use ELK
+                  ├─ Yes → Use ELK or TALA
                   └─ No → Use dagre
 ```
 
@@ -343,9 +332,10 @@ dashboard: Dashboard Components {
 This repository has no engine fallback. Committed renders require TALA and go through
 `make render-diagrams` (`scripts/render-diagrams.sh` probes TALA and exits with an error when it
 is missing). `./scripts/render-diagrams.sh --allow-elk` (or `INVOWK_ALLOW_ELK_DIAGRAMS=1`) renders
-with ELK for local preview only; never commit those SVGs. CI does not render at all:
-`validate-diagrams.yml` validates syntax, readability and the committed render stamps, so it
-needs no TALA token.
+with ELK for local preview only; never commit those SVGs. In CI, `.github/workflows/validate-diagrams.yml`
+validates syntax, runs a temporary-output `--layout=tala` smoke compile across all 23 production
+`.d2` files (using D2 `v0.10.1`'s bundled TALA with no token required), checks flowchart
+readability, and verifies committed SVG render manifests without cross-OS SVG byte diffs.
 
 If a diagram must also render elsewhere without TALA, avoid TALA-only features (`near`
 pointing at another object) so it stays portable:

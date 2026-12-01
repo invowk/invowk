@@ -9,8 +9,9 @@ import (
 	"strings"
 	"testing"
 
+	"charm.land/fang/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/colorprofile"
-	"github.com/charmbracelet/fang"
 
 	"github.com/invowk/invowk/internal/config"
 )
@@ -432,5 +433,130 @@ func TestFangHelp_ColorControl_AlwaysOverridesNoColor(t *testing.T) {
 	}
 	if !strings.Contains(out.String(), "\x1b[") {
 		t.Errorf("help stdout missing ANSI escapes under --ivk-color=always: %q", out.String())
+	}
+}
+
+func TestFangColorScheme_LightDarkAndConfig(t *testing.T) {
+	t.Parallel()
+
+	t.Run("invowkFangColorScheme adapts to light and dark", func(t *testing.T) {
+		t.Parallel()
+
+		light := invowkFangColorScheme(lipgloss.LightDark(false))
+		dark := invowkFangColorScheme(lipgloss.LightDark(true))
+
+		if light.Title == dark.Title {
+			t.Error("expected Title color to adapt between light and dark")
+		}
+		if light.Base == dark.Base {
+			t.Error("expected Base color to adapt between light and dark")
+		}
+		if light.ErrorDetails != ColorError || dark.ErrorDetails != ColorError {
+			t.Error("expected ErrorDetails to match ColorError")
+		}
+	})
+
+	t.Run("newFangColorSchemeFunc honors explicit ui.color_scheme and non-TTY dark fallback", func(t *testing.T) {
+		t.Parallel()
+
+		expectedDark := invowkFangColorScheme(lipgloss.LightDark(true))
+		expectedLight := invowkFangColorScheme(lipgloss.LightDark(false))
+
+		tests := []struct {
+			name   string
+			scheme config.ColorScheme
+			passed bool
+			want   fang.ColorScheme
+		}{
+			{
+				name:   "auto on non-TTY falls back to dark even when fang passes light",
+				scheme: config.ColorSchemeAuto,
+				passed: false,
+				want:   expectedDark,
+			},
+			{
+				name:   "explicit light overrides dark",
+				scheme: config.ColorSchemeLight,
+				passed: true,
+				want:   expectedLight,
+			},
+			{
+				name:   "explicit dark overrides light",
+				scheme: config.ColorSchemeDark,
+				passed: false,
+				want:   expectedDark,
+			},
+		}
+
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				t.Parallel()
+
+				cfg := config.DefaultConfig()
+				cfg.UI.ColorScheme = tt.scheme
+
+				var out, errBuf bytes.Buffer
+				app, err := NewApp(Dependencies{
+					Config: &staticConfigProvider{cfg: cfg},
+					Stdout: &out,
+					Stderr: &errBuf,
+					Getenv: func(string) string { return "" },
+				})
+				if err != nil {
+					t.Fatalf("NewApp() error = %v", err)
+				}
+				rootCmd := NewRootCommand(app)
+				fn := newFangColorSchemeFunc(t.Context(), app, rootCmd)
+				got := fn(lipgloss.LightDark(tt.passed))
+				if got.Title != tt.want.Title || got.Base != tt.want.Base || got.Codeblock != tt.want.Codeblock {
+					t.Errorf("color scheme mismatch: got Title=%v Base=%v, want Title=%v Base=%v",
+						got.Title, got.Base, tt.want.Title, tt.want.Base)
+				}
+			})
+		}
+	})
+}
+
+//nolint:paralleltest // executeWithFang invokes forceFangHelpColor(), which mutates process env vars.
+func TestFangColorScheme_ExecuteWithFangHelp(t *testing.T) {
+	renderHelp := func(scheme config.ColorScheme, colorModeArg string) string {
+		t.Helper()
+
+		cfg := config.DefaultConfig()
+		cfg.UI.ColorScheme = scheme
+
+		var out, errBuf bytes.Buffer
+		app, err := NewApp(Dependencies{
+			Config: &staticConfigProvider{cfg: cfg},
+			Stdout: &out,
+			Stderr: &errBuf,
+			Getenv: func(string) string { return "" },
+		})
+		if err != nil {
+			t.Fatalf("NewApp() error = %v", err)
+		}
+		rootCmd := NewRootCommand(app)
+		rootCmd.SetOut(&out)
+		rootCmd.SetErr(&errBuf)
+		args := []string{"--ivk-color=" + colorModeArg, "--help"}
+		rootCmd.SetArgs(args)
+		if err := executeWithFang(t.Context(), app, rootCmd, args); err != nil {
+			t.Fatalf("executeWithFang(%v) error = %v", args, err)
+		}
+		return out.String()
+	}
+
+	darkHelp := renderHelp(config.ColorSchemeDark, "always")
+	lightHelp := renderHelp(config.ColorSchemeLight, "always")
+	if !strings.Contains(darkHelp, "\x1b[") || !strings.Contains(lightHelp, "\x1b[") {
+		t.Fatal("expected ANSI styling in forced-color help output")
+	}
+	if darkHelp == lightHelp {
+		t.Error("expected light and dark help outputs to differ")
+	}
+
+	neverLightHelp := renderHelp(config.ColorSchemeLight, "never")
+	if strings.Contains(neverLightHelp, "\x1b[") {
+		t.Errorf("expected no ANSI escapes under --ivk-color=never, got %q", neverLightHelp)
 	}
 }

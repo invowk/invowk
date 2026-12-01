@@ -157,6 +157,6 @@ func moduleFileEscapeError(scriptPath, modulePath FilesystemPath, reason string,
 // CON, COM1 and the like) with that plain error, so such a module file is
 // reported as an escape: fail-closed, with a misleading but safe message.
 func isOSError(err error) bool {
-	_, ok := errors.AsType[syscall.Errno](err) //nolint:errcheck // only the type-match verdict matters
+	_, ok := errors.AsType[syscall.Errno](err)
 	return ok
 }

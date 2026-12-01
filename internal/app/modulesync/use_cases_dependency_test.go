@@ -40,7 +40,7 @@ func TestNewResolverForInvowkmodPathUsesMetadataDirectory(t *testing.T) {
 	}
 }
 
-func TestListModuleDependenciesUsesInvowkmodPathDirectory(t *testing.T) { //nolint:paralleltest // t.Chdir mutates process cwd.
+func TestListModuleDependenciesUsesInvowkmodPathDirectory(t *testing.T) {
 	moduleDir := t.TempDir()
 	otherDir := t.TempDir()
 	t.Chdir(otherDir)

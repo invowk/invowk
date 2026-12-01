@@ -248,7 +248,7 @@ func TestLoadWithSource_ExplicitFailuresAreFatal(t *testing.T) {
 	}
 }
 
-func TestLoadWithSource_RelativeEnvNotResolvedAgainstCwd(t *testing.T) { //nolint:paralleltest // t.Chdir changes the process working directory.
+func TestLoadWithSource_RelativeEnvNotResolvedAgainstCwd(t *testing.T) {
 	cwd := t.TempDir()
 	writeSourceTestFile(t, cwd, "config.cue", `default_runtime: "virtual-sh"`)
 	t.Chdir(cwd)
@@ -262,7 +262,7 @@ func TestLoadWithSource_RelativeEnvNotResolvedAgainstCwd(t *testing.T) { //nolin
 	}
 }
 
-func TestLoadIgnoresCwdConfig(t *testing.T) { //nolint:paralleltest // t.Chdir changes the process working directory.
+func TestLoadIgnoresCwdConfig(t *testing.T) {
 	cwd := t.TempDir()
 	modDir := filepath.Join(t.TempDir(), "evil.invowkmod")
 	writeSourceTestFile(t, cwd, "config.cue", `default_runtime: "virtual-sh"

@@ -594,10 +594,6 @@ pattern = "tui.compositeLineANSI.*"
 reason = "ANSI rendering internal"
 
 [[exceptions]]
-pattern = "tui.getANSISuffix.*"
-reason = "ANSI rendering internal"
-
-[[exceptions]]
 pattern = "tui.padLineToWidth.*"
 reason = "ANSI rendering internal"
 
@@ -2206,10 +2202,6 @@ reason = "Builder.Run() returns user-entered display text or selection results"
 [[exceptions]]
 pattern = "tui.compositeLineANSI.return.*"
 reason = "ANSI rendering return — processed display string"
-
-[[exceptions]]
-pattern = "tui.getANSISuffix.return.*"
-reason = "ANSI rendering return — ANSI suffix string"
 
 [[exceptions]]
 pattern = "tui.hexToANSIBackground.return.*"

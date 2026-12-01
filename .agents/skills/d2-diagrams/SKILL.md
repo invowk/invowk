@@ -37,11 +37,13 @@ workflow; load only the reference for the requested diagram type.
    d2 validate path/to/diagram.d2
    ```
 
-   **Gotcha:** `d2 validate` (v0.7.1) only parses. Compile errors such as an
-   unknown shape, an invalid `direction`, an invalid style keyword (`style.fil`),
-   `_` at the root, or an unresolved `${var}` print "is valid D2" and fail only
-   at render time. CI (`validate-diagrams.yml`) also only validates, so do not
-   trust an edit until step 5 renders it.
+   **Gotcha:** `d2 validate` (v0.10.1) catches syntax errors, many compile-time
+   errors (unknown shapes, invalid `direction`, invalid `style.*` keywords,
+   unresolved `${var}`), and source warnings (`[deprecated-sequence-diagram]`,
+   `[markdown-in-hover-tooltip]`), while layout-engine constraints (such as TALA
+   `near` targets) are checked only when compiling. Both CI (`validate-diagrams.yml`)
+   and the local loop run a temporary `--layout=tala` compile step alongside
+   `d2 validate`, so verify step 5 renders cleanly before trusting an edit.
 
 5. Render and run repository guardrails:
 
@@ -86,9 +88,37 @@ Quote edge labels containing D2 syntax characters such as `\n`, brackets,
 braces, or colons. Avoid literal `$` in labels unless intentionally using D2
 substitution syntax.
 
+## Annotations (v0.10.1+)
+
+D2 `v0.10.1` supports non-layout-altering `annotation` overlays on shapes and
+connections (`shape: highlight`, `box`, `circle`, `underline`, `brace`, `cross`,
+`arrow`, `trace`, or `lasso`, with optional Markdown notes, `near`,
+`style.stroke`, and `style.font-color`). Use annotations sparingly on C4
+diagrams to call out critical architectural invariants without disturbing the
+underlying layout.
+
+```d2
+runtime_virtual: Virtual-Sh Runtime {
+  annotation: |md
+    **Not a sandbox:** allowed host binaries run natively.
+  | {
+    shape: highlight
+    style: {
+      stroke: "#D97706"
+      font-color: "#92400E"
+    }
+  }
+}
+```
+
+**Reserved keyword:** `annotation` is a reserved keyword in D2 `v0.10.1+`.
+Never name a shape `annotation` unquoted; quote it (`"annotation": ...`) if a
+diagram ever needs a node with that label.
+
 ## Layout and Determinism
 
-Repository diagrams normally declare TALA in the D2 config:
+Repository diagrams normally declare TALA in the D2 config (TALA is open source
+and bundled directly with D2 `v0.9.0+`, including `v0.10.1`):
 
 ```d2
 vars: {
@@ -98,9 +128,11 @@ vars: {
 }
 ```
 
-`tala-seeds` is a CLI flag, not a `d2-config` key. Do not hard-code assumptions
-about its availability; `scripts/render-diagrams.sh` probes the installed D2
-binary and applies the supported deterministic arguments. Use
+Keep `vars.d2-config` layout-only and pass `--tala-seeds` on the CLI rather
+than setting `vars.d2-config.data.tala-seeds` (which overrides CLI flags in
+`v0.9.0+`). Do not hard-code assumptions about seed flags;
+`scripts/render-diagrams.sh` probes the installed D2 binary (`d2 layout tala`)
+and applies `--tala-seeds=100` when supported. Use
 `./scripts/render-diagrams.sh --allow-elk` only for the documented local preview
 fallback, not as the committed production-render contract.
 

@@ -139,6 +139,11 @@ test_paths() {
 	assert_eq "root baseline path" \
 		"$REPO_ROOT/tools/mutation/baselines/root-baseline.json" \
 		"$(baseline_path root)"
+	assert_eq "mutation config path" \
+		"$REPO_ROOT/tools/mutation/config.yml" \
+		"$(mutation_config_path)"
+	assert_file_exists "mutation config exists" "$REPO_ROOT/tools/mutation/config.yml"
+	assert_file_contains "mutation config enables report.json" "json_output: true" "$REPO_ROOT/tools/mutation/config.yml"
 	assert_eq "profile report path" \
 		"$tmp/reports/pr/root" \
 		"$(profile_report_dir pr root "$tmp/reports")"
@@ -146,8 +151,10 @@ test_paths() {
 
 test_command_construction() {
 	local args
+	local config_flag="--config=$REPO_ROOT/tools/mutation/config.yml"
 
-	args="$(build_go_mutesting_args pr root advisory origin/main "")"
+	args="$(build_mutago_args pr root advisory origin/main "")"
+	assert_contains "pr passes config for report.json" "$config_flag" "$args"
 	assert_contains "pr enables changed-line mutation" "--git-diff-lines" "$args"
 	assert_contains "pr pins diff base" "--git-diff-base=origin/main" "$args"
 	assert_contains "pr enables GitHub annotations" "--logger-github" "$args"
@@ -158,14 +165,22 @@ test_command_construction() {
 	assert_not_contains "pr does not pass race" "-race" "$args"
 	assert_not_contains "advisory pr does not fail on escaped mutants" "--fail-on-escaped" "$args"
 
-	args="$(build_go_mutesting_args pr root blocking origin/main "")"
+	args="$(build_mutago_args pr root blocking origin/main "")"
 	assert_contains "blocking pr fails on escaped mutants" "--fail-on-escaped" "$args"
 
-	args="$(build_go_mutesting_args dry-run root advisory origin/main "")"
+	args="$(build_mutago_args full root advisory origin/main "")"
+	assert_contains "full passes config for report.json" "$config_flag" "$args"
+
+	args="$(build_mutago_args baseline-update root advisory origin/main "")"
+	assert_contains "baseline-update passes config for report.json" "$config_flag" "$args"
+
+	args="$(build_mutago_args dry-run root advisory origin/main "")"
 	assert_contains "dry-run enables dry run" "--dry-run" "$args"
+	assert_not_contains "dry-run omits config" "$config_flag" "$args"
 	assert_not_contains "dry-run does not pass race" "-race" "$args"
 
-	args="$(build_go_mutesting_args rerun root advisory origin/main escaped-123)"
+	args="$(build_mutago_args rerun root advisory origin/main escaped-123)"
+	assert_contains "rerun passes config for report.json" "$config_flag" "$args"
 	assert_contains "rerun targets stable mutant id" "--run-mutant-id=escaped-123" "$args"
 	assert_contains "rerun selects escaped status code" "--output-statuses=e" "$args"
 }
@@ -265,10 +280,10 @@ test_tool_report_collection() {
 
 	for report in \
 		report.json \
-		go-mutesting-summary.json \
-		go-mutesting-agentic.json \
-		go-mutesting-gitlab.json \
-		go-mutesting-report.html; do
+		mutago-summary.json \
+		mutago-agentic.json \
+		mutago-gitlab.json \
+		mutago-report.html; do
 		printf '%s\n' "$report" >"$workdir/$report"
 	done
 
@@ -276,10 +291,10 @@ test_tool_report_collection() {
 
 	for report in \
 		report.json \
-		go-mutesting-summary.json \
-		go-mutesting-agentic.json \
-		go-mutesting-gitlab.json \
-		go-mutesting-report.html; do
+		mutago-summary.json \
+		mutago-agentic.json \
+		mutago-gitlab.json \
+		mutago-report.html; do
 		assert_file_exists "collects $report" "$report_dir/$report"
 		assert_file_missing "moves $report out of workdir" "$workdir/$report"
 	done
@@ -298,7 +313,7 @@ test_tool_report_collection_before_untracked_cleanup() {
 	REPO_ROOT="$tmp/repo"
 	MUTATION_CLEANUP_DIR="$tmp/cleanup"
 	report_dir="$tmp/reports"
-	report="$REPO_ROOT/go-mutesting-summary.json"
+	report="$REPO_ROOT/mutago-summary.json"
 	mkdir -p "$MUTATION_CLEANUP_DIR" "$report_dir"
 	make_fixture_repo "$REPO_ROOT"
 	ensure_clean_tracked_worktree_for_mutation
@@ -315,9 +330,9 @@ test_tool_report_collection_before_untracked_cleanup() {
 	collect_tool_reports "$REPO_ROOT" "$report_dir"
 	remove_new_untracked_paths root
 
-	assert_file_exists "collects module report before cleanup" "$report_dir/go-mutesting-summary.json"
+	assert_file_exists "collects module report before cleanup" "$report_dir/mutago-summary.json"
 	assert_file_missing "removes module workdir report after collection" "$report"
-	assert_file_contains "preserves module report content" '"totalMutantsCount":1' "$report_dir/go-mutesting-summary.json"
+	assert_file_contains "preserves module report content" '"totalMutantsCount":1' "$report_dir/mutago-summary.json"
 	assert_eq "restore reverts the mutated tracked source" "package agentcmd" "$(cat "$REPO_ROOT/internal/agentcmd/agentcmd.go")"
 	assert_file_missing "untracked cleanup removes files new under a source path" "$REPO_ROOT/pkg/lib/.mutation-generated"
 	assert_eq "restore and cleanup leave only untracked files outside the source paths" \
@@ -438,7 +453,7 @@ test_cleanup_trap_preserves_exit_status() {
 
 test_dirty_path_policy() {
 	assert_path_allowed "allows root mutation baseline" "tools/mutation/baselines/root-baseline.json"
-	assert_path_allowed "allows generated mutation reports" "artifacts/mutation/pr/root/go-mutesting-summary.json"
+	assert_path_allowed "allows generated mutation reports" "artifacts/mutation/pr/root/mutago-summary.json"
 	assert_path_rejected "rejects source changes" "cmd/invowk/root.go"
 	assert_path_rejected "rejects docs changes" ".agents/rules/commands.md"
 }
@@ -672,11 +687,13 @@ test_formal_preflight() {
 test_formal_command_construction() {
 	local args
 	local baseline="$REPO_ROOT/tools/mutation/baselines/formal-bindings-baseline.json"
+	local config_flag="--config=$REPO_ROOT/tools/mutation/config.yml"
 
 	assert_eq "formal baseline path" "$baseline" "$(baseline_path root formal-bindings)"
 	assert_eq "formal report path" "/tmp/r/full/formal-bindings" "$(profile_report_dir full root /tmp/r formal-bindings)"
 
 	args="$(build_formal_mutation_args full advisory "" '^(A|B)$' 42 /tmp/g/baseline.json)"
+	assert_contains "formal full passes config for report.json" "$config_flag" "$args"
 	assert_contains "formal full passes the group match" '--match=^(A|B)$' "$args"
 	assert_contains "formal full uses the formal exec" "--exec=$SCRIPT_DIR/mutation-formal-exec.sh" "$args"
 	assert_contains "formal full passes the max per-file timeout" "--exec-timeout=42" "$args"
@@ -691,14 +708,17 @@ test_formal_command_construction() {
 	assert_contains "blocking formal full fails on escapes" "--fail-on-escaped" "$args"
 
 	args="$(build_formal_mutation_args baseline-update advisory "" '^(A)$' 10 /tmp/g/baseline.json)"
+	assert_contains "formal baseline-update passes config for report.json" "$config_flag" "$args"
 	assert_contains "formal baseline-update writes a group baseline" "--baseline=/tmp/g/baseline.json" "$args"
 	assert_contains "formal baseline-update updates" "--update-baseline" "$args"
 
 	args="$(build_formal_mutation_args rerun advisory abc '^(A)$' 10 /tmp/g/baseline.json)"
+	assert_contains "formal rerun passes config for report.json" "$config_flag" "$args"
 	assert_contains "formal rerun targets the mutant" "--run-mutant-id=abc" "$args"
 
 	args="$(build_formal_mutation_args dry-run advisory "" '^(A)$' 0 /tmp/g/baseline.json)"
 	assert_contains "formal dry-run is a dry run" "--dry-run" "$args"
+	assert_not_contains "formal dry-run omits config" "$config_flag" "$args"
 	assert_not_contains "formal dry-run runs no exec" "--exec=$SCRIPT_DIR/mutation-formal-exec.sh" "$args"
 }
 
@@ -855,18 +875,18 @@ JSON
 	git -C "$tmp/repo" add a.go b.go
 	git -C "$tmp/repo" commit -q -m "fixture"
 
-	cat >"$tmp/bin/go-mutesting" <<'GM'
+	cat >"$tmp/bin/mutago" <<'GM'
 #!/usr/bin/env bash
 set -euo pipefail
 worker_dir="$(pwd -P)"
-printf '{"killedCount":1,"escapedCount":1,"errorCount":0,"skippedCount":0}\n' >go-mutesting-summary.json
-printf '{"mutants":[{"id":"m1"}]}\n' >go-mutesting-agentic.json
+printf '{"killedCount":1,"escapedCount":1,"errorCount":0,"skippedCount":0}\n' >mutago-summary.json
+printf '{"mutants":[{"id":"m1"}]}\n' >mutago-agentic.json
 cat >report.json <<JSON
 {"killed":[],"escaped":[{"mutator":{"originalFilePath":"$worker_dir/a.go","mutatorName":"statement/remove","diff":"--- a\\n+++ b\\n"}}],"skipped":[],"errored":[]}
 JSON
 exit 4
 GM
-	chmod +x "$tmp/bin/go-mutesting"
+	chmod +x "$tmp/bin/mutago"
 
 	# Verify create_formal_workers resolves symlinked TMPDIR physically (macOS /var -> /private/var).
 	mkdir -p "$tmp/real-tmp"
@@ -876,7 +896,7 @@ GM
 
 	(
 		REPO_ROOT="$tmp/repo"
-		GO_MUTESTING_BIN="$tmp/bin/go-mutesting"
+		MUTATION_BIN="$tmp/bin/mutago"
 		GO_CMD="$tmp/repo/bin/go"
 		STUB_GO_MODE="json-pass"
 		STUB_GO_ARGS="$tmp/go-args"
@@ -891,7 +911,7 @@ GM
 		mapfile -t shard_rows < <(formal_mutation show --plan "$tmp/repo/plan.json" --per-file shards)
 		mkdir -p "$tmp/reports/shard-run"
 		cp "$tmp/repo/plan.json" "$tmp/reports/shard-run/$FORMAL_PLAN_FILE"
-		: >"$tmp/reports/shard-run/go-mutesting.log"
+		: >"$tmp/reports/shard-run/mutago.log"
 		run_formal_shards full advisory "$tmp/reports/shard-run" "$tmp/repo/plan.json" 10 2 "${shard_rows[@]}" || true
 		formal_mutation merge-reports --report-dir "$tmp/reports/shard-run" >/dev/null
 		cleanup_mutation_paths
@@ -913,8 +933,54 @@ GM
 }
 
 
+test_mutago_version_pin_and_report_json() {
+	local tmp
+	local status
+
+	assert_eq "mutation tool binary is mutago" "mutago" "$MUTATION_TOOL"
+	assert_eq "mutation module path is quality-gates/mutago/v2" "github.com/quality-gates/mutago/v2" "$MUTATION_MODULE"
+	assert_eq "mutation version pin is v2.10.45" "v2.10.45" "$MUTATION_VERSION"
+
+	tmp="$(mktemp -d)"
+	trap 'rm -rf "$tmp"' RETURN
+	printf '#!/usr/bin/env bash\nexit 0\n' >"$tmp/mutago"
+	chmod +x "$tmp/mutago"
+	cat >"$tmp/go" <<EOF
+#!/usr/bin/env bash
+case "\${1:-}" in
+	tool)
+		printf '%s\n' "$tmp/mutago"
+		;;
+	version)
+		printf '%s: go1.27.4\n' "$tmp/mutago"
+		printf 'path github.com/quality-gates/mutago/v2/cmd/mutago\n'
+		printf 'mod github.com/quality-gates/mutago/v2 %s h1:fake\n' "\${STUB_MUTAGO_VER:-$MUTATION_VERSION}"
+		;;
+esac
+EOF
+	chmod +x "$tmp/go"
+
+	MUTATION_BIN=""
+	GO_CMD="$tmp/go" STUB_MUTAGO_VER="$MUTATION_VERSION" verify_mutation_version
+	assert_eq "verify_mutation_version resolves mutago binary" "$tmp/mutago" "$MUTATION_BIN"
+
+	set +e
+	(MUTATION_BIN="" GO_CMD="$tmp/go" STUB_MUTAGO_VER="v0.0.0" verify_mutation_version) 2>"$tmp/err"
+	status=$?
+	set -e
+	assert_eq "verify_mutation_version rejects version mismatch" "1" "$status"
+	assert_file_contains "mismatch error names mutago module" "expected github.com/quality-gates/mutago/v2 v2.10.45, got v0.0.0" "$tmp/err"
+
+	# Regression: ensure --config points to tools/mutation/config.yml with json_output: true
+	# so mutago continues emitting report.json when invoked by non-dry-run profiles.
+	assert_file_contains "config.yml enables json_output" "json_output: true" "$(mutation_config_path)"
+	assert_contains "full profile passes config for report.json" "--config=$(mutation_config_path)" "$(build_mutago_args full root advisory origin/main "")"
+	assert_contains "formal full passes config for report.json" "--config=$(mutation_config_path)" "$(build_formal_mutation_args full advisory "" '^(A)$' 10 /tmp/b.json)"
+}
+
 test_paths
 test_command_construction
+test_mutago_version_pin_and_report_json
 test_interrupt_status_detection
 test_untracked_cleanup_preserves_existing_files
 test_tool_report_collection

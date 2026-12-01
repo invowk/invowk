@@ -135,12 +135,13 @@ func TestIssueRender_ColorSchemes(t *testing.T) {
 			{enabled: false, scheme: config.ColorSchemeAuto, want: glamourThemeNotty},
 			{enabled: false, scheme: config.ColorSchemeDark, want: glamourThemeNotty},
 			{enabled: false, scheme: config.ColorSchemeLight, want: glamourThemeNotty},
-			{enabled: true, scheme: config.ColorSchemeAuto, want: glamourThemeAuto},
+			{enabled: true, scheme: config.ColorSchemeAuto, want: glamourThemeDark},
 			{enabled: true, scheme: config.ColorSchemeDark, want: glamourThemeDark},
 			{enabled: true, scheme: config.ColorSchemeLight, want: glamourThemeLight},
 		}
+		var nonTTY bytes.Buffer
 		for _, tt := range tests {
-			if got := resolveGlamourStyle(tt.enabled, tt.scheme); got != tt.want {
+			if got := resolveGlamourStyle(tt.enabled, tt.scheme, &nonTTY); got != tt.want {
 				t.Errorf("resolveGlamourStyle(%v, %q) = %q, want %q", tt.enabled, tt.scheme, got, tt.want)
 			}
 		}
@@ -207,6 +208,35 @@ func TestIssueRender_ColorSchemes(t *testing.T) {
 		app.setColorMode(colorModeNever)
 		if got := app.glamourStyle(t.Context(), &rootFlagValues{}); got != "notty" {
 			t.Errorf("glamourStyle(never + light) = %q, want notty", got)
+		}
+	})
+
+	t.Run("App.glamourStyle resolves auto to dark on non-TTY and printIssueCatalogEntry handles auto", func(t *testing.T) {
+		t.Parallel()
+
+		cfg := config.DefaultConfig()
+		cfg.UI.ColorScheme = config.ColorSchemeAuto
+
+		var out, errBuf bytes.Buffer
+		app, err := NewApp(Dependencies{
+			Config: &staticConfigProvider{cfg: cfg},
+			Stdout: &out,
+			Stderr: &errBuf,
+			Getenv: func(string) string { return "" },
+		})
+		if err != nil {
+			t.Fatalf("NewApp() error = %v", err)
+		}
+
+		app.setColorMode(colorModeAlways)
+		if got := app.glamourStyle(t.Context(), &rootFlagValues{}); got != glamourThemeDark {
+			t.Errorf("glamourStyle(always + auto on non-TTY) = %q, want %q", got, glamourThemeDark)
+		}
+
+		var rendered bytes.Buffer
+		printIssueCatalogEntry(&rendered, issue.InvowkfileNotFoundId, glamourThemeAuto)
+		if !strings.Contains(rendered.String(), "invowkfile") {
+			t.Errorf("printIssueCatalogEntry(glamourThemeAuto) missing issue text: %q", rendered.String())
 		}
 	})
 }

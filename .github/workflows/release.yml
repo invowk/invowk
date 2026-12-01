@@ -486,7 +486,7 @@ jobs:
       # Install UPX for binary compression (pinned to avoid apt repo drift)
       - name: Install UPX
         run: |
-          UPX_VERSION="5.2.0"
+          UPX_VERSION="5.3.1"
           curl -fsSL "https://github.com/upx/upx/releases/download/v${UPX_VERSION}/upx-${UPX_VERSION}-amd64_linux.tar.xz" -o /tmp/upx.tar.xz
           tar -xJf /tmp/upx.tar.xz -C /tmp
           sudo install -m 755 "/tmp/upx-${UPX_VERSION}-amd64_linux/upx" /usr/local/bin/upx
@@ -495,9 +495,9 @@ jobs:
 
       # Install Cosign for signing
       - name: Install Cosign
-        uses: sigstore/cosign-installer@v4.1.3
+        uses: sigstore/cosign-installer@v4.1.4
         with:
-          cosign-release: v3.1.4
+          cosign-release: v3.1.6
 
       # Use a GitHub App token so the release event triggers version-docs.yml.
       # Releases created with GITHUB_TOKEN do NOT trigger other workflows.
@@ -512,9 +512,9 @@ jobs:
           private-key: ${{ secrets.DOCS_APP_PRIVATE_KEY }}
 
       - name: Install Bencher CLI
-        uses: bencherdev/bencher@v0.6.17
+        uses: bencherdev/bencher@v0.6.19
         with:
-          version: 0.6.17
+          version: 0.6.19
 
       - name: Build and push benchmark image
         id: bench-image
@@ -623,7 +623,7 @@ jobs:
         if: github.event_name == 'push'
         uses: goreleaser/goreleaser-action@v7
         with:
-          version: "~> v2.16"
+          version: "~> v2.20"
           args: release --clean --release-notes=${{ steps.release-notes.outputs.path }}
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
@@ -655,7 +655,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         uses: goreleaser/goreleaser-action@v7
         with:
-          version: "~> v2.16"
+          version: "~> v2.20"
           args: release --clean --snapshot --release-notes=${{ steps.release-notes.outputs.path }}
         env:
           GORELEASER_CURRENT_TAG: ${{ steps.tag.outputs.name }}

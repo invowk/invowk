@@ -320,9 +320,9 @@ DENY_GOMOD: dict[str, str] = {
         "release changes which findings `make lint` reports (ci-update, "
         "Required Sync Pairs)"
     ),
-    "github.com/jonbaldie/go-mutesting/v2": (
+    "github.com/quality-gates/mutago/v2": (
         "pinned in go.mod and verified by scripts/mutation.sh; `mutant_id` in "
-        "scripts/formal_mutation.py copies its MutantID and must be re-checked "
+        "scripts/formal_mutation.py copies its MutantIDAt and must be re-checked "
         "(ci-update, Required Sync Pairs)"
     ),
     "cuelang.org/go": (
@@ -330,7 +330,7 @@ DENY_GOMOD: dict[str, str] = {
         "(version-pinning.md, Go Dependencies)"
     ),
     "golang.org/x/tools": (
-        "moves with the Go toolchain, golangci-lint, go-mutesting and goplint "
+        "moves with the Go toolchain, golangci-lint, mutago and goplint "
         "(version-pinning.md, Go Toolchain)"
     ),
     "github.com/invowk/golua": (

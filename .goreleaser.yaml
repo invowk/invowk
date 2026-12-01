@@ -151,9 +151,9 @@ homebrew_casks:
     # xattr -dr is idempotent (exits 0 when attribute absent).
     hooks:
       post:
-        install: |
-          if OS.mac?
-            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/invowk"]
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/invowk"]
           end
     commit_msg_template: "Brew cask update for {{ .ProjectName }} version {{ .Tag }}"
 

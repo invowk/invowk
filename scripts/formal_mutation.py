@@ -111,14 +111,14 @@ UNTRIAGED_PROMPT = "write the class and the reason"
 FOLLOW_UP_CLASSES = {"binding-gap", "model-gap", "defect"}
 SURVIVOR_KEYS = {"id", "file", "symbol", "model", "element", "class", "reason", "follow_up", "removed", "added", "context"}
 # The anchor fields (refresh-anchors-mutation-ledger design D1): the removed and
-# added lines of the mutant's diff, which go-mutesting hashes into its id, and,
+# added lines of the mutant's diff, which mutago hashes into its id, and,
 # for a mutant that removes no line, the nearest preceding non-blank unchanged
 # line its insertion follows.
 # Their absence is reported as an unanchored entry, not as a field error.
 OPTIONAL_SURVIVOR_KEYS = {"follow_up", "removed", "added", "context"}
 CLOSED_KEYS = {"id", "model"}
 REQUIRED_ESCAPED_RERUNS = 2
-# go-mutesting's result classes, as named in report.json and the rerun evidence.
+# mutago's result classes, as named in report.json and the rerun evidence.
 RERUN_STATUSES = ("killed", "escaped", "skipped", "errored")
 RERUN_REQUIRED_KEYS = {"id", "status", "timestamp", "digest"}
 
@@ -237,10 +237,10 @@ def go_list_packages(dirs: Iterable[str], root: Path = REPO_ROOT) -> dict[str, s
 
 
 def match_groups(functions: dict[tuple[str, str], dict], decls_by_file: dict[str, list[FuncDecl]]) -> tuple[list[dict], list[str]]:
-    """Partition the target files into go-mutesting invocations whose union
+    """Partition the target files into mutago invocations whose union
     `--match` selects exactly the named functions of every file in them.
 
-    go-mutesting's --match sees only the bare function name, so a leaf such as
+    mutago's --match sees only the bare function name, so a leaf such as
     `Validate` named in one file would also select every other `Validate` in
     the files it shares an invocation with. Files are assigned greedily to the
     first group they do not collide with. A collision inside one file (a named
@@ -625,7 +625,7 @@ def preflight_record(plan: dict, file: str, json_output: str, status: int, secon
 
 
 def max_timeout(plan: dict) -> int:
-    """The largest recorded per-file exec timeout, for go-mutesting's
+    """The largest recorded per-file exec timeout, for mutago's
     --exec-timeout. The pre-flight fails the run for any file it cannot
     record, and a focused rerun pre-flights only the files it mutates."""
     if not plan["preflight"]:
@@ -663,7 +663,7 @@ def summary_status(summary: dict) -> str:
     """The status of the mutant id a --run-mutant-id run executed.
 
     The stable id hashes only the file, the mutator, and the changed text, so
-    one id can name the same change at several places. go-mutesting's baseline
+    one id can name the same change at several places. mutago's baseline
     suppresses an id when any of its mutants escapes, so the id counts as
     escaped when at least one did; otherwise all must agree."""
     stats = summary.get("stats", summary)
@@ -727,19 +727,19 @@ BASELINE_MUTANT_KEYS = ("id", "file", "mutator", "line")
 
 
 def merge_baselines(report_dir: Path, out: Path, digest: str) -> int:
-    """Merge the per-group baselines go-mutesting wrote into one file, stamped
+    """Merge the per-group baselines mutago wrote into one file, stamped
     with the digest of the plan inputs it was generated from (rerun evidence
     counts only at the same digest)."""
     mutants = []
     for group in group_dirs(report_dir):
         path = group / "baseline.json"
         if not path.exists():
-            raise PlanError(f"{path}: go-mutesting wrote no baseline for this group")
-        # Only go-mutesting's own fields: a full regeneration drops the
+            raise PlanError(f"{path}: mutago wrote no baseline for this group")
+        # Only mutago's own fields: a full regeneration drops the
         # per-mutant evidence digests of a partial refresh (design D3).
         mutants += [{key: m[key] for key in BASELINE_MUTANT_KEYS} for m in read_baseline(path)["mutants"]]
     mutants.sort(key=lambda m: (m["file"], m["line"], m["mutator"], m["id"]))
-    # go-mutesting writes one entry per escaped mutant, and mutants with the
+    # mutago writes one entry per escaped mutant, and mutants with the
     # same diff lines share an id; its baseline matches by id, so keep the first.
     first: dict[str, dict] = {}
     for m in mutants:
@@ -773,7 +773,7 @@ def normalize_worker_prefixes(lists: dict[str, list[dict]], worker_marker: Path,
 
 def merge_reports(report_dir: Path, log: str) -> dict:
     """One summary, agentic report, full report, and per-file table for all
-    groups or shards of a run. MSI is recomputed as go-mutesting does:
+    groups or shards of a run. MSI is recomputed as mutago does:
     (killed + errored + skipped) / total, as a percentage."""
     plan_path = report_dir / PLAN_FILE
     plan_root = (
@@ -785,13 +785,13 @@ def merge_reports(report_dir: Path, log: str) -> dict:
     agentic: list[dict] = []
     lists: dict[str, list[dict]] = {name: [] for name in RERUN_STATUSES}
     for group in group_dirs(report_dir):
-        summary = group / "go-mutesting-summary.json"
+        summary = group / "mutago-summary.json"
         if summary.exists():
             data = json.loads(summary.read_text())
             for key in STAT_KEYS:
                 stats[key] += data.get(key, 0)
-        if (group / "go-mutesting-agentic.json").exists():
-            agentic += json.loads((group / "go-mutesting-agentic.json").read_text()).get("mutants") or []
+        if (group / "mutago-agentic.json").exists():
+            agentic += json.loads((group / "mutago-agentic.json").read_text()).get("mutants") or []
         if (group / "report.json").exists():
             full = json.loads((group / "report.json").read_text())
             group_lists = {name: list(full.get(name) or []) for name in RERUN_STATUSES}
@@ -801,8 +801,8 @@ def merge_reports(report_dir: Path, log: str) -> dict:
     total = sum(stats.values())
     stats["totalMutantsCount"] = total
     stats["msi"] = round(100 * (stats["killedCount"] + stats["errorCount"] + stats["skippedCount"]) / total, 2) if total else 0.0
-    (report_dir / "go-mutesting-summary.json").write_text(json.dumps(stats) + "\n")
-    (report_dir / "go-mutesting-agentic.json").write_text(
+    (report_dir / "mutago-summary.json").write_text(json.dumps(stats) + "\n")
+    (report_dir / "mutago-agentic.json").write_text(
         json.dumps({"msi": stats["msi"], "escaped_count": len(agentic), "mutants": agentic}, indent=2) + "\n"
     )
     (report_dir / "report.json").write_text(json.dumps({"stats": stats, **lists}) + "\n")
@@ -864,18 +864,22 @@ def read_reruns(path: Path) -> list[dict]:
     return records
 
 
-def mutant_id(file: str, mutator: str, removed: str, added: str) -> str:
-    """go-mutesting's stable mutant id (internal/baseline MutantID, v2.8.3):
+def mutant_id(file: str, mutator: str, removed: str, added: str, occurrence: int = 0) -> str:
+    """mutago's stable mutant id (internal/baseline MutantIDAt, v2.10.45):
     the md5 of the relative file, the mutator, and the removed and added diff
-    lines, each followed by a newline; no line numbers."""
-    return hashlib.md5(f"{file}\0{mutator}\0{removed}\0{added}".encode()).hexdigest()
+    lines, each followed by a newline; no line numbers. When occurrence > 0,
+    appends \\0<occurrence> to disambiguate identical-text edits."""
+    key = f"{file}\0{mutator}\0{removed}\0{added}"
+    if occurrence > 0:
+        key += f"\0{occurrence}"
+    return hashlib.md5(key.encode()).hexdigest()
 
 
 def anchored_in(lines: list[str], decl: FuncDecl, anchors: list[str]) -> bool:
     """Whether the anchors appear verbatim and in order in `lines` (a file's
     lines), the first one inside `decl`'s body (after its `func` line, up to
     its closing brace; the `func` line itself only for a one-line function).
-    go-mutesting hashes the exact text, indentation included, so a re-indented
+    mutago hashes the exact text, indentation included, so a re-indented
     line is a different mutant. Unchanged lines may separate the anchors. A
     later code line must lie inside the function too; a later comment line
     may lie anywhere after it, because go/printer can re-flow a comment past
@@ -905,6 +909,30 @@ class ParsedSource(NamedTuple):
     decls: list[FuncDecl]
 
 
+def anchor_hash_matches(
+    file: str,
+    mutator: str,
+    removed: str,
+    added: str,
+    expected_id: str,
+    parsed: ParsedSource | None,
+) -> bool:
+    """Return whether `(removed, added)` hashes via mutago's `MutantIDAt` to
+    `expected_id` at occurrence 0 or a file-bounded positive occurrence."""
+    if mutant_id(file, mutator, removed, added, occurrence=0) == expected_id:
+        return True
+    if parsed is None:
+        return False
+    # mutago disambiguates repeated identical-text edits in a file with 0-based
+    # source-order occurrences (`\x00<occurrence>`). Bound candidate indices by
+    # file line count (with headroom for multi-edit lines) so mismatched IDs fail fast.
+    max_occ = max(len(parsed.lines) * 4, 16)
+    return any(
+        mutant_id(file, mutator, removed, added, occurrence=occ) == expected_id
+        for occ in range(1, max_occ + 1)
+    )
+
+
 def anchor_problem(survivor: dict, mutator: str | None, source: Callable[[str], ParsedSource | None]) -> str | None:
     """Why a ledger entry no longer describes a mutant of the current code
     (refresh-anchors-mutation-ledger design D1), or None. It reads only the
@@ -920,13 +948,13 @@ def anchor_problem(survivor: dict, mutator: str | None, source: Callable[[str], 
     if not removed and (not context or not context.strip()):
         return "unanchored: it removes no line and has no context"
     file, symbol = survivor["file"], survivor["symbol"]
-    if mutator is not None and mutant_id(file, mutator, removed, added) != survivor["id"]:
-        return f"anchor mismatch: removed and added do not hash to the id with {file} and mutator {mutator}"
     try:
         parsed = source(file)
-        decl = find_function(parsed.decls, symbol) if parsed is not None else None
     except PlanError as err:
         return f"symbol unresolved: {err}"
+    if mutator is not None and not anchor_hash_matches(file, mutator, removed, added, survivor["id"], parsed):
+        return f"anchor mismatch: removed and added do not hash to the id with {file} and mutator {mutator}"
+    decl = find_function(parsed.decls, symbol) if parsed is not None else None
     if decl is None:
         return f"symbol missing: {symbol} no longer names a function in {file}"
     if not anchored_in(parsed.lines, decl, (removed or context).splitlines()):
@@ -1335,7 +1363,7 @@ def check_triage(
         failures.append(f"baseline id {missing} has no [[survivor]] entry in the ledger")
     for extra in sorted(set(ledger_ids) - baseline_ids):
         failures.append(f"ledger survivor {extra} is not in the baseline")
-    # go-mutesting gives two mutants with the same diff lines one id (they
+    # mutago gives two mutants with the same diff lines one id (they
     # differ only by line) and suppresses the id when any of them escapes, so
     # one entry per id is enough and the checks below keep one value per id.
     counts = Counter(m["id"] for m in baseline["mutants"])
@@ -1442,7 +1470,7 @@ def check_triage(
 
 RUN_DIR = REPO_ROOT / "artifacts" / "mutation" / "full" / "formal-bindings"
 RUN_COMMAND = "make mutation-formal"
-# scripts/mutation.sh QUALITY_GATE_EXIT_CODE: what go-mutesting returns for a
+# scripts/mutation.sh QUALITY_GATE_EXIT_CODE: what mutago returns for a
 # group that reports escaped mutants.
 QUALITY_GATE_EXIT_CODE = 4
 ANCHOR_KEYS = ("removed", "added", "context")
@@ -1467,7 +1495,7 @@ class Mutant(NamedTuple):
 
 
 def diff_anchor(diff: str) -> tuple[str, str, str | None]:
-    """The removed and added lines of a go-mutesting diff exactly as its
+    """The removed and added lines of a mutago diff exactly as its
     MutantID hashes them (each followed by a newline), and, for a mutant that
     removes no line, the nearest preceding non-blank unchanged line before its
     first added line."""
@@ -1635,7 +1663,7 @@ def load_mutants(report_dir: Path, run_plan: dict) -> list[Mutant]:
     its id recomputed from its diff, sorted by file and line."""
     report = json.loads((report_dir / "report.json").read_text())
     descriptions: dict[str, str] = {}
-    agentic = report_dir / "go-mutesting-agentic.json"
+    agentic = report_dir / "mutago-agentic.json"
     if agentic.exists():
         for mutant in json.loads(agentic.read_text()).get("mutants") or []:
             descriptions.setdefault(mutant.get("id", ""), mutant.get("description", ""))
@@ -1646,7 +1674,7 @@ def load_mutants(report_dir: Path, run_plan: dict) -> list[Mutant]:
             file = report_relative(run_plan, info["originalFilePath"])
             removed, added, context = diff_anchor(raw.get("diff", ""))
             mutator = info["mutatorName"]
-            mid = mutant_id(file, mutator, removed, added)
+            mid = raw.get("id") or mutant_id(file, mutator, removed, added)
             mutants.append(Mutant(mid, status, file, mutator, int(info.get("originalStartLine") or 0), removed, added,
                                   context, descriptions.get(mid, "")))
     return sorted(mutants, key=lambda m: (m.file, m.line, m.mutator, m.id, m.status))
@@ -1669,7 +1697,7 @@ class Attribution:
 def attribute(plan: dict, mutants: list[Mutant]) -> Attribution:
     """Each mutant belongs to the plan function of its file whose line range
     holds its original start line. An id escaped in one mutant and killed in
-    another counts as escaped: go-mutesting's baseline matches by id only."""
+    another counts as escaped: mutago's baseline matches by id only."""
     by_file: dict[str, list[dict]] = {}
     for function in plan["functions"]:
         by_file.setdefault(function["file"], []).append(function)
@@ -2647,7 +2675,7 @@ def main(argv: list[str] | None = None) -> int:
             for mutant, group, file in rerun_scope(load_plan(args.plan), args.ids, args.hint):
                 print(f"{mutant}\t{group}\t{file}")
         elif args.action == "merge-reports":
-            log = args.report_dir / "go-mutesting.log"
+            log = args.report_dir / "mutago.log"
             stats = merge_reports(args.report_dir, log.read_text() if log.exists() else "")
             print(f"formal-bindings: {stats['totalMutantsCount']} mutants: {stats['killedCount']} killed, "
                   f"{stats['escapedCount']} escaped, {stats['skippedCount']} skipped, {stats['errorCount']} errored "
