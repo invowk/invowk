@@ -62,8 +62,12 @@ Our formal-infrastructure audit identified four sources of structural friction i
 ## Maintainer decisions
 
 - **2026-11-30**: Execute `harden-formal-ledger-and-ast` in Wave 0 so all subsequent formal models (`model-container-discovery-and-audit-policies`, `model-server-container-and-acp-lifecycles`) onboard onto clean `go/ast` tooling, empty shrink-only lists, and a 1-digest baseline.
+- **2026-11-30**: Approved triage & architecture choices:
+  1. Classify Windows-only branches on the Linux formal-bindings mutation lane (`virtualPathWalker.follow`, `standardVirtualAnchorsForOS`, `virtualPathResolver.resolveNoFollow`, Windows `os.Root` panic branch in `checkModuleFilePhysicalContainment`, and `pathWithin` cross-volume error) as `abstraction` with explicit cross-platform abstraction notes on their correspondence rows.
+  2. Keep `ScopeConstruction` `globalChildren` (`IsGlobalModule`) and `RootSrc` (`SourceID`) as `type-symbol` until Wave 2 (`DiscoveryPrecedence.als`).
+  3. Empty all `[correspondence] unresolved_elements` (and fail closed in `scripts/formal.py correspondence` and `triage --check`), bind/re-point all 11 `[triage] binding_gaps` (`HostCallbackToken: Auth` -> `Server.admitConn`, `HostCallbackToken: End` -> `ContainerRuntime.prepareContainerExecution`, `ModulePathContainment: unpackInside` -> `normalizeZIPPath` + `validateDestinationPath`), empty `[triage] orphaned_survivors`, remove stale `finding = "F5"` from `LockIntegrity.findingF5FreshCacheSync`, and consolidate `formal-bindings.toml` to 1 canonical digest (`27035e350d60400df7938d6be581fca57d090f181db15709520ac78eee40a4d6`).
 
-## Open questions
+## Resolved questions
 
-- **Windows-only survivors on Linux mutation lane**: Confirm whether Windows-only branches (`virtualPathWalker.follow`, `standardVirtualAnchorsForOS`, `virtualPathResolver.resolveNoFollow`) should be classified under `abstraction` (cross-platform OS volume layout tested outside the Linux formal mutation lane) or remain deferred `binding-gap` until a Windows mutation job exists.
-- **Re-pointing `ScopeConstruction` type-symbol rows**: Confirm whether to keep `globalChildren`/`RootSrc` as `type-symbol` or bind them to `Discovery.appendModulesWithVendored`/`Discovery.mergeDuplicateModule`/`Discovery.DiscoverCommandSet` alongside the Wave 2 `DiscoveryPrecedence.als` model.
+- **Windows-only survivors on Linux mutation lane**: Classified under `abstraction` with explicit cross-platform OS volume layout / path-separator notes on their correspondence rows.
+- **Re-pointing `ScopeConstruction` type-symbol rows**: Kept `globalChildren`/`RootSrc` as `type-symbol` for Wave 2 (`DiscoveryPrecedence.als`).

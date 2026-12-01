@@ -256,7 +256,7 @@ change.
 | F2 | serverbase | A terminal state is overwritten: Stopped becomes Failed | Fixed: terminal transitions CAS from the observed state and re-read on failure; the pre-fix code is kept as `Serverbase.mutantPreFixF2BlindStore` | (shipped) |
 | F3 | atomic write | No fsync: power loss can leave an empty lock file | Fixed: the temp file is fsynced before the rename and the directory after it (skipped on Windows); the pre-fix code is kept as `AtomicWrite.mutantPreFixNoSync*` | (shipped) |
 | F4 | lock integrity | A v1.0 lock without hashes accepts any vendored content | Fixed: discovery and vendoring reject hashless entries, and sync refetches instead of trusting a cached copy; the pre-fix code is kept as `LockIntegrity.mutantPreFixF4TrustHashless` | (shipped) |
-| F5 | lock integrity | Fresh-cache sync trusted fetched content and rewrote the lock hash | Fixed by #142; `LockIntegrity.f5FixedSync` passes | (shipped) |
+| F5 | lock integrity | Fresh-cache sync trusted fetched content and rewrote the lock hash | Fixed by #142; `LockIntegrity.f5FixedSync` passes (`findingF5FreshCacheSync` kept as regression mutant) | (shipped) |
 | F6 | lock integrity | A sibling's vendored copy is admitted through the caller's lock without the caller's hash | Fixed: admission compares the caller's locked hash with the discovered copy; the pre-fix code is kept as `LockIntegrity.mutantPreFixF6AdmitByIdentity` | (shipped) |
 | F7 | SSH tokens | A session opened with a token outlives its execution; revocation blocks only new logins | Fixed: revocation closes the connections the token authenticated; the pre-fix code is kept as `HostCallbackToken.mutantPreFixF7RevokeKeepsSessions` | (shipped) |
 | F8 | concurrent module commands | Lost updates: sync or update saves a lock built from files read before its fetch, dropping a concurrent add or resurrecting a concurrent remove, and a duplicate add's rollback erases another process's successful add | Fixed (module-concurrency-rollback): `invowk module add`, `remove`, `sync`, `update`, `tidy` and `vendor` (and a writing `agent mod change`) take the project's OS advisory lock before their first read and release it after their last write or rollback; the pre-fix code is kept as `ConcurrentModuleEdits.mutantPreFixF8SyncOverwritesConcurrentAdd`, `mutantPreFixF8UpdateOverwritesConcurrentAdd`, `mutantPreFixF8UpdateResurrectsConcurrentRemove` and `mutantPreFixF8DuplicateAddRollsBackOtherAdd`; `syncAddProjectLock`, `updateAddProjectLock`, `updateRemoveProjectLock` and `addAddSameProjectLock` pass; replays `TestConcurrentEdits_F8SyncKeepsConcurrentAdd`, `TestConcurrentEdits_F8UpdateKeepsConcurrentAdd`, `TestConcurrentEdits_F8UpdateKeepsConcurrentRemove` and `TestConcurrentEdits_F8DuplicateAddKeepsOtherAdd` | (shipped) |
@@ -395,14 +395,15 @@ Measurements (2026-09-25; `[ci.budget]` records the run IDs):
 | Check models | 369 s (CI run 36180026549, full model set); 173 s local | 26 min | ci |
 | Trace validation | 164 s (CI max over post-sibling PR runs); 25 s local | 12 min | ci |
 | Replay golden vectors and property tests | 19 s (CI max); 3.3 s local | 2 min | ci |
-| Deep property tests | never run in CI; 15.7 s local, assumed 4x slower on a 4-core runner | 2 min | local |
-| Binding reach | 37.1 s in CI (run 43657442830, one run: a soft overrun of the 36 s local budget); 11.8 s local with a cold coverage build (3-9 s warm) | 3 min (the larger of `max(2, ceil(4 x 2 x 11.8 / 60))` = 2 and `ceil(4 x 37.1 / 60)` = 3, until three CI runs replace it) | local (`[reach]`, 36 s soft) |
+| Deep property tests | scoped via `FORMAL_RAPID_FILES` to `*_formal_test.go` and `*_rapid_test.go` (`*_prop_test.go` excluded); 15.7 s local, assumed 4x slower on a 4-core runner | 2 min | local |
+| Binding reach | 37.1 s in CI (run 43657442830, one run: a soft overrun of the 36 s local budget); 11.3-14.5 s local on 199/199 triples (11.8 s pre-closure cold build on 53/53) | 3 min (the larger of `max(2, ceil(4 x 2 x 11.8 / 60))` = 2 and `ceil(4 x 37.1 / 60)` = 3, until three CI runs replace it) | local (`[reach]`, 36 s soft) |
 | Job | | 49 min (the workflow's step timeouts sum to 45; the job must exceed that plus 3) | |
 
-Every per-model and per-suite soft budget has `budget_source = "ci"`: three
+Every model and suite soft budget except `VirtualPathHarness` (`budget_source = "local"`, `budget_seconds = 12`) has `budget_source = "ci"`: three
 `workflow_dispatch` runs on `main` (2026-09-25; `[ci.budget]` records the run
-IDs) set them to `ceil(1.5 x CI max)` (promote-formal-ci-gate task 2.5). Only
-the `[reach]` budget is still `local`, until three CI runs replace it.
+IDs) set them to `ceil(1.5 x CI max)` (promote-formal-ci-gate task 2.5). `[reach]`
+(`budget_seconds = 36`) and `VirtualPathHarness` remain `local` until three CI
+runs replace them.
 
 ## Promoting the lane
 
@@ -496,6 +497,21 @@ production caller; re-pointing it to `Server.admitConn` is follow-up work) and
 `unpackRejectsEscape` (the model's destination check transcribes
 `normalizeZIPPath` followed by `validateDestinationPath`, not the function
 alone). Their 20 baselined survivors are orphaned and listed in `[triage]`.
+
+On 2026-11-30 (`harden-formal-ledger-and-ast`), Go declaration and function span
+extraction in `scripts/formal.py` and `scripts/formal_mutation.py` moved to the
+stdlib-only AST extractor in `tools/formalast/`, `[correspondence] unresolved_elements`
+(`18` -> `0`) and `[triage]` (`binding_gaps` `11` -> `0`, `orphaned_survivors` `20` -> `0`,
+`stale_survivors` `0`) were emptied and now fail closed if re-populated, `HostCallbackToken: Auth`
+was re-pointed to `Server.admitConn` (`TestHostCallbackToken_AdmitConnSequential`), `End`
+was bound to `ContainerRuntime.prepareContainerExecution`, `ModulePathContainment: unpackInside`
+was bound via `normalizeZIPPath` and `validateDestinationPath`, and consolidated
+`make mutation-formal` + `make mutation-formal-baseline-update` collapsed `tools/mutation/triage/formal-bindings.toml`
+to one canonical digest (`27035e350d60400df7938d6be581fca57d090f181db15709520ac78eee40a4d6`):
+`1986` mutants (`1023` killed, `797` escaped, `166` skipped, `0` errored, MSI `59.87%`),
+`797` baselined survivors (`778` `abstraction` matching row notes including unmodelled I/O
+error-wrapping and Linux-lane Windows-only branches, `19` `equivalent`, `0` `binding-gap`),
+and `72` `[[closed]]` entries (`19` pre-existing + `53` newly closed).
 
 ## Decision record: rejected tools
 

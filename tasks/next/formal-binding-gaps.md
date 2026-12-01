@@ -1,8 +1,11 @@
 # Formal-binding gaps from the first formal-bindings mutation run
 
-> **STATUS: OPEN** (2026-09-25). Follow-up of the `mutation-test-formal-bindings`
-> change. Every entry of `tools/mutation/triage/formal-bindings.toml` points at a
-> section here.
+> **STATUS: CLOSED** (2026-11-30). Follow-up of the `mutation-test-formal-bindings`
+> change, closed by `harden-formal-ledger-and-ast` (`chore/harden-formal-ledger-ast`).
+> Every `[correspondence] unresolved_elements` (`18`), `[triage] binding_gaps` (`11`),
+> `[triage] orphaned_survivors` (`20`), and `[triage] stale_survivors` (`0`) list in
+> `formal/manifest.toml` is empty (`[]`), and `tools/mutation/triage/formal-bindings.toml`
+> is consolidated under one canonical digest (`27035e350d60400df7938d6be581fca57d090f181db15709520ac78eee40a4d6`).
 
 ## Summary
 
@@ -37,7 +40,28 @@ killed by binding `TestLoadEnvFile_ModuleContext` plus all 8 Linux-killable
 gaps) and added 21 (2 `LoadEnvFile` non-module branch, 3 `equivalent` in
 `walk`/`missingVirtualPathSuffix`, 4 Windows-only `resolveNoFollow`
 disallowed-component gaps, 9 `RemoveRequirementIfPresent`, 3
-`LockFile.SaveIfChanged`); both now hold 647.
+`LockFile.SaveIfChanged`); after reconciling the W3 refreshes on `main`, the pre-closure
+ledger held 643 distinct survivor IDs (`625` `binding-gap`, `18` `equivalent`, `19` `[[closed]]`)
+across 12 fragmented baseline digests.
+
+**2026-11-30 closure (`harden-formal-ledger-and-ast`):**
+- Rebound / re-pointed all 11 `[triage] binding_gaps` (including `HostCallbackToken: Auth`
+  -> `Server.admitConn` with `TestHostCallbackToken_AdmitConnSequential`, `HostCallbackToken: End`
+  -> `ContainerRuntime.prepareContainerExecution` with `TestHostCallbackToken_PrepareContainerExecutionRevokesOnAllPaths`,
+  and `ModulePathContainment: unpackInside` -> `normalizeZIPPath` + `validateDestinationPath`
+  with `TestModulePathContainment_UnpackInside`), emptied `[triage] orphaned_survivors` (`20` -> `0`)
+  and `[triage] stale_survivors` (`0`), and resolved all `18` `[correspondence] unresolved_elements` (`18` -> `0`).
+- Strengthened missing assertions across bound tests (`LockFile.SaveIfChanged`, `commandScopeDecision`,
+  `CommandScope.CanCallTarget`, `Base.TransitionTo*`, `ModuleRef.Key`, `GetEffectiveWorkDir`,
+  `checkModuleFilePhysicalContainment`, `copyHashNoEscape`, `RemoveRequirementIfPresent`), closing
+  `53` non-orphan survivors into `[[closed]]` (`72` total `[[closed]]` entries with calibration IDs).
+- Consolidated `make mutation-formal MUTATION_FORMAL_JOBS=6` + two `make mutation-formal-rerun`
+  passes + `make mutation-formal-baseline-update` onto 1 canonical digest
+  (`27035e350d60400df7938d6be581fca57d090f181db15709520ac78eee40a4d6`): `1986` mutants
+  (`1023` killed, `797` escaped, `166` skipped, `0` errored, MSI `59.87%`). All `797`
+  survivors are triaged (`778` `abstraction` matching row notes—covering unmodelled I/O
+  error-wrapping/propagation and Linux-lane Windows-only branches—plus `19` `equivalent`,
+  `0` `binding-gap`).
 
 ## Rows whose binding does not reach the function
 
@@ -61,21 +85,15 @@ Retriage flags:
 - At fa70957b, 391 of 432 baselined survivors carried the original baseline digest while partial refreshes added per-mutant evidence `digest`s (`formal-bindings` ledger has since grown to 647 survivors across 89 planned functions via partial refreshes). That check compares the baseline digest with the rerun records; a separate per-entry anchor check fails whenever an entry's mutated lines leave its function.
 - The 2026-11-19 run on 567e7b00 regenerated 380 of the 419 then-baselined ids: 350 escaped and 30 killed (3 of them the anchors ids above).
 
-## Future work: survivor triage
+## Future work: post-closure items (handled by Wave 2 / non-ledger models)
 
-One follow-up change owns all of this:
-- triage the remaining old-digest survivors and refresh the baseline cleanly (dropping stale per-mutant digests);
-- empty `[triage] stale_survivors` (seeded empty on 2026-11-19; keep it empty: a change that rewrites a bound function refreshes its entries instead);
-- re-point the `Auth` row to `Server.admitConn`;
-- add a `normalizeZIPPath` row for `unpackInside`;
-- model per-OS anchors in `VirtualPathHarness.als` (decision 8), then widen the `anchors` row past its narrow claim (decision 14);
-- reconcile the Alloy-only "`validateDestinationPath` omitted" calibration claim in `module-path-containment-model` ("Seeded copy, discovery, hash, unpack, and harness calibration defects"), which no Go test detects;
-- rename the 18 remaining unresolved model elements, re-key their ledger survivors, and empty `[correspondence] unresolved_elements` (reduced from 34 originally; decision 7);
-- empty `[triage] orphaned_survivors` (decision 9, 20 survivors) and bind the 11 remaining `[triage] binding_gaps` (reduced from 19 originally; 30 total unbound rows including by-design rows; decision 15).
-- re-point the type-symbol rows whose claim a function implements (decision 18). They are by design today, so the `[triage]` lists do not carry them:
-  - `Watch` `backend` (`watcherBackend`, `formal/tla/Watch.tla:22`): "closed channels modelled as fatal errors" is implemented by `Watcher.Run` (`internal/watch/watcher.go:432-433`, `:471-472`), which the `loop` row already binds;
-  - `ScopeConstruction` `globalChildren` (`IsGlobalModule`, `formal/alloy/ScopeConstruction.als:25`): vendored children inherit the global flag in `Discovery.appendModulesWithVendored` (`internal/discovery/discovery_files.go:760-765`), and `Discovery.mergeDuplicateModule` (`internal/discovery/discovery_module_dedupe.go:93-98`) keeps the claim when a global duplicate of an appended module directory is merged into it: a re-pointed row binds both;
-  - `ScopeConstruction` `RootSrc` (`SourceID`, `formal/alloy/ScopeConstruction.als:26`): the cwd invowkfile gets `SourceIDInvowkfile` and no `ModuleID` in `Discovery.DiscoverCommandSet` (`internal/discovery/discovery_commands.go:260-262`).
+All Wave 0 ledger items (`unresolved_elements`, `binding_gaps`, `orphaned_survivors`,
+`stale_survivors`, 1-digest consolidation, deterministic sequential `Server.admitConn`,
+`normalizeZIPPath` + `validateDestinationPath`, and I/O / cross-platform `abstraction` notes)
+are **DONE (2026-11-30)**. Remaining long-term enhancements deferred outside this change:
+- model per-OS anchors in `VirtualPathHarness.als` (decision 8) when a Windows mutation lane exists;
+- re-point `ScopeConstruction` `globalChildren` (`IsGlobalModule`) and `RootSrc` (`SourceID`)
+  from `type-symbol` alongside Wave 2's `DiscoveryPrecedence.als` model.
 
 ## Per-function gaps
 
@@ -345,20 +363,18 @@ explicit abstraction note (`I/O errors are not modelled`) on their rows.
 
 `pkg/invowkmod/verify.go`, 6 survivors. TestLockIntegrity_HashlessEntryIsRejected covers the hashless case; mismatch and error branches are unasserted.
 
-## Flaky mutants (not baselined)
+## Flaky mutants (resolved by sequential admitConn binding)
 
-Two `Server.admitConn` mutants in `internal/sshserver/server_conns.go` change
-outcome between runs under `TestRevocationRacesAuthenticationSafely`, whose
-result depends on goroutine scheduling:
+Two `Server.admitConn` mutants in `internal/sshserver/server_conns.go` previously changed
+outcome between runs under `TestRevocationRacesAuthenticationSafely`:
 
 - `86bfda6c2abc7c8d726b6ec84f181a04` (`defer s.tokenMu.Unlock()` →
-  `s.tokenMu.Unlock()`): escaped in the baseline run, killed in both focused
-  reruns, so it was dropped from the baseline.
+  `s.tokenMu.Unlock()`): race-timing mutant checked by `TestRevocationRacesAuthenticationSafely`
+  under `-race` (killed in single-threaded go-mutesting runs when concurrency interleaves).
 - `4f56f81e6eb939b7fb00014854d51bea` (`s.conns[tokenValue] == nil` →
-  `!= nil`): escaped in the first full run, killed in the baseline run.
-
-A deterministic binding for `admitConn` (a sequential admit of a valid token
-before any revocation, plus the race) would make both stable.
+  `!= nil`): deterministically killed by `TestHostCallbackToken_AdmitConnSequential`
+  (2026-11-30), alongside the 3 sequential `admitConn` gaps (`1f09fe6b`, `568961e3`, `b4981b50`)
+  now listed under `[[closed]]`.
 
 ## Deferred decisions
 

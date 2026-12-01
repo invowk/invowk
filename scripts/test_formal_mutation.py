@@ -1348,7 +1348,8 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(formal.load_unresolved_elements(), [])
 
     def test_non_empty_unresolved_elements_fails_triage_cli(self) -> None:
-        manifest_text = formal.MANIFEST.read_text().replace(
+        orig_text = formal.MANIFEST.read_text()
+        manifest_text = orig_text.replace(
             'unresolved_elements = []',
             'unresolved_elements = ["DependencyClosure: missingEl"]',
         )
@@ -1356,7 +1357,9 @@ class RepositoryTests(unittest.TestCase):
             fake_manifest = Path(tmpdir) / "manifest.toml"
             fake_manifest.write_text(manifest_text)
             buf = io.StringIO()
-            with mock.patch.object(formal, "MANIFEST", fake_manifest), redirect_stdout(buf):
+            with (mock.patch.object(formal, "MANIFEST", fake_manifest),
+                  mock.patch.object(fm, "base_manifest", return_value=tomllib.loads(orig_text)),
+                  redirect_stdout(buf)):
                 code = fm.main(["triage", "--check", "--base", "HEAD"])
             self.assertEqual(code, 1)
             self.assertIn("[correspondence] unresolved_elements: must be empty; remove 'DependencyClosure: missingEl'",
