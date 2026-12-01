@@ -441,7 +441,7 @@ Measurements (2026-09-25; `[ci.budget]` records the run IDs):
 | Binding reach | 37.1 s in CI (run 43657442830, one run: a soft overrun of the 36 s local budget); 10.2-14.5 s local on 286/286 triples | 3 min (the larger of `max(2, ceil(4 x 2 x 11.8 / 60))` = 2 and `ceil(4 x 37.1 / 60)` = 3, until three CI runs replace it) | local (`[reach]`, 36 s soft) |
 | Job | | 51 min (the workflow's step timeouts sum to 47; the job must exceed that plus 3) | |
 
-Every model and suite soft budget except `VirtualPathHarness` (`budget_source = "local"`, `budget_seconds = 12`), `TUIExposureMatrix` (`local`, `7`), `ContainerMountContainment` (`local`, `7`), and `DiscoveryPrecedence` (`local`, `5`) has `budget_source = "ci"`: three `workflow_dispatch` runs on `main` (2026-09-25; `[ci.budget]` records the run IDs) set them to `ceil(1.5 x CI max)` (promote-formal-ci-gate task 2.5). `[reach]` (`budget_seconds = 36`) and those four Alloy models remain `local` until three CI runs replace them.
+Every model and suite soft budget except `VirtualPathHarness` (`budget_source = "local"`, `budget_seconds = 12`), `TUIExposureMatrix` (`local`, `15`), `ContainerMountContainment` (`local`, `93`), and `DiscoveryPrecedence` (`local`, `50`) has `budget_source = "ci"`: three `workflow_dispatch` runs on `main` (2026-09-25; `[ci.budget]` records the run IDs) set them to `ceil(1.5 x CI max)` (promote-formal-ci-gate task 2.5). `[reach]` (`budget_seconds = 36`) and those four Alloy models remain `local` until three CI runs replace them.
 
 ## Promoting the lane
 
