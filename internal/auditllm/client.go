@@ -3,18 +3,17 @@
 package auditllm
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/url"
 	"strings"
 	"time"
-
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
 
 	"github.com/invowk/invowk/internal/llm"
 )
@@ -31,6 +30,11 @@ const (
 	ollamaQwenCoderPullSuggestion = "ollama pull " + DefaultLLMModel
 	// DefaultLLMTimeout is generous to accommodate slow inference on CPU.
 	DefaultLLMTimeout = 2 * time.Minute
+
+	defaultOllamaAPIKey = "ollama"
+	maxLLMResponseBytes = 10 << 20
+	chatCompletionsPath = "/chat/completions"
+	modelsListPath      = "/models"
 )
 
 var (
@@ -80,9 +84,11 @@ type (
 	// LLMClient sends chat completion requests to an OpenAI-compatible API.
 	// Safe for concurrent use — each request creates its own context.
 	LLMClient struct {
-		client *openai.Client
-		model  string
-		url    string
+		httpClient *http.Client
+		baseURL    string
+		apiKey     string
+		model      string
+		url        string
 	}
 
 	// LLMClientConfigInvalidError is returned when LLMClientConfig validation fails.
@@ -109,6 +115,53 @@ type (
 		Model      string
 		Available  []string
 		Suggestion string
+	}
+
+	chatCompletionRequest struct {
+		Model          string                  `json:"model"`
+		Messages       []chatCompletionMessage `json:"messages"`
+		Temperature    float64                 `json:"temperature"`
+		ResponseFormat *responseFormatParam    `json:"response_format,omitempty"`
+	}
+
+	chatCompletionMessage struct {
+		Role    string `json:"role"`
+		Content string `json:"content"`
+	}
+
+	responseFormatParam struct {
+		Type       string          `json:"type"`
+		JSONSchema jsonSchemaParam `json:"json_schema"`
+	}
+
+	jsonSchemaParam struct {
+		Name        string `json:"name"`
+		Description string `json:"description,omitempty"`
+		Schema      any    `json:"schema"`
+		Strict      bool   `json:"strict"`
+	}
+
+	chatCompletionResponse struct {
+		Choices []chatCompletionChoice `json:"choices"`
+	}
+
+	chatCompletionChoice struct {
+		FinishReason string                `json:"finish_reason"`
+		Message      chatCompletionMessage `json:"message"`
+	}
+
+	modelListResponse struct {
+		Data []modelEntry `json:"data"`
+	}
+
+	modelEntry struct {
+		ID string `json:"id"`
+	}
+
+	apiErrorEnvelope struct {
+		Error struct {
+			Message string `json:"message"`
+		} `json:"error"`
 	}
 )
 
@@ -187,33 +240,26 @@ func (c LLMClientConfig) withDefaults() LLMClientConfig {
 }
 
 // NewLLMClient creates an LLMClient configured for the given endpoint.
-// The underlying openai.Client handles HTTP lifecycle and retries.
+// It uses stdlib net/http directly against OpenAI-compatible Chat Completions
+// and Models REST endpoints, avoiding ambient environment overrides.
 func NewLLMClient(cfg LLMClientConfig) (*LLMClient, error) {
 	cfg = cfg.withDefaults()
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
 
-	opts := []option.RequestOption{
-		option.WithBaseURL(cfg.BaseURL),
-		option.WithHTTPClient(&http.Client{Timeout: cfg.Timeout}),
+	apiKey := cfg.APIKey
+	if apiKey == "" {
+		// Suppress unauthenticated local-server quirks and preserve explicit bearer semantics.
+		apiKey = defaultOllamaAPIKey
 	}
-
-	// Only set API key when provided — local servers like Ollama
-	// reject non-empty Authorization headers in some configurations.
-	if cfg.APIKey != "" {
-		opts = append(opts, option.WithAPIKey(cfg.APIKey))
-	} else {
-		// Suppress the SDK's automatic OPENAI_API_KEY env var lookup.
-		opts = append(opts, option.WithAPIKey("ollama"))
-	}
-
-	client := openai.NewClient(opts...)
 
 	return &LLMClient{
-		client: &client,
-		model:  cfg.Model,
-		url:    cfg.BaseURL,
+		httpClient: &http.Client{Timeout: cfg.Timeout},
+		baseURL:    strings.TrimRight(cfg.BaseURL, "/"),
+		apiKey:     apiKey,
+		model:      cfg.Model,
+		url:        cfg.BaseURL,
 	}, nil
 }
 
@@ -221,19 +267,21 @@ func NewLLMClient(cfg LLMClientConfig) (*LLMClient, error) {
 // Returns the assistant's response content. The context controls the request
 // lifecycle; callers should set appropriate deadlines for LLM inference.
 func (c *LLMClient) Complete(ctx context.Context, systemPrompt, userPrompt string) (string, error) {
-	resp, err := c.client.Chat.Completions.New(ctx, openai.ChatCompletionNewParams{
+	reqBody := chatCompletionRequest{
 		Model: c.model,
-		Messages: []openai.ChatCompletionMessageParamUnion{
-			openai.SystemMessage(systemPrompt),
-			openai.UserMessage(userPrompt),
+		Messages: []chatCompletionMessage{
+			{Role: "system", Content: systemPrompt},
+			{Role: "user", Content: userPrompt},
 		},
-		Temperature: param.NewOpt(0.0),
-	})
-	if err != nil {
+		Temperature: 0.0,
+	}
+
+	var resp chatCompletionResponse
+	if err := c.doJSON(ctx, http.MethodPost, c.baseURL+chatCompletionsPath, reqBody, &resp); err != nil {
 		return "", c.classifyError(err)
 	}
 
-	return completionContent(resp)
+	return completionContent(&resp)
 }
 
 // CompleteJSONSchema requests schema-constrained JSON from providers known to
@@ -247,49 +295,30 @@ func (c *LLMClient) CompleteJSONSchema(ctx context.Context, systemPrompt, userPr
 		return "", &LLMClientConfigInvalidError{Reason: "structured output schema name is required"}
 	}
 
-	resp, err := c.client.Chat.Completions.New(ctx, openai.ChatCompletionNewParams{
+	reqBody := chatCompletionRequest{
 		Model: c.model,
-		Messages: []openai.ChatCompletionMessageParamUnion{
-			openai.SystemMessage(systemPrompt),
-			openai.UserMessage(userPrompt),
+		Messages: []chatCompletionMessage{
+			{Role: "system", Content: systemPrompt},
+			{Role: "user", Content: userPrompt},
 		},
-		ResponseFormat: openai.ChatCompletionNewParamsResponseFormatUnion{
-			OfJSONSchema: &openai.ResponseFormatJSONSchemaParam{
-				JSONSchema: openai.ResponseFormatJSONSchemaJSONSchemaParam{
-					Name:        format.Name,
-					Description: openai.String(format.Description),
-					Schema:      format.Schema,
-					Strict:      openai.Bool(format.Strict),
-				},
+		Temperature: 0.0,
+		ResponseFormat: &responseFormatParam{
+			Type: "json_schema",
+			JSONSchema: jsonSchemaParam{
+				Name:        format.Name,
+				Description: format.Description,
+				Schema:      format.Schema,
+				Strict:      format.Strict,
 			},
 		},
-		Temperature: param.NewOpt(0.0),
-	})
-	if err != nil {
+	}
+
+	var resp chatCompletionResponse
+	if err := c.doJSON(ctx, http.MethodPost, c.baseURL+chatCompletionsPath, reqBody, &resp); err != nil {
 		return "", c.classifyError(err)
 	}
 
-	return completionContent(resp)
-}
-
-func completionContent(resp *openai.ChatCompletion) (string, error) {
-	if len(resp.Choices) == 0 {
-		return "", fmt.Errorf("%w: no choices in response", llm.ErrLLMEmptyResponse)
-	}
-
-	choice := resp.Choices[0]
-
-	// Check for content filtering.
-	if choice.FinishReason == "content_filter" {
-		return "", fmt.Errorf("%w: model refused to analyze content", llm.ErrLLMResponseContentFiltered)
-	}
-
-	content := strings.TrimSpace(choice.Message.Content)
-	if content == "" {
-		return "", fmt.Errorf("%w: empty content in response", llm.ErrLLMEmptyResponse)
-	}
-
-	return content, nil
+	return completionContent(&resp)
 }
 
 // VerifyModel checks that the configured model is available on the server by
@@ -297,15 +326,16 @@ func completionContent(resp *openai.ChatCompletion) (string, error) {
 // LLMModelNotFoundError with available models and suggestions if not.
 // Server connectivity errors are returned directly for consistent handling.
 func (c *LLMClient) VerifyModel(ctx context.Context) error {
-	page, err := c.client.Models.List(ctx)
-	if err != nil {
+	var list modelListResponse
+	if err := c.doJSON(ctx, http.MethodGet, c.baseURL+modelsListPath, nil, &list); err != nil {
 		return c.classifyError(err)
 	}
 
-	available := make([]string, 0, len(page.Data))
-	for i := range page.Data {
-		available = append(available, page.Data[i].ID)
-		if page.Data[i].ID == c.model {
+	available := make([]string, 0, len(list.Data))
+	for i := range list.Data {
+		id := list.Data[i].ID
+		available = append(available, id)
+		if id == c.model {
 			return nil
 		}
 	}
@@ -325,12 +355,108 @@ func (c *LLMClient) VerifyModel(ctx context.Context) error {
 	}
 }
 
+func (c *LLMClient) doJSON(ctx context.Context, method, endpoint string, reqBody, dst any) error {
+	var body io.Reader = http.NoBody
+	if reqBody != nil {
+		payload, err := json.Marshal(reqBody)
+		if err != nil {
+			return fmt.Errorf("marshal LLM request: %w", err)
+		}
+		body = bytes.NewReader(payload)
+	}
+
+	req, err := http.NewRequestWithContext(ctx, method, endpoint, body)
+	if err != nil {
+		return fmt.Errorf("build LLM HTTP request: %w", err)
+	}
+
+	req.Header.Set("Authorization", "Bearer "+c.apiKey)
+	req.Header.Set("Accept", "application/json")
+	if reqBody != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return fmt.Errorf("send LLM HTTP request: %w", err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+
+	rawBody, err := io.ReadAll(io.LimitReader(resp.Body, maxLLMResponseBytes))
+	if err != nil {
+		return fmt.Errorf("read LLM response: %w", err)
+	}
+
+	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
+		return &LLMRequestError{
+			StatusCode: resp.StatusCode,
+			Body:       extractAPIErrorMessage(rawBody),
+		}
+	}
+
+	if err := json.Unmarshal(rawBody, dst); err != nil {
+		return fmt.Errorf("decode LLM response: %w", err)
+	}
+
+	return nil
+}
+
 func (c *LLMClient) supportsStructuredOutput() bool {
 	parsed, err := url.Parse(c.url)
 	if err != nil {
 		return false
 	}
 	return strings.EqualFold(parsed.Hostname(), "api.openai.com")
+}
+
+// classifyError maps HTTP, context, and network errors to typed audit errors.
+func (c *LLMClient) classifyError(err error) error {
+	if reqErr, ok := errors.AsType[*LLMRequestError](err); ok && reqErr != nil {
+		return reqErr
+	}
+
+	// Context cancellation or deadline exceeded — pass through directly
+	// so the scanner's partial-results model handles it naturally.
+	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		return err
+	}
+
+	// Check for network-level errors (connection refused, DNS failure).
+	if netErr, ok := errors.AsType[*net.OpError](err); ok && netErr != nil {
+		return &LLMServerUnavailableError{URL: c.url, Err: err}
+	}
+
+	return fmt.Errorf("%w: %w", llm.ErrLLMRequestFailed, err)
+}
+
+func extractAPIErrorMessage(rawBody []byte) string {
+	var env apiErrorEnvelope
+	if err := json.Unmarshal(rawBody, &env); err == nil {
+		if msg := strings.TrimSpace(env.Error.Message); msg != "" {
+			return msg
+		}
+	}
+	return strings.TrimSpace(string(rawBody))
+}
+
+func completionContent(resp *chatCompletionResponse) (string, error) {
+	if len(resp.Choices) == 0 {
+		return "", fmt.Errorf("%w: no choices in response", llm.ErrLLMEmptyResponse)
+	}
+
+	choice := resp.Choices[0]
+
+	// Check for content filtering.
+	if choice.FinishReason == "content_filter" {
+		return "", fmt.Errorf("%w: model refused to analyze content", llm.ErrLLMResponseContentFiltered)
+	}
+
+	content := strings.TrimSpace(choice.Message.Content)
+	if content == "" {
+		return "", fmt.Errorf("%w: empty content in response", llm.ErrLLMEmptyResponse)
+	}
+
+	return content, nil
 }
 
 // suggestCodeModel returns the best code-focused model from the available list,
@@ -356,28 +482,4 @@ func suggestCodeModel(available []string) string {
 	}
 
 	return ollamaQwenCoderPullSuggestion
-}
-
-// classifyError maps SDK and network errors to typed audit errors.
-func (c *LLMClient) classifyError(err error) error {
-	// Check for network-level errors (connection refused, DNS failure).
-	if netErr, ok := errors.AsType[*net.OpError](err); ok && netErr != nil {
-		return &LLMServerUnavailableError{URL: c.url, Err: err}
-	}
-
-	// The openai-go SDK wraps API errors; check for HTTP status codes.
-	if apiErr, ok := errors.AsType[*openai.Error](err); ok {
-		return &LLMRequestError{
-			StatusCode: apiErr.StatusCode,
-			Body:       apiErr.Message,
-		}
-	}
-
-	// Context cancellation or deadline exceeded — pass through directly
-	// so the scanner's partial-results model handles it naturally.
-	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
-		return err
-	}
-
-	return fmt.Errorf("%w: %w", llm.ErrLLMRequestFailed, err)
 }
