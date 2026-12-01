@@ -12,13 +12,13 @@ configurations must not use SYMMETRY or VIEW.
 Standard library only (Python 3.11+ for tomllib).
 
 Usage:
-    scripts/formal.py fetch
+    scripts/formal.py fetch [--tool all|alloy|tla|everystate]
     scripts/formal.py alloy [MODEL ...]
-    scripts/formal.py tla [MODEL ...]
+    scripts/formal.py tla [--tla-engine tlc|everystate|both] [MODEL ...]
     scripts/formal.py golden [--check] [MODEL ...]
-    scripts/formal.py traces [TRACE ...]
+    scripts/formal.py traces [--tla-engine tlc|everystate|both] [TRACE ...]
     scripts/formal.py correspondence
-    scripts/formal.py all
+    scripts/formal.py all [--tla-engine tlc|everystate|both]
     scripts/formal.py snapshot [--out FILE] [--compare FILE]
     scripts/formal.py affected --event EVENT [--base SHA] [--head SHA]
     scripts/formal.py replay-plan [--format text|github]
@@ -36,17 +36,19 @@ import hashlib
 import io
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import threading
 import time
 import tomllib
 import urllib.request
 import xml.etree.ElementTree as ET  # noqa: S405 - parses local Alloy output only
 from collections.abc import Iterable, Sequence
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = REPO_ROOT / "formal" / "manifest.toml"
@@ -60,6 +62,8 @@ VERDICT_NONE = "NO-VERDICT"
 EXPECTED_VERDICTS = {VERDICT_PASS, VERDICT_COUNTEREXAMPLE, VERDICT_INSTANCE}
 # `ci`: measured on CI runners; `local`: provisional, measured on a workstation.
 BUDGET_SOURCES = {"ci", "local"}
+TLA_ENGINES = ("tlc", "everystate", "both")
+SUPPORTED_EVERYSTATE_PLATFORMS = {"linux_amd64", "linux_arm64", "darwin_amd64", "darwin_arm64", "windows_amd64"}
 
 
 class FormalError(Exception):
@@ -77,6 +81,28 @@ class Tool:
     @property
     def path(self) -> Path:
         return TOOL_DIR / self.jar
+
+
+@dataclasses.dataclass(frozen=True)
+class PlatformArtifact:
+    url: str
+    archive_sha256: str
+    binary_sha256: str
+
+
+@dataclasses.dataclass(frozen=True)
+class BinaryTool:
+    name: str
+    version: str
+    format: str
+    platforms: dict[str, PlatformArtifact]
+
+    def binary_name(self, plat: str) -> str:
+        ext = ".exe" if plat.startswith("windows_") else ""
+        return f"{self.name}-{self.version}{ext}"
+
+    def binary_path(self, plat: str) -> Path:
+        return TOOL_DIR / self.binary_name(plat)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -158,7 +184,10 @@ class TraceSuite:
 # otherwise fall back silently to a default (for example `scop =` on a golden
 # command), so the loader rejects it.
 TOP_KEYS = {"tools", "model", "trace", "ci", "reach", "correspondence", "triage"}
+TOOL_NAMES = {"alloy", "tla", "everystate"}
 TOOL_KEYS = {"version", "jar", "url", "sha256"}
+BINARY_TOOL_KEYS = {"version", "format", "platforms"}
+PLATFORM_ARTIFACT_KEYS = {"url", "archive_sha256", "binary_sha256"}
 BUDGET_KEYS = {"budget_seconds", "budget_source"}
 MODEL_KEYS = {"name", "tool", "file", "calibration", "golden", "command", "constants", "scope", *BUDGET_KEYS}
 GOLDEN_KEYS = {"command", "output", "max_bytes"}
@@ -199,7 +228,39 @@ def check_tool_keys(table: str, raw: dict, tool: str) -> None:
             raise FormalError(f"manifest {table}: key(s) {', '.join(misplaced)} are {other}-only, but the model's tool is {tool}")
 
 
-def load_manifest(path: Path = MANIFEST) -> tuple[dict[str, Tool], list[Model]]:
+def parse_binary_tool(key: str, raw: dict) -> BinaryTool:
+    if not isinstance(raw, dict):
+        raise FormalError(f"manifest [tools.{key}] must be a table")
+    check_keys(f"[tools.{key}]", raw, BINARY_TOOL_KEYS)
+    version = raw.get("version")
+    fmt = raw.get("format")
+    platforms_raw = raw.get("platforms")
+    if not isinstance(version, str) or not version.strip():
+        raise FormalError(f"manifest [tools.{key}]: version must be a non-empty string")
+    if fmt != "tar.gz":
+        raise FormalError(f"manifest [tools.{key}]: format must be 'tar.gz', got {fmt!r}")
+    if not isinstance(platforms_raw, dict) or not platforms_raw:
+        raise FormalError(f"manifest [tools.{key}]: platforms must be a non-empty table")
+    check_keys(f"[tools.{key}.platforms]", platforms_raw, SUPPORTED_EVERYSTATE_PLATFORMS)
+    platforms: dict[str, PlatformArtifact] = {}
+    for plat, praw in platforms_raw.items():
+        where = f"[tools.{key}.platforms.{plat}]"
+        if not isinstance(praw, dict):
+            raise FormalError(f"manifest {where} must be a table")
+        check_keys(where, praw, PLATFORM_ARTIFACT_KEYS)
+        for field in ("url", "archive_sha256", "binary_sha256"):
+            val = praw.get(field)
+            if not isinstance(val, str) or not val.strip():
+                raise FormalError(f"manifest {where}: {field} must be a non-empty string")
+        platforms[plat] = PlatformArtifact(
+            url=praw["url"],
+            archive_sha256=praw["archive_sha256"],
+            binary_sha256=praw["binary_sha256"],
+        )
+    return BinaryTool(name=key, version=version, format=fmt, platforms=platforms)
+
+
+def load_manifest(path: Path = MANIFEST) -> tuple[dict[str, Tool | BinaryTool], list[Model]]:
     with path.open("rb") as handle:
         data = tomllib.load(handle)
     check_keys("top level", data, TOP_KEYS)
@@ -209,14 +270,17 @@ def load_manifest(path: Path = MANIFEST) -> tuple[dict[str, Tool], list[Model]]:
     check_keys("[correspondence]", data.get("correspondence", {}), CORRESPONDENCE_KEYS)
     if "triage" in data:
         parse_triage(data["triage"])
-    for key, raw in data.get("tools", {}).items():
-        check_keys(f"[tools.{key}]", raw, TOOL_KEYS)
+    tools_raw = data.get("tools", {})
+    check_keys("[tools]", tools_raw, TOOL_NAMES)
+    tools: dict[str, Tool | BinaryTool] = {}
+    for key, raw in tools_raw.items():
+        if key == "everystate":
+            tools[key] = parse_binary_tool(key, raw)
+        else:
+            check_keys(f"[tools.{key}]", raw, TOOL_KEYS)
+            tools[key] = Tool(name=key, version=raw["version"], jar=raw["jar"], url=raw["url"], sha256=raw["sha256"])
     for raw in data.get("trace", []):
         check_keys(f"[[trace]] {raw.get('name', '?')}", raw, TRACE_KEYS)
-    tools = {
-        key: Tool(name=key, version=v["version"], jar=v["jar"], url=v["url"], sha256=v["sha256"])
-        for key, v in data.get("tools", {}).items()
-    }
     models = []
     for raw in data.get("model", []):
         where = f"[[model]] {raw.get('name', '?')}"
@@ -449,8 +513,115 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
-def verify_tool(tool: Tool) -> Path:
-    """Verify a pinned tool jar's checksum; a mismatch removes the jar."""
+def current_platform() -> str:
+    system = platform.system().lower()
+    machine = platform.machine().lower()
+    os_map = {"linux": "linux", "darwin": "darwin", "windows": "windows"}
+    arch_map = {"x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64", "arm64": "arm64"}
+    goos = os_map.get(system)
+    goarch = arch_map.get(machine)
+    if not goos or not goarch:
+        raise FormalError(f"unsupported host platform {system}/{machine} for binary formal tools")
+    return f"{goos}_{goarch}"
+
+
+def platform_spec(tool: BinaryTool, plat: str | None = None) -> tuple[str, PlatformArtifact]:
+    resolved = plat or current_platform()
+    spec = tool.platforms.get(resolved)
+    if spec is None:
+        raise FormalError(
+            f"{tool.name} {tool.version}: unsupported platform {resolved!r} "
+            f"(declared: {', '.join(sorted(tool.platforms))})"
+        )
+    return resolved, spec
+
+
+def validate_tar_member_name(name: str) -> None:
+    if not name or name.startswith(("/", "\\")) or "\\" in name or ":" in name:
+        raise FormalError(f"unsafe archive member path {name!r}")
+    posix = PurePosixPath(name)
+    if posix.is_absolute() or ".." in posix.parts:
+        raise FormalError(f"archive path traversal rejected: {name!r}")
+
+
+def safe_extract_tar_gz_binary(archive_path: Path, expected_name: str, dest_path: Path) -> None:
+    """Extract a single binary from a .tar.gz archive without tarfile path traversal."""
+    with tarfile.open(archive_path, "r:gz") as tf:
+        matches = []
+        for member in tf.getmembers():
+            validate_tar_member_name(member.name)
+            if member.issym() or member.islnk():
+                raise FormalError(f"archive symlink/hardlink rejected: {member.name!r}")
+            if member.isdir():
+                continue
+            if not member.isfile():
+                raise FormalError(f"archive non-regular member rejected: {member.name!r}")
+            if PurePosixPath(member.name).name == expected_name:
+                matches.append(member)
+        if len(matches) != 1:
+            raise FormalError(
+                f"archive {archive_path.name}: expected exactly 1 {expected_name!r} binary, found {len(matches)}"
+            )
+        extracted = tf.extractfile(matches[0])
+        if extracted is None:
+            raise FormalError(f"archive {archive_path.name}: failed to read {matches[0].name!r}")
+        partial = dest_path.with_name(dest_path.name + ".part")
+        try:
+            with extracted, partial.open("wb") as out:
+                shutil.copyfileobj(extracted, out)
+            partial.chmod(0o755)
+            partial.replace(dest_path)
+        except Exception:
+            partial.unlink(missing_ok=True)
+            raise
+
+
+def verify_binary_tool(tool: BinaryTool, plat: str | None = None) -> Path:
+    """Verify a pinned binary tool's SHA-256; a mismatch removes the binary."""
+    resolved, spec = platform_spec(tool, plat)
+    path = tool.binary_path(resolved)
+    if not path.exists():
+        raise FormalError(
+            f"{tool.name} {tool.version} is not installed at {path}; run: scripts/formal.py fetch --tool {tool.name}"
+        )
+    actual = sha256_of(path)
+    if actual != spec.binary_sha256:
+        path.unlink(missing_ok=True)
+        raise FormalError(
+            f"{tool.name} {tool.version} ({resolved}): checksum mismatch "
+            f"(expected {spec.binary_sha256}, got {actual}); removed {path}"
+        )
+    print(f"tool {tool.name} {tool.version} ({resolved}) sha256:{actual}")
+    return path
+
+
+def ensure_binary_tool(tool: BinaryTool, plat: str | None = None) -> Path:
+    """Lazily fetch, archive-verify, safely extract, and binary-verify a pinned binary tool."""
+    resolved, spec = platform_spec(tool, plat)
+    dest = tool.binary_path(resolved)
+    if not dest.exists():
+        TOOL_DIR.mkdir(parents=True, exist_ok=True)
+        archive = TOOL_DIR / f".{tool.name}-{tool.version}-{resolved}.tar.gz.part"
+        try:
+            with urllib.request.urlopen(spec.url, timeout=120) as response, archive.open("wb") as out:  # noqa: S310
+                shutil.copyfileobj(response, out)
+            actual_archive = sha256_of(archive)
+            if actual_archive != spec.archive_sha256:
+                raise FormalError(
+                    f"{tool.name} {tool.version} ({resolved}): archive checksum mismatch "
+                    f"(expected {spec.archive_sha256}, got {actual_archive}); removed {archive}"
+                )
+            expected_member = f"{tool.name}.exe" if resolved.startswith("windows_") else tool.name
+            safe_extract_tar_gz_binary(archive, expected_member, dest)
+        finally:
+            archive.unlink(missing_ok=True)
+    return verify_binary_tool(tool, resolved)
+
+
+def verify_tool(tool: Tool | BinaryTool) -> Path:
+    """Verify a pinned tool's checksum; a mismatch removes the artifact."""
+    if isinstance(tool, BinaryTool):
+        return verify_binary_tool(tool)
     path = tool.path
     if not path.exists():
         raise FormalError(f"{tool.name} {tool.version} is not installed at {path}; run: scripts/formal.py fetch")
@@ -462,8 +633,10 @@ def verify_tool(tool: Tool) -> Path:
     return path
 
 
-def ensure_tool(tool: Tool) -> Path:
-    """Fetch a pinned tool jar if absent, then verify it before every use."""
+def ensure_tool(tool: Tool | BinaryTool) -> Path:
+    """Fetch a pinned tool if absent, then verify it before every use."""
+    if isinstance(tool, BinaryTool):
+        return ensure_binary_tool(tool)
     if not tool.path.exists():
         TOOL_DIR.mkdir(parents=True, exist_ok=True)
         partial = tool.path.with_suffix(tool.path.suffix + ".part")
@@ -742,6 +915,36 @@ def run_tlc(jar: Path, spec: str, cfg_text: str, work: Path, extra_args: tuple[s
     return output
 
 
+def run_everystate(binary: Path, spec: str, cfg_text: str, work: Path, extra_args: tuple[str, ...] = ()) -> str:
+    """Run everystate on `spec` (a module staged into `work`) and return its output."""
+    cfg = work / "run.cfg"
+    cfg.write_text(cfg_text)
+    completed = subprocess.run(
+        [str(binary), "-workers", "1", *extra_args, "-config", str(cfg), spec],
+        capture_output=True, text=True, check=False, cwd=work,
+    )
+    output = completed.stdout + completed.stderr
+    (work / "everystate.log").write_text(output)
+    return output
+
+
+def validate_tla_engine(engine: str) -> None:
+    if engine not in TLA_ENGINES:
+        raise FormalError(f"unknown TLA+ engine {engine!r}; expected one of {', '.join(TLA_ENGINES)}")
+    if engine == "everystate" and os.environ.get("GITHUB_ACTIONS") == "true":
+        raise FormalError(
+            "--tla-engine everystate is rejected when GITHUB_ACTIONS=true: "
+            "everystate omits action-coverage counts required by dead_actions; use --tla-engine tlc or both"
+        )
+
+
+def warn_everystate_no_coverage() -> None:
+    print(
+        "WARNING: everystate does not emit action-coverage counts; "
+        "dead_actions checks are skipped and TLC remains authoritative (run 'make formal-tla' before push)"
+    )
+
+
 def stage_tla_modules(work: Path, extra: tuple[Path, ...] = ()) -> None:
     """Copy the models (and any generated modules) into a fresh work directory."""
     if work.exists():
@@ -832,7 +1035,9 @@ def attribute_temporal_violation(result: TlcResult, cmd: Command) -> TlcResult:
     return result
 
 
-def evaluate_tlc_command(model: Model, cmd: Command, result: TlcResult) -> list[str]:
+def evaluate_tlc_command(
+    model: Model, cmd: Command, result: TlcResult, check_coverage: bool = True
+) -> list[str]:
     failures = []
     if result.verdict != cmd.expect:
         failures.append(f"{model.name}.{cmd.name}: expected {cmd.expect}, observed {result.verdict}")
@@ -840,9 +1045,10 @@ def evaluate_tlc_command(model: Model, cmd: Command, result: TlcResult) -> list[
         failures.append(
             f"{model.name}.{cmd.name}: counterexample names {result.violated!r}, not the guarded property {cmd.property!r}"
         )
-    uncovered = [a for a in result.zero_state_actions if a not in cmd.dead_actions]
-    if cmd.expect == VERDICT_PASS and uncovered:
-        failures.append(f"{model.name}.{cmd.name}: actions with zero generated states: {', '.join(uncovered)}")
+    if check_coverage:
+        uncovered = [a for a in result.zero_state_actions if a not in cmd.dead_actions]
+        if cmd.expect == VERDICT_PASS and uncovered:
+            failures.append(f"{model.name}.{cmd.name}: actions with zero generated states: {', '.join(uncovered)}")
     if cmd.distinct_states and result.distinct_states != cmd.distinct_states:
         print(
             f"WARNING: {model.name}.{cmd.name}: distinct states {result.distinct_states} "
@@ -851,15 +1057,74 @@ def evaluate_tlc_command(model: Model, cmd: Command, result: TlcResult) -> list[
     return failures
 
 
-def check_tlc_models(
-    jar: Path, models: list[Model], results: dict[str, dict] | None = None, timings: dict[str, float] | None = None
+def compare_tlc_results(
+    model: Model,
+    cmd: Command,
+    tlc_result: TlcResult,
+    everystate_result: TlcResult,
+    tlc_output: str = "",
+    everystate_output: str = "",
 ) -> list[str]:
-    """Check every command of every TLC model in parallel, one JVM each, and
-    print each result as it completes.
+    """Assert side-by-side (verdict, violated, distinct_states) parity between TLC and everystate."""
+    tlc_key = (tlc_result.verdict, tlc_result.violated, tlc_result.distinct_states)
+    es_key = (everystate_result.verdict, everystate_result.violated, everystate_result.distinct_states)
+    if tlc_key == es_key:
+        return []
+    detail = (
+        f"{model.name}.{cmd.name}: TLC vs everystate parity divergence: "
+        f"tlc=(verdict={tlc_result.verdict!r}, violated={tlc_result.violated!r}, distinct_states={tlc_result.distinct_states}) "
+        f"everystate=(verdict={everystate_result.verdict!r}, violated={everystate_result.violated!r}, distinct_states={everystate_result.distinct_states})"
+    )
+    if tlc_output or everystate_output:
+        detail += f"\n--- tlc output ---\n{tlc_output.strip()}\n--- everystate output ---\n{everystate_output.strip()}"
+    return [detail]
 
-    When `results` is given, each command's verdict, violated property,
-    distinct-state count, and zero-coverage actions are recorded in it; when
-    `timings` is given, each command's wall time is added to its model's."""
+
+def run_tla_command_engine(
+    engine: str,
+    jar: Path | None,
+    everystate_bin: Path | None,
+    model: Model,
+    cmd: Command,
+    cfg_text: str,
+    work: Path,
+    extra_args: tuple[str, ...] = (),
+) -> tuple[str, TlcResult]:
+    stage_tla_modules(work)
+    spec = Path(model.file).name
+    if engine == "tlc":
+        assert jar is not None
+        output = run_tlc(jar, spec, cfg_text, work, ("-coverage", "1", *extra_args))
+    elif engine == "everystate":
+        assert everystate_bin is not None
+        output = run_everystate(everystate_bin, spec, cfg_text, work, extra_args)
+    else:
+        raise FormalError(f"unsupported single engine {engine!r}")
+    return output, attribute_temporal_violation(parse_tlc_output(output), cmd)
+
+
+def check_tlc_models(
+    jar: Path | None,
+    models: list[Model],
+    results: dict[str, dict] | None = None,
+    timings: dict[str, float] | None = None,
+    engine: str = "tlc",
+    everystate_bin: Path | None = None,
+) -> list[str]:
+    """Check every command of every TLA+ model in parallel and print each result
+    as it completes.
+
+    Supports `engine="tlc"` (authoritative default), `"everystate"` (local fast
+    mode without action coverage), and `"both"` (side-by-side parity check).
+    """
+    validate_tla_engine(engine)
+    if engine in {"tlc", "both"} and jar is None:
+        raise FormalError("TLC jar is required for --tla-engine " + engine)
+    if engine in {"everystate", "both"} and everystate_bin is None:
+        raise FormalError("everystate binary is required for --tla-engine " + engine)
+    if engine == "everystate":
+        warn_everystate_no_coverage()
+
     check_tla_sources()
     jobs = []
     for model in models:
@@ -872,10 +1137,21 @@ def check_tlc_models(
     def run(job: tuple[Model, Command, str, Path]) -> tuple[str, TlcResult, list[str]]:
         model, cmd, cfg_text, work = job
         with timed(timings, model.name):
-            stage_tla_modules(work)
-            output = run_tlc(jar, Path(model.file).name, cfg_text, work, ("-coverage", "1"))
-        result = attribute_temporal_violation(parse_tlc_output(output), cmd)
-        cmd_failures = evaluate_tlc_command(model, cmd, result)
+            if engine == "tlc":
+                _out, result = run_tla_command_engine("tlc", jar, None, model, cmd, cfg_text, work)
+                cmd_failures = evaluate_tlc_command(model, cmd, result, check_coverage=True)
+            elif engine == "everystate":
+                _out, result = run_tla_command_engine("everystate", None, everystate_bin, model, cmd, cfg_text, work)
+                cmd_failures = evaluate_tlc_command(model, cmd, result, check_coverage=False)
+            else:
+                tlc_out, tlc_res = run_tla_command_engine("tlc", jar, None, model, cmd, cfg_text, work / "tlc")
+                es_out, es_res = run_tla_command_engine(
+                    "everystate", None, everystate_bin, model, cmd, cfg_text, work / "everystate"
+                )
+                cmd_failures = evaluate_tlc_command(model, cmd, tlc_res, check_coverage=True)
+                cmd_failures += evaluate_tlc_command(model, cmd, es_res, check_coverage=False)
+                cmd_failures += compare_tlc_results(model, cmd, tlc_res, es_res, tlc_out, es_out)
+                result = tlc_res
         status = "ok" if not cmd_failures else "FAIL"
         line = f"  [{status}] {model.name}.{cmd.name}: expected {cmd.expect}, observed {result.verdict} {result.violated}"
         return line.rstrip(), result, cmd_failures
@@ -1639,28 +1915,96 @@ def trace_constants(suite: TraceSuite, model: Model) -> dict[str, str]:
     return base | dict(suite.constants)
 
 
-def check_trace(jar: Path, suite: TraceSuite, constants: dict[str, str], trace_set: str, index: int) -> tuple[str, str | None]:
+def compare_trace_results(
+    suite: TraceSuite,
+    trace_set: str,
+    index: int,
+    tlc_verdict: str,
+    es_verdict: str,
+    tlc_output: str = "",
+    everystate_output: str = "",
+) -> str | None:
+    if tlc_verdict == es_verdict:
+        return None
+    detail = (
+        f"{suite.name} {trace_set} trace {index}: TLC vs everystate parity divergence: "
+        f"tlc={tlc_verdict!r} everystate={es_verdict!r}"
+    )
+    if tlc_output or everystate_output:
+        detail += f"\n--- tlc output ---\n{tlc_output.strip()}\n--- everystate output ---\n{everystate_output.strip()}"
+    return detail
+
+
+def check_trace(
+    jar: Path | None,
+    suite: TraceSuite,
+    constants: dict[str, str],
+    trace_set: str,
+    index: int,
+    engine: str = "tlc",
+    everystate_bin: Path | None = None,
+) -> tuple[str, str | None]:
     """Return the observed verdict of one trace, and a failure when it differs."""
     work = TRACE_DIR / suite.name / f"{trace_set}-{index}"
-    stage_tla_modules(work, (TRACE_DIR / f"{suite.module}.tla",))
-    constants = constants | {"TraceSet": f'"{trace_set}"', "TraceIndex": str(index)}
-    cfg_text = render_tlc_config(constants, "TraceSpec", "INVARIANT NotFullyConsumed")
-    verdict = trace_verdict(run_tlc(jar, suite.spec, cfg_text, work, ("-deadlock",)))
-    if verdict != trace_set:
-        return verdict, f"{suite.name} {trace_set} trace {index}: expected {trace_set}, observed {verdict} (see {work / 'tlc.log'})"
-    return verdict, None
+    trace_constants_map = constants | {"TraceSet": f'"{trace_set}"', "TraceIndex": str(index)}
+    cfg_text = render_tlc_config(trace_constants_map, "TraceSpec", "INVARIANT NotFullyConsumed")
+    extra_module = (TRACE_DIR / f"{suite.module}.tla",)
+    if engine == "tlc":
+        assert jar is not None
+        stage_tla_modules(work, extra_module)
+        verdict = trace_verdict(run_tlc(jar, suite.spec, cfg_text, work, ("-deadlock",)))
+        if verdict != trace_set:
+            return verdict, f"{suite.name} {trace_set} trace {index}: expected {trace_set}, observed {verdict} (see {work / 'tlc.log'})"
+        return verdict, None
+    if engine == "everystate":
+        assert everystate_bin is not None
+        stage_tla_modules(work, extra_module)
+        verdict = trace_verdict(run_everystate(everystate_bin, suite.spec, cfg_text, work, ("-deadlock",)))
+        if verdict != trace_set:
+            return verdict, f"{suite.name} {trace_set} trace {index}: expected {trace_set}, observed {verdict} (see {work / 'everystate.log'})"
+        return verdict, None
+    if engine == "both":
+        assert jar is not None and everystate_bin is not None
+        work_tlc = work / "tlc"
+        work_es = work / "everystate"
+        stage_tla_modules(work_tlc, extra_module)
+        stage_tla_modules(work_es, extra_module)
+        tlc_out = run_tlc(jar, suite.spec, cfg_text, work_tlc, ("-deadlock",))
+        es_out = run_everystate(everystate_bin, suite.spec, cfg_text, work_es, ("-deadlock",))
+        tlc_verdict = trace_verdict(tlc_out)
+        es_verdict = trace_verdict(es_out)
+        divergence = compare_trace_results(suite, trace_set, index, tlc_verdict, es_verdict, tlc_out, es_out)
+        if divergence:
+            return tlc_verdict, divergence
+        if tlc_verdict != trace_set:
+            return tlc_verdict, (
+                f"{suite.name} {trace_set} trace {index}: expected {trace_set}, observed {tlc_verdict} "
+                f"(see {work_tlc / 'tlc.log'})"
+            )
+        return tlc_verdict, None
+    raise FormalError(f"unknown TLA+ engine {engine!r}")
 
 
 def check_trace_suites(
-    jar: Path,
+    jar: Path | None,
     suites: list[TraceSuite],
     models: list[Model],
     results: dict[str, dict] | None = None,
     timings: dict[str, float] | None = None,
+    engine: str = "tlc",
+    everystate_bin: Path | None = None,
 ) -> list[str]:
     """Record and check every suite. When `results` is given, each suite's
     counts and per-trace verdicts are recorded in it; when `timings` is given,
     each suite's harness and trace-check wall times are added to its entry."""
+    validate_tla_engine(engine)
+    if engine in {"tlc", "both"} and jar is None:
+        raise FormalError("TLC jar is required for --tla-engine " + engine)
+    if engine in {"everystate", "both"} and everystate_bin is None:
+        raise FormalError("everystate binary is required for --tla-engine " + engine)
+    if engine == "everystate":
+        warn_everystate_no_coverage()
+
     failures: list[str] = []
     check_tla_sources()
     if TRACE_DIR.exists():
@@ -1681,9 +2025,10 @@ def check_trace_suites(
             }
         for trace_set in (TRACE_ACCEPTED, TRACE_REJECTED):
             jobs.extend((suite, constants, trace_set, index) for index in range(1, counts[trace_set] + 1))
+
     def timed_check(job: tuple[TraceSuite, dict[str, str], str, int]) -> tuple[str, str | None]:
         with timed(timings, job[0].label):
-            return check_trace(jar, *job)
+            return check_trace(jar, *job, engine=engine, everystate_bin=everystate_bin)
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=parallel_jobs()) as pool:
         for (suite, _constants, trace_set, index), (verdict, failure) in zip(jobs, pool.map(timed_check, jobs)):
@@ -1776,6 +2121,34 @@ def select(models: list[Model], tool: str, names: list[str]) -> list[Model]:
     return chosen
 
 
+def resolve_tla_engines(tools: dict[str, Tool | BinaryTool], engine: str) -> tuple[Path | None, Path | None]:
+    validate_tla_engine(engine)
+    jar: Path | None = None
+    everystate_bin: Path | None = None
+    if engine in {"tlc", "both"}:
+        if "tla" not in tools:
+            raise FormalError("manifest [tools.tla] is required for --tla-engine " + engine)
+        jar = ensure_tool(tools["tla"])
+    if engine in {"everystate", "both"}:
+        if "everystate" not in tools:
+            raise FormalError("manifest [tools.everystate] is required for --tla-engine " + engine)
+        everystate_bin = ensure_tool(tools["everystate"])
+    return jar, everystate_bin
+
+
+def fetch_tools(tools: dict[str, Tool | BinaryTool], requested: str | None) -> None:
+    if requested is None:
+        names = [name for name in ("alloy", "tla") if name in tools]
+    elif requested == "all":
+        names = [name for name in ("alloy", "tla", "everystate") if name in tools]
+    else:
+        if requested not in tools:
+            raise FormalError(f"tool {requested!r} is not declared in formal/manifest.toml")
+        names = [requested]
+    for name in names:
+        ensure_tool(tools[name])
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument(
@@ -1783,6 +2156,18 @@ def main(argv: list[str] | None = None) -> int:
         choices=["fetch", "alloy", "tla", "golden", "traces", "correspondence", "all", "snapshot", "affected", "replay-plan"],
     )
     parser.add_argument("models", nargs="*")
+    parser.add_argument(
+        "--tool",
+        choices=["all", "alloy", "tla", "everystate"],
+        default=None,
+        help="fetch: tool(s) to download (default: alloy and tla, skipping everystate)",
+    )
+    parser.add_argument(
+        "--tla-engine",
+        choices=list(TLA_ENGINES),
+        default="tlc",
+        help="tla/traces/all: TLA+ model checker engine (default: tlc)",
+    )
     parser.add_argument("--check", action="store_true", help="golden: verify committed vectors instead of rewriting them")
     parser.add_argument("--out", type=Path, default=SNAPSHOT_DEFAULT, help="snapshot: output file")
     parser.add_argument("--compare", type=Path, help="snapshot: fail unless every entry matches this snapshot")
@@ -1807,6 +2192,8 @@ def main(argv: list[str] | None = None) -> int:
         tools, models = load_manifest()
         suites = load_trace_suites()
         validate_manifest(models, suites, load_reach())
+        if args.action in {"tla", "traces", "all"}:
+            validate_tla_engine(args.tla_engine)
         failures: list[str] = []
         if args.action == "replay-plan":
             packages, tests = replay_plan(models)
@@ -1816,8 +2203,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"run={replay_pattern(tests)}")
             return 0
         if args.action == "fetch":
-            for tool in tools.values():
-                ensure_tool(tool)
+            fetch_tools(tools, args.tool)
             return 0
         if args.action == "snapshot":
             return snapshot(tools, models, args.out, args.compare)
@@ -1834,7 +2220,10 @@ def main(argv: list[str] | None = None) -> int:
             if not chosen:
                 print("no TLA+ models selected")
             else:
-                failures += check_tlc_models(ensure_tool(tools["tla"]), chosen, timings=timings)
+                tla_jar, everystate_bin = resolve_tla_engines(tools, args.tla_engine)
+                failures += check_tlc_models(
+                    tla_jar, chosen, timings=timings, engine=args.tla_engine, everystate_bin=everystate_bin
+                )
         if args.action == "all":
             # The fingerprint pre-check gives a fast, clear message; otherwise
             # re-enumerate and compare byte for byte.
@@ -1854,7 +2243,10 @@ def main(argv: list[str] | None = None) -> int:
             chosen_suites = [t for t in suites if not args.models or t.name in args.models]
             if not chosen_suites:
                 raise FormalError("no trace suites selected")
-            failures += check_trace_suites(ensure_tool(tools["tla"]), chosen_suites, models, timings=timings)
+            tla_jar, everystate_bin = resolve_tla_engines(tools, args.tla_engine)
+            failures += check_trace_suites(
+                tla_jar, chosen_suites, models, timings=timings, engine=args.tla_engine, everystate_bin=everystate_bin
+            )
         if args.action == "golden":
             jar = ensure_tool(tools["alloy"])
             for model in select(models, "alloy", args.models):

@@ -7,12 +7,14 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import gzip
+import hashlib
 import importlib.util
 import io
 import json
 import os
 import re
 import sys
+import tarfile
 import tempfile
 import tomllib
 import unittest
@@ -1025,10 +1027,290 @@ class CiContractTests(unittest.TestCase):
                                               "tools/mutation/triage/formal-bindings-reruns.jsonl",
                                               "tools/mutation/baselines/formal-bindings-baseline.json"})
 
+    def test_workflow_stays_authoritative_on_tlc(self) -> None:
+        text = WORKFLOW.read_text()
+        self.assertIn("python3 scripts/formal.py fetch\n", text)
+        self.assertNotIn("--tool everystate", text)
+        self.assertNotIn("--tla-engine everystate", text)
+        self.assertNotIn("FORMAL_TLA_ENGINE=everystate", text)
+
+
+class EverystateTests(unittest.TestCase):
+    VALID_EVERYSTATE_TOML = """
+[tools.everystate]
+version = "0.4.4"
+format = "tar.gz"
+
+[tools.everystate.platforms.linux_amd64]
+url = "https://invalid.invalid/everystate-linux-x64.tar.gz"
+archive_sha256 = "aaaa"
+binary_sha256 = "bbbb"
+"""
+
+    def load_tools(self, extra: str) -> dict:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "manifest.toml"
+            path.write_text(MANIFEST_HEAD + extra)
+            return formal.load_manifest(path)[0]
+
+    def test_everystate_manifest_strict_validation(self) -> None:
+        tools = self.load_tools(self.VALID_EVERYSTATE_TOML)
+        es = tools["everystate"]
+        self.assertIsInstance(es, formal.BinaryTool)
+        self.assertEqual(es.version, "0.4.4")
+        self.assertIn("linux_amd64", es.platforms)
+        self.assertEqual(es.binary_name("windows_amd64"), "everystate-0.4.4.exe")
+        self.assertEqual(es.binary_name("linux_amd64"), "everystate-0.4.4")
+
+        bad_cases = {
+            '[tools.unknown]\nversion = "1"\n': r"\[tools\]: unknown key\(s\) unknown",
+            self.VALID_EVERYSTATE_TOML.replace('format = "tar.gz"\n', 'format = "tar.gz"\nextra = "1"\n'):
+                r"\[tools\.everystate\]: unknown key\(s\) extra",
+            self.VALID_EVERYSTATE_TOML.replace('format = "tar.gz"', 'format = "zip"'):
+                r"format must be 'tar\.gz'",
+            self.VALID_EVERYSTATE_TOML.replace("linux_amd64", "plan9_amd64"):
+                r"\[tools\.everystate\.platforms\]: unknown key\(s\) plan9_amd64",
+            self.VALID_EVERYSTATE_TOML + 'extra = "1"\n':
+                r"\[tools\.everystate\.platforms\.linux_amd64\]: unknown key\(s\) extra",
+            self.VALID_EVERYSTATE_TOML.replace('binary_sha256 = "bbbb"\n', ""):
+                r"binary_sha256 must be a non-empty string",
+        }
+        for toml_text, message in bad_cases.items():
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(FormalError, message):
+                    self.load_tools(toml_text)
+
+    def test_lazy_fetch_skips_everystate_by_default(self) -> None:
+        tools = {
+            "alloy": formal.Tool("alloy", "1", "a.jar", "https://invalid/a.jar", "00"),
+            "tla": formal.Tool("tla", "1", "t.jar", "https://invalid/t.jar", "00"),
+            "everystate": formal.BinaryTool(
+                "everystate", "0.4.4", "tar.gz",
+                {"linux_amd64": formal.PlatformArtifact("https://invalid/es.tar.gz", "aa", "bb")},
+            ),
+        }
+        with mock.patch.object(formal, "ensure_tool") as ensure:
+            formal.fetch_tools(tools, None)
+            self.assertEqual([c.args[0].name for c in ensure.call_args_list], ["alloy", "tla"])
+            ensure.reset_mock()
+            formal.fetch_tools(tools, "everystate")
+            self.assertEqual([c.args[0].name for c in ensure.call_args_list], ["everystate"])
+            ensure.reset_mock()
+            formal.fetch_tools(tools, "all")
+            self.assertEqual([c.args[0].name for c in ensure.call_args_list], ["alloy", "tla", "everystate"])
+
+    def _make_tar_gz(self, path: Path, entries: list[tuple[str, bytes, bool]]) -> None:
+        with tarfile.open(path, "w:gz") as tf:
+            for name, data, is_symlink in entries:
+                info = tarfile.TarInfo(name=name)
+                if is_symlink:
+                    info.type = tarfile.SYMTYPE
+                    info.linkname = "/etc/passwd"
+                    tf.addfile(info)
+                else:
+                    info.size = len(data)
+                    tf.addfile(info, io.BytesIO(data))
+
+    def test_safe_extract_rejects_traversal_and_symlinks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cases = {
+                "../everystate": [("everystate/../../everystate", b"bin", False)],
+                "/tmp/everystate": [("/tmp/everystate", b"bin", False)],
+                "symlink": [("everystate", b"", True)],
+                "missing binary": [("README.md", b"hi", False)],
+                "duplicate binary": [("a/everystate", b"1", False), ("b/everystate", b"2", False)],
+            }
+            for label, entries in cases.items():
+                with self.subTest(case=label):
+                    arc = root / "bad.tar.gz"
+                    dest = root / "out" / "everystate-0.4.4"
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    self._make_tar_gz(arc, entries)
+                    with self.assertRaises(FormalError):
+                        formal.safe_extract_tar_gz_binary(arc, "everystate", dest)
+                    self.assertFalse(dest.exists())
+
+    def test_archive_and_binary_checksum_mismatch_fail_closed(self) -> None:
+        payload = b"#!/bin/sh\necho ok\n"
+        good_bin_sha = hashlib.sha256(payload).hexdigest()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            original = formal.TOOL_DIR
+            self.addCleanup(setattr, formal, "TOOL_DIR", original)
+            formal.TOOL_DIR = root / "bin"
+            arc = root / "es.tar.gz"
+            self._make_tar_gz(arc, [("everystate", payload, False)])
+            arc_bytes = arc.read_bytes()
+            good_arc_sha = hashlib.sha256(arc_bytes).hexdigest()
+
+            def fake_urlopen(_url, timeout=120):
+                return contextlib.nullcontext(io.BytesIO(arc_bytes))
+
+            bad_arc_tool = formal.BinaryTool(
+                "everystate", "0.4.4", "tar.gz",
+                {"linux_amd64": formal.PlatformArtifact("https://invalid/es.tar.gz", "0" * 64, good_bin_sha)},
+            )
+            with mock.patch.object(formal, "current_platform", return_value="linux_amd64"), \
+                    mock.patch.object(formal.urllib.request, "urlopen", side_effect=fake_urlopen):
+                with self.assertRaisesRegex(FormalError, "archive checksum mismatch"):
+                    formal.ensure_binary_tool(bad_arc_tool)
+                self.assertFalse((formal.TOOL_DIR / "everystate-0.4.4").exists())
+                self.assertEqual(list(formal.TOOL_DIR.glob(".*part")), [])
+
+            bad_bin_tool = formal.BinaryTool(
+                "everystate", "0.4.4", "tar.gz",
+                {"linux_amd64": formal.PlatformArtifact("https://invalid/es.tar.gz", good_arc_sha, "0" * 64)},
+            )
+            with mock.patch.object(formal, "current_platform", return_value="linux_amd64"), \
+                    mock.patch.object(formal.urllib.request, "urlopen", side_effect=fake_urlopen):
+                with self.assertRaisesRegex(FormalError, "checksum mismatch"):
+                    formal.ensure_binary_tool(bad_bin_tool)
+                self.assertFalse((formal.TOOL_DIR / "everystate-0.4.4").exists())
+
+            good_tool = formal.BinaryTool(
+                "everystate", "0.4.4", "tar.gz",
+                {"linux_amd64": formal.PlatformArtifact("https://invalid/es.tar.gz", good_arc_sha, good_bin_sha)},
+            )
+            with mock.patch.object(formal, "current_platform", return_value="linux_amd64"), \
+                    mock.patch.object(formal.urllib.request, "urlopen", side_effect=fake_urlopen), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                installed = formal.ensure_binary_tool(good_tool)
+                self.assertEqual(installed, formal.TOOL_DIR / "everystate-0.4.4")
+                self.assertTrue(installed.exists())
+
+            # Tampering cached binary fails pre-run verification and deletes it.
+            installed.write_bytes(b"tampered")
+            with mock.patch.object(formal, "current_platform", return_value="linux_amd64"):
+                with self.assertRaisesRegex(FormalError, "checksum mismatch"):
+                    formal.verify_tool(good_tool)
+                self.assertFalse(installed.exists())
+
+    def test_github_actions_rejects_lone_everystate_and_local_warns(self) -> None:
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}):
+            with self.assertRaisesRegex(FormalError, "GITHUB_ACTIONS=true"):
+                formal.validate_tla_engine("everystate")
+            formal.validate_tla_engine("tlc")
+            formal.validate_tla_engine("both")
+            err = io.StringIO()
+            with mock.patch.object(formal, "ensure_tool", side_effect=AssertionError("must fail before fetching")), \
+                    contextlib.redirect_stderr(err):
+                code = formal.main(["--tla-engine", "everystate", "tla"])
+            self.assertEqual(code, 1)
+            self.assertIn("GITHUB_ACTIONS=true", err.getvalue())
+
+        with mock.patch.dict(os.environ, {}, clear=True):
+            formal.validate_tla_engine("everystate")
+
+    def test_local_everystate_prints_dead_actions_warning_and_skips_coverage(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            original_repo, original_tla, original_report = formal.REPO_ROOT, formal.TLA_DIR, formal.REPORT_DIR
+            self.addCleanup(setattr, formal, "REPO_ROOT", original_repo)
+            self.addCleanup(setattr, formal, "TLA_DIR", original_tla)
+            self.addCleanup(setattr, formal, "REPORT_DIR", original_report)
+            formal.REPO_ROOT = root
+            formal.TLA_DIR = root / "tla"
+            formal.REPORT_DIR = root / "report"
+            formal.TLA_DIR.mkdir()
+            (formal.TLA_DIR / "TraceBase.tla").write_text("TraceStart(p) == TRUE\n")
+            (formal.TLA_DIR / "T.tla").write_text("---- MODULE T ----\n====\n")
+            model = tla_model(Command("c", "pass", property="Safe", distinct_states=3))
+            model = dataclasses.replace(model, file="tla/T.tla")
+            out = io.StringIO()
+            with mock.patch.dict(os.environ, {}, clear=True), \
+                    mock.patch.object(formal, "run_everystate", return_value=TLC_PASS), \
+                    contextlib.redirect_stdout(out):
+                failures = formal.check_tlc_models(
+                    None, [model], engine="everystate", everystate_bin=root / "es"
+                )
+            self.assertEqual(failures, [])
+            self.assertIn("dead_actions checks are skipped and TLC remains authoritative", out.getvalue())
+
+    def test_both_mode_detects_verdict_violated_and_state_divergence(self) -> None:
+        model = tla_model(Command("c", "pass", property="Safe", distinct_states=3))
+        cmd = model.commands[0]
+        tlc_res = formal.TlcResult(formal.VERDICT_PASS, "", 3, ())
+        self.assertEqual(formal.compare_tlc_results(model, cmd, tlc_res, tlc_res), [])
+
+        cases = [
+            ("verdict", formal.TlcResult(formal.VERDICT_COUNTEREXAMPLE, "Safe", 3, ())),
+            ("violated", formal.TlcResult(formal.VERDICT_PASS, "Other", 3, ())),
+            ("distinct_states", formal.TlcResult(formal.VERDICT_PASS, "", 4, ())),
+        ]
+        for label, es_res in cases:
+            with self.subTest(divergence=label):
+                diffs = formal.compare_tlc_results(model, cmd, tlc_res, es_res, "tlc raw", "es raw")
+                self.assertEqual(len(diffs), 1)
+                self.assertIn("T.c: TLC vs everystate parity divergence", diffs[0])
+                self.assertIn("tlc raw", diffs[0])
+                self.assertIn("es raw", diffs[0])
+
+    def test_both_mode_in_check_tlc_models_and_check_trace_fails_on_divergence(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            original_repo, original_tla, original_report, original_trace = (
+                formal.REPO_ROOT, formal.TLA_DIR, formal.REPORT_DIR, formal.TRACE_DIR
+            )
+            self.addCleanup(setattr, formal, "REPO_ROOT", original_repo)
+            self.addCleanup(setattr, formal, "TLA_DIR", original_tla)
+            self.addCleanup(setattr, formal, "REPORT_DIR", original_report)
+            self.addCleanup(setattr, formal, "TRACE_DIR", original_trace)
+            formal.REPO_ROOT = root
+            formal.TLA_DIR = root / "tla"
+            formal.REPORT_DIR = root / "report"
+            formal.TRACE_DIR = root / "traces"
+            formal.TLA_DIR.mkdir()
+            formal.TRACE_DIR.mkdir()
+            (formal.TLA_DIR / "TraceBase.tla").write_text("TraceStart(p) == TRUE\n")
+            (formal.TLA_DIR / "T.tla").write_text("---- MODULE T ----\n====\n")
+            (formal.TRACE_DIR / "TTraces.tla").write_text("---- MODULE TTraces ----\n====\n")
+
+            tlc_ok = (
+                "Model checking completed. No error has been found.\n"
+                "<Init line 4, col 1 to line 4, col 4 of module T>: 1:1\n"
+                "4 states generated, 3 distinct states found, 0 states left on queue.\n"
+            )
+            es_diff_states = (
+                "Model checking completed. No error has been found.\n"
+                "4 states generated, 5 distinct states found, 0 states left on queue.\n"
+            )
+            model = dataclasses.replace(
+                tla_model(Command("c", "pass", property="Safe", distinct_states=3)),
+                file="tla/T.tla",
+            )
+            with mock.patch.object(formal, "run_tlc", return_value=tlc_ok), \
+                    mock.patch.object(formal, "run_everystate", return_value=es_diff_states), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                failures = formal.check_tlc_models(
+                    root / "tla.jar", [model], engine="both", everystate_bin=root / "es"
+                )
+            self.assertEqual(len(failures), 1)
+            self.assertIn("distinct_states=3", failures[0])
+            self.assertIn("distinct_states=5", failures[0])
+
+            suite = formal.TraceSuite(name="T", package="./t/")
+            with mock.patch.object(formal, "run_tlc", return_value="Error: Invariant NotFullyConsumed is violated.\n"), \
+                    mock.patch.object(formal, "run_everystate", return_value="Model checking completed. No error has been found.\n"):
+                _verdict, err = formal.check_trace(
+                    root / "tla.jar", suite, {}, "accepted", 1, engine="both", everystate_bin=root / "es"
+                )
+            self.assertIsNotNone(err)
+            assert err is not None
+            self.assertIn("TLC vs everystate parity divergence", err)
+
 
 class RepositoryManifestTests(unittest.TestCase):
     def test_repository_manifest_is_valid(self) -> None:
-        _tools, models = formal.load_manifest()
+        tools, models = formal.load_manifest()
+        self.assertIn("everystate", tools)
+        es = tools["everystate"]
+        self.assertIsInstance(es, formal.BinaryTool)
+        self.assertEqual(set(es.platforms), formal.SUPPORTED_EVERYSTATE_PLATFORMS)
+        for plat, artifact in es.platforms.items():
+            with self.subTest(platform=plat):
+                self.assertRegex(artifact.archive_sha256, r"^[0-9a-f]{64}$")
+                self.assertRegex(artifact.binary_sha256, r"^[0-9a-f]{64}$")
         formal.validate_manifest(models, formal.load_trace_suites())
         self.assertTrue(models)
         for model in models:

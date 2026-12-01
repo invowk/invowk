@@ -200,9 +200,11 @@ test-cli-cover:
 	rm -rf "$$COVDIR"; \
 	exit $$TEST_EXIT
 
-# Formal verification (Alloy 6 + TLA+/TLC). Requires Java; ordinary build,
-# test, and lint targets do not. scripts/formal.py fetches and SHA-256 verifies
-# the pinned jars into bin/formal/ and fails closed on any unexpected verdict.
+# Formal verification (Alloy 6 + TLA+/TLC, optional opt-in everystate).
+# Requires Java for Alloy and TLC; ordinary build, test, and lint targets do not.
+# scripts/formal.py fetches and SHA-256 verifies pinned tools into bin/formal/
+# and fails closed on any unexpected verdict.
+FORMAL_TLA_ENGINE ?= tlc
 FORMAL_RAPID_CHECKS ?= 10000
 # Derived, not hand-kept: the formal-binding test files (*_formal_test.go and
 # *_rapid_test.go) importing pgregory.net/rapid, their packages, and the tests
@@ -212,18 +214,22 @@ FORMAL_RAPID_CHECKS ?= 10000
 FORMAL_RAPID_FILES = $(shell git grep -l pgregory.net/rapid -- '*_formal_test.go' '*_rapid_test.go')
 FORMAL_RAPID_PACKAGES = $(sort $(addprefix ./,$(dir $(FORMAL_RAPID_FILES))))
 FORMAL_RAPID_TESTS = $(shell sed -n 's/^func \(Test[A-Za-z0-9_]*\).*/\1/p' $(FORMAL_RAPID_FILES) | sort -u | paste -sd'|' -)
-.PHONY: formal formal-alloy formal-tla formal-traces formal-golden formal-rapid-deep formal-reach formal-promotion-gate
+.PHONY: formal formal-alloy formal-tla formal-tla-fast formal-traces formal-golden formal-rapid-deep formal-reach formal-promotion-gate
 formal:
-	python3 scripts/formal.py all
+	python3 scripts/formal.py --tla-engine $(FORMAL_TLA_ENGINE) all
 
 formal-alloy:
 	python3 scripts/formal.py alloy
 
 formal-tla:
-	python3 scripts/formal.py tla
+	python3 scripts/formal.py --tla-engine $(FORMAL_TLA_ENGINE) tla
+
+# Local fast iteration without Java (never authoritative for dead_actions or CI).
+formal-tla-fast:
+	@$(MAKE) formal-tla formal-traces FORMAL_TLA_ENGINE=everystate
 
 formal-traces:
-	python3 scripts/formal.py traces
+	python3 scripts/formal.py --tla-engine $(FORMAL_TLA_ENGINE) traces
 
 formal-golden:
 	python3 scripts/formal.py golden
@@ -695,7 +701,8 @@ help:
 	@echo "  test-cli         Run CLI integration tests (testscript)"
 	@echo "  formal           Run all formal models, golden freshness, and correspondence (needs Java)"
 	@echo "  formal-alloy     Check Alloy models against their declared verdicts"
-	@echo "  formal-tla       Check TLA+ models with TLC"
+	@echo "  formal-tla       Check TLA+ models (FORMAL_TLA_ENGINE=tlc|everystate|both)"
+	@echo "  formal-tla-fast  Check TLA+ models and traces locally with everystate (no Java; dead_actions unchecked)"
 	@echo "  formal-traces    Record real-code traces and validate them against the TLA+ models"
 	@echo "  formal-golden    Regenerate Alloy golden vectors used by Go tests"
 	@echo "  formal-rapid-deep Run property tests with RAPID_CHECKS=$(FORMAL_RAPID_CHECKS)"
@@ -773,6 +780,7 @@ help:
 	@echo "  MUTATION_REPORT_DIR Mutation report root (default: artifacts/mutation)"
 	@echo "  MUTATION_TARGET_SET Mutation targets: root or formal-bindings (default: root)"
 	@echo "  MUTATION_FORMAL_EXEC_TIMEOUT Per-mutant go test timeout (s) for formal-bindings (default: max(10, 5 x clean))"
+	@echo "  FORMAL_TLA_ENGINE TLA+ engine for formal/formal-tla/formal-traces: tlc (default), everystate, or both"
 	@echo "  SONAR_TOKEN      SonarCloud token for sonar-local (optional, for private projects)"
 	@echo "  SONAR_HOST_URL   Sonar host URL (default: https://sonarcloud.io)"
 	@echo "  SONAR_PROJECT_KEY Sonar project key (default: invowk_invowk)"
