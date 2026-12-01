@@ -1038,7 +1038,7 @@ class CiContractTests(unittest.TestCase):
 class EverystateTests(unittest.TestCase):
     VALID_EVERYSTATE_TOML = """
 [tools.everystate]
-version = "0.4.4"
+version = "0.4.6"
 format = "tar.gz"
 
 [tools.everystate.platforms.linux_amd64]
@@ -1057,10 +1057,10 @@ binary_sha256 = "bbbb"
         tools = self.load_tools(self.VALID_EVERYSTATE_TOML)
         es = tools["everystate"]
         self.assertIsInstance(es, formal.BinaryTool)
-        self.assertEqual(es.version, "0.4.4")
+        self.assertEqual(es.version, "0.4.6")
         self.assertIn("linux_amd64", es.platforms)
-        self.assertEqual(es.binary_name("windows_amd64"), "everystate-0.4.4.exe")
-        self.assertEqual(es.binary_name("linux_amd64"), "everystate-0.4.4")
+        self.assertEqual(es.binary_name("windows_amd64"), "everystate-0.4.6.exe")
+        self.assertEqual(es.binary_name("linux_amd64"), "everystate-0.4.6")
 
         bad_cases = {
             '[tools.unknown]\nversion = "1"\n': r"\[tools\]: unknown key\(s\) unknown",
@@ -1085,7 +1085,7 @@ binary_sha256 = "bbbb"
             "alloy": formal.Tool("alloy", "1", "a.jar", "https://invalid/a.jar", "00"),
             "tla": formal.Tool("tla", "1", "t.jar", "https://invalid/t.jar", "00"),
             "everystate": formal.BinaryTool(
-                "everystate", "0.4.4", "tar.gz",
+                "everystate", "0.4.6", "tar.gz",
                 {"linux_amd64": formal.PlatformArtifact("https://invalid/es.tar.gz", "aa", "bb")},
             ),
         }
@@ -1124,7 +1124,7 @@ binary_sha256 = "bbbb"
             for label, entries in cases.items():
                 with self.subTest(case=label):
                     arc = root / "bad.tar.gz"
-                    dest = root / "out" / "everystate-0.4.4"
+                    dest = root / "out" / "everystate-0.4.6"
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     self._make_tar_gz(arc, entries)
                     with self.assertRaises(FormalError):
@@ -1148,35 +1148,35 @@ binary_sha256 = "bbbb"
                 return contextlib.nullcontext(io.BytesIO(arc_bytes))
 
             bad_arc_tool = formal.BinaryTool(
-                "everystate", "0.4.4", "tar.gz",
+                "everystate", "0.4.6", "tar.gz",
                 {"linux_amd64": formal.PlatformArtifact("https://invalid/es.tar.gz", "0" * 64, good_bin_sha)},
             )
             with mock.patch.object(formal, "current_platform", return_value="linux_amd64"), \
                     mock.patch.object(formal.urllib.request, "urlopen", side_effect=fake_urlopen):
                 with self.assertRaisesRegex(FormalError, "archive checksum mismatch"):
                     formal.ensure_binary_tool(bad_arc_tool)
-                self.assertFalse((formal.TOOL_DIR / "everystate-0.4.4").exists())
+                self.assertFalse((formal.TOOL_DIR / "everystate-0.4.6").exists())
                 self.assertEqual(list(formal.TOOL_DIR.glob(".*part")), [])
 
             bad_bin_tool = formal.BinaryTool(
-                "everystate", "0.4.4", "tar.gz",
+                "everystate", "0.4.6", "tar.gz",
                 {"linux_amd64": formal.PlatformArtifact("https://invalid/es.tar.gz", good_arc_sha, "0" * 64)},
             )
             with mock.patch.object(formal, "current_platform", return_value="linux_amd64"), \
                     mock.patch.object(formal.urllib.request, "urlopen", side_effect=fake_urlopen):
                 with self.assertRaisesRegex(FormalError, "checksum mismatch"):
                     formal.ensure_binary_tool(bad_bin_tool)
-                self.assertFalse((formal.TOOL_DIR / "everystate-0.4.4").exists())
+                self.assertFalse((formal.TOOL_DIR / "everystate-0.4.6").exists())
 
             good_tool = formal.BinaryTool(
-                "everystate", "0.4.4", "tar.gz",
+                "everystate", "0.4.6", "tar.gz",
                 {"linux_amd64": formal.PlatformArtifact("https://invalid/es.tar.gz", good_arc_sha, good_bin_sha)},
             )
             with mock.patch.object(formal, "current_platform", return_value="linux_amd64"), \
                     mock.patch.object(formal.urllib.request, "urlopen", side_effect=fake_urlopen), \
                     contextlib.redirect_stdout(io.StringIO()):
                 installed = formal.ensure_binary_tool(good_tool)
-                self.assertEqual(installed, formal.TOOL_DIR / "everystate-0.4.4")
+                self.assertEqual(installed, formal.TOOL_DIR / "everystate-0.4.6")
                 self.assertTrue(installed.exists())
 
             # Tampering cached binary fails pre-run verification and deletes it.

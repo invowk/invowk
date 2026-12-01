@@ -39,8 +39,8 @@ build configuration. The exceptions below are deliberate. User-facing install in
 - Add or upgrade with `go get -tool <module>/cmd/<tool>@vX.Y.Z` from the root module; remove with `go get -tool <module>/cmd/<tool>@none`.
 - Verify with `go version -m "$(go tool -n <tool>)"` when the tool has no reliable `--version` flag.
 - **Current pinned versions:**
-  - `go-mutesting`: `v2.8.3` (`github.com/jonbaldie/go-mutesting/v2/cmd/go-mutesting`, also pinned and verified by `scripts/mutation.sh`; update both together, and re-check that `mutant_id` in `scripts/formal_mutation.py` still matches its `internal/baseline` `MutantID`, or `triage --check` fails on every anchored survivor)
-  - `golangci-lint`: `v2.13.1` (`github.com/golangci/golangci-lint/v2/cmd/golangci-lint`, resolved and verified by `scripts/golangci-lint.sh`)
+  - `go-mutesting`: `v2.10.46` (`github.com/jonbaldie/go-mutesting/v2/cmd/go-mutesting`, also pinned and verified by `scripts/mutation.sh`; update both together, and re-check that `mutant_id` in `scripts/formal_mutation.py` still matches its `internal/baseline` `MutantIDAt`, or `triage --check` fails on every anchored survivor)
+  - `golangci-lint`: `v2.15.0` (`github.com/golangci/golangci-lint/v2/cmd/golangci-lint`, resolved and verified by `scripts/golangci-lint.sh`)
   - `goplint`: `v0.4.0` (`github.com/invowk/goplint` plus its `cmd/repository-audit` and `cmd/benchmark-policy` commands, built and version-verified by `scripts/goplint.sh`; Dependabot bumps the pin through the root `gomod` ecosystem)
 
 ### Go Toolchain
@@ -70,7 +70,7 @@ build configuration. The exceptions below are deliberate. User-facing install in
 - **Current pinned versions:**
   - Alloy Analyzer: `6.2.0` (`org.alloytools.alloy.dist.jar`)
   - TLA+ tools: `1.7.4` (`tla2tools.jar`)
-  - `everystate` (opt-in local fast/parity TLA+ checker, lazy-fetched): `0.4.4` (`mattzcarey/everystate`, `linux_amd64`, `linux_arm64`, `darwin_amd64`, `darwin_arm64`, `windows_amd64`)
+  - `everystate` (opt-in local fast/parity TLA+ checker, lazy-fetched): `0.4.6` (`mattzcarey/everystate`, `linux_amd64`, `linux_arm64`, `darwin_amd64`, `darwin_arm64`, `windows_amd64`)
   - JDK: Temurin `jdk-25.0.4.1+1` in CI (written as its semver `25.0.4+101.0.LTS`) (`FORMAL_JAVA_VERSION` in `.github/workflows/formal-verification.yml`, installed with `actions/setup-java@v6` and checked with `java -version`); any Java 25 locally
 
 ### MCP Servers (`.mcp.json`)

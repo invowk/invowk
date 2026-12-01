@@ -184,7 +184,7 @@ func (a *fakeAgent) Initialize(_ context.Context, params acp.InitializeRequest) 
 }
 
 func (a *fakeAgent) Logout(context.Context, acp.LogoutRequest) (acp.LogoutResponse, error) {
-	return acp.LogoutResponse{}, acp.NewMethodNotFound(acp.AgentMethodLogout)
+	return acp.LogoutResponse{}, acp.NewMethodNotFound(acp.AgentMethodLogout) //nolint:wrapcheck // acp-go-sdk toReqErr checks *RequestError directly.
 }
 
 func (a *fakeAgent) Cancel(context.Context, acp.CancelNotification) error {
@@ -199,11 +199,11 @@ func (a *fakeAgent) CloseSession(context.Context, acp.CloseSessionRequest) (acp.
 }
 
 func (a *fakeAgent) DeleteSession(context.Context, acp.DeleteSessionRequest) (acp.DeleteSessionResponse, error) {
-	return acp.DeleteSessionResponse{}, acp.NewMethodNotFound(acp.AgentMethodSessionDelete)
+	return acp.DeleteSessionResponse{}, acp.NewMethodNotFound(acp.AgentMethodSessionDelete) //nolint:wrapcheck // acp-go-sdk toReqErr checks *RequestError directly.
 }
 
 func (a *fakeAgent) ListSessions(context.Context, acp.ListSessionsRequest) (acp.ListSessionsResponse, error) {
-	return acp.ListSessionsResponse{}, acp.NewMethodNotFound(acp.AgentMethodSessionList)
+	return acp.ListSessionsResponse{}, acp.NewMethodNotFound(acp.AgentMethodSessionList) //nolint:wrapcheck // acp-go-sdk toReqErr checks *RequestError directly.
 }
 
 func (a *fakeAgent) NewSession(context.Context, acp.NewSessionRequest) (acp.NewSessionResponse, error) {
@@ -241,18 +241,18 @@ func (a *fakeAgent) Prompt(ctx context.Context, params acp.PromptRequest) (acp.P
 }
 
 func (a *fakeAgent) ResumeSession(context.Context, acp.ResumeSessionRequest) (acp.ResumeSessionResponse, error) {
-	return acp.ResumeSessionResponse{}, acp.NewMethodNotFound(acp.AgentMethodSessionResume)
+	return acp.ResumeSessionResponse{}, acp.NewMethodNotFound(acp.AgentMethodSessionResume) //nolint:wrapcheck // acp-go-sdk toReqErr checks *RequestError directly.
 }
 
 func (a *fakeAgent) SetSessionConfigOption(
 	context.Context,
 	acp.SetSessionConfigOptionRequest,
 ) (acp.SetSessionConfigOptionResponse, error) {
-	return acp.SetSessionConfigOptionResponse{}, acp.NewMethodNotFound(acp.AgentMethodSessionSetConfigOption)
+	return acp.SetSessionConfigOptionResponse{}, acp.NewMethodNotFound(acp.AgentMethodSessionSetConfigOption) //nolint:wrapcheck // acp-go-sdk toReqErr checks *RequestError directly.
 }
 
 func (a *fakeAgent) SetSessionMode(context.Context, acp.SetSessionModeRequest) (acp.SetSessionModeResponse, error) {
-	return acp.SetSessionModeResponse{}, acp.NewMethodNotFound(acp.AgentMethodSessionSetMode)
+	return acp.SetSessionModeResponse{}, acp.NewMethodNotFound(acp.AgentMethodSessionSetMode) //nolint:wrapcheck // acp-go-sdk toReqErr checks *RequestError directly.
 }
 
 // elicit sends a URL elicitation and a completion notification, and writes

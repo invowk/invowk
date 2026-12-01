@@ -139,6 +139,11 @@ test_paths() {
 	assert_eq "root baseline path" \
 		"$REPO_ROOT/tools/mutation/baselines/root-baseline.json" \
 		"$(baseline_path root)"
+	assert_eq "mutation config path" \
+		"$REPO_ROOT/tools/mutation/config.yml" \
+		"$(mutation_config_path)"
+	assert_file_exists "mutation config exists" "$REPO_ROOT/tools/mutation/config.yml"
+	assert_file_contains "mutation config enables report.json" "json_output: true" "$REPO_ROOT/tools/mutation/config.yml"
 	assert_eq "profile report path" \
 		"$tmp/reports/pr/root" \
 		"$(profile_report_dir pr root "$tmp/reports")"
@@ -146,8 +151,10 @@ test_paths() {
 
 test_command_construction() {
 	local args
+	local config_flag="--config=$REPO_ROOT/tools/mutation/config.yml"
 
 	args="$(build_go_mutesting_args pr root advisory origin/main "")"
+	assert_contains "pr passes config for report.json" "$config_flag" "$args"
 	assert_contains "pr enables changed-line mutation" "--git-diff-lines" "$args"
 	assert_contains "pr pins diff base" "--git-diff-base=origin/main" "$args"
 	assert_contains "pr enables GitHub annotations" "--logger-github" "$args"
@@ -161,11 +168,19 @@ test_command_construction() {
 	args="$(build_go_mutesting_args pr root blocking origin/main "")"
 	assert_contains "blocking pr fails on escaped mutants" "--fail-on-escaped" "$args"
 
+	args="$(build_go_mutesting_args full root advisory origin/main "")"
+	assert_contains "full passes config for report.json" "$config_flag" "$args"
+
+	args="$(build_go_mutesting_args baseline-update root advisory origin/main "")"
+	assert_contains "baseline-update passes config for report.json" "$config_flag" "$args"
+
 	args="$(build_go_mutesting_args dry-run root advisory origin/main "")"
 	assert_contains "dry-run enables dry run" "--dry-run" "$args"
+	assert_not_contains "dry-run omits config" "$config_flag" "$args"
 	assert_not_contains "dry-run does not pass race" "-race" "$args"
 
 	args="$(build_go_mutesting_args rerun root advisory origin/main escaped-123)"
+	assert_contains "rerun passes config for report.json" "$config_flag" "$args"
 	assert_contains "rerun targets stable mutant id" "--run-mutant-id=escaped-123" "$args"
 	assert_contains "rerun selects escaped status code" "--output-statuses=e" "$args"
 }
@@ -672,11 +687,13 @@ test_formal_preflight() {
 test_formal_command_construction() {
 	local args
 	local baseline="$REPO_ROOT/tools/mutation/baselines/formal-bindings-baseline.json"
+	local config_flag="--config=$REPO_ROOT/tools/mutation/config.yml"
 
 	assert_eq "formal baseline path" "$baseline" "$(baseline_path root formal-bindings)"
 	assert_eq "formal report path" "/tmp/r/full/formal-bindings" "$(profile_report_dir full root /tmp/r formal-bindings)"
 
 	args="$(build_formal_mutation_args full advisory "" '^(A|B)$' 42 /tmp/g/baseline.json)"
+	assert_contains "formal full passes config for report.json" "$config_flag" "$args"
 	assert_contains "formal full passes the group match" '--match=^(A|B)$' "$args"
 	assert_contains "formal full uses the formal exec" "--exec=$SCRIPT_DIR/mutation-formal-exec.sh" "$args"
 	assert_contains "formal full passes the max per-file timeout" "--exec-timeout=42" "$args"
@@ -691,14 +708,17 @@ test_formal_command_construction() {
 	assert_contains "blocking formal full fails on escapes" "--fail-on-escaped" "$args"
 
 	args="$(build_formal_mutation_args baseline-update advisory "" '^(A)$' 10 /tmp/g/baseline.json)"
+	assert_contains "formal baseline-update passes config for report.json" "$config_flag" "$args"
 	assert_contains "formal baseline-update writes a group baseline" "--baseline=/tmp/g/baseline.json" "$args"
 	assert_contains "formal baseline-update updates" "--update-baseline" "$args"
 
 	args="$(build_formal_mutation_args rerun advisory abc '^(A)$' 10 /tmp/g/baseline.json)"
+	assert_contains "formal rerun passes config for report.json" "$config_flag" "$args"
 	assert_contains "formal rerun targets the mutant" "--run-mutant-id=abc" "$args"
 
 	args="$(build_formal_mutation_args dry-run advisory "" '^(A)$' 0 /tmp/g/baseline.json)"
 	assert_contains "formal dry-run is a dry run" "--dry-run" "$args"
+	assert_not_contains "formal dry-run omits config" "$config_flag" "$args"
 	assert_not_contains "formal dry-run runs no exec" "--exec=$SCRIPT_DIR/mutation-formal-exec.sh" "$args"
 }
 

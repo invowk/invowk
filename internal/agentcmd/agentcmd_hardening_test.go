@@ -233,7 +233,7 @@ func TestRemoveCommand_EmptyFileRemovesAndHonorsEditLock(t *testing.T) {
 	})
 }
 
-func TestCreateModule_DryRunIncludesScriptsDirAndRejectsTreeConflict(t *testing.T) { //nolint:paralleltest // Uses t.Chdir to isolate module creation from the workspace root.
+func TestCreateModule_DryRunIncludesScriptsDirAndRejectsTreeConflict(t *testing.T) {
 	parent := t.TempDir()
 	t.Chdir(parent)
 

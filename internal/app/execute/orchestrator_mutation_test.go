@@ -395,6 +395,8 @@ func executeMutationNonHostPlatform() invowkfile.Platform {
 	switch invowkfile.CurrentPlatform() {
 	case invowkfile.PlatformLinux:
 		return invowkfile.PlatformMac
+	case invowkfile.PlatformMac, invowkfile.PlatformWindows:
+		return invowkfile.PlatformLinux
 	default:
 		return invowkfile.PlatformLinux
 	}

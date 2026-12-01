@@ -369,18 +369,18 @@ func commandInfoAndContext(t testing.TB, script string) (*discovery.CommandInfo,
 	inv := &invowkfile.Invowkfile{FilePath: invowkfile.FilesystemPath(filepath.Join(t.TempDir(), "invowkfile.cue"))}
 	ioCtx, execStdout, _ := runtimepkg.CaptureIO()
 	return &discovery.CommandInfo{
-			Name:       "build",
-			Command:    cmd,
-			Invowkfile: inv,
-			SourceID:   discovery.SourceIDInvowkfile,
-		}, &runtimepkg.ExecutionContext{
-			Command:         cmd,
-			Invowkfile:      inv,
-			Context:         t.Context(),
-			SelectedRuntime: invowkfile.RuntimeVirtualSh,
-			SelectedImpl:    &cmd.Implementations[0],
-			IO:              ioCtx,
-			Env:             runtimepkg.DefaultEnv(),
-			TUI:             runtimepkg.TUIContext{ServerURL: "http://127.0.0.1:1", ServerToken: runtimepkg.TUIServerToken("token")},
-		}, execStdout
+		Name:       "build",
+		Command:    cmd,
+		Invowkfile: inv,
+		SourceID:   discovery.SourceIDInvowkfile,
+	}, &runtimepkg.ExecutionContext{
+		Command:         cmd,
+		Invowkfile:      inv,
+		Context:         t.Context(),
+		SelectedRuntime: invowkfile.RuntimeVirtualSh,
+		SelectedImpl:    &cmd.Implementations[0],
+		IO:              ioCtx,
+		Env:             runtimepkg.DefaultEnv(),
+		TUI:             runtimepkg.TUIContext{ServerURL: "http://127.0.0.1:1", ServerToken: runtimepkg.TUIServerToken("token")},
+	}, execStdout
 }

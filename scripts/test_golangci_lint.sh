@@ -73,7 +73,7 @@ write_fake_tools() {
 	printf '\n'
 } >>"$FAKE_GOLANGCI_LOG"
 if [[ "${1:-}" == "version" ]]; then
-	printf 'golangci-lint has version 2.13.1\n'
+	printf 'golangci-lint has version 2.15.0\n'
 fi
 EOF
 	chmod +x "$binary_path"
@@ -118,7 +118,7 @@ test_run_dispatch() {
 
 	tmp="$(mktemp -d)"
 	trap 'rm -rf "$tmp"' RETURN
-	write_fake_tools "$tmp" "v2.13.1"
+	write_fake_tools "$tmp" "v2.15.0"
 	run_wrapper "$tmp" run --show-stats=false
 
 	assert_file_contains "run executes from repo root" "pwd=$REPO_ROOT" "$tmp/golangci.log"
@@ -130,7 +130,7 @@ test_run_darwin_dispatch() {
 
 	tmp="$(mktemp -d)"
 	trap 'rm -rf "$tmp"' RETURN
-	write_fake_tools "$tmp" "v2.13.1"
+	write_fake_tools "$tmp" "v2.15.0"
 	run_wrapper "$tmp" run-darwin --show-stats=false
 
 	assert_file_contains "run-darwin executes from repo root" "pwd=$REPO_ROOT" "$tmp/golangci.log"
@@ -145,7 +145,7 @@ test_formatter_and_config_dispatch() {
 
 	tmp="$(mktemp -d)"
 	trap 'rm -rf "$tmp"' RETURN
-	write_fake_tools "$tmp" "v2.13.1"
+	write_fake_tools "$tmp" "v2.15.0"
 	run_wrapper "$tmp" fmt
 	run_wrapper "$tmp" config-verify
 
@@ -158,7 +158,7 @@ test_linter_inspection_and_version() {
 
 	tmp="$(mktemp -d)"
 	trap 'rm -rf "$tmp"' RETURN
-	write_fake_tools "$tmp" "v2.13.1"
+	write_fake_tools "$tmp" "v2.15.0"
 	run_wrapper "$tmp" linters
 	run_wrapper "$tmp" version
 
@@ -180,7 +180,7 @@ test_version_mismatch_fails() {
 
 	assert_status "version mismatch exits before linting" 1 "$status"
 	assert_file_contains "version mismatch names expected version" \
-		"expected github.com/golangci/golangci-lint/v2 v2.13.1, got v0.0.0" \
+		"expected github.com/golangci/golangci-lint/v2 v2.15.0, got v0.0.0" \
 		"$tmp/err"
 }
 
@@ -217,7 +217,7 @@ test_unknown_command_fails() {
 
 	tmp="$(mktemp -d)"
 	trap 'rm -rf "$tmp"' RETURN
-	write_fake_tools "$tmp" "v2.13.1"
+	write_fake_tools "$tmp" "v2.15.0"
 	set +e
 	run_wrapper "$tmp" nope >"$tmp/out" 2>"$tmp/err"
 	status=$?

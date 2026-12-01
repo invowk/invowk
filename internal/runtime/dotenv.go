@@ -206,7 +206,7 @@ func classifyModuleEnvFileError(err, lstatErr error) (absent bool, classified er
 // isOSError reports whether err carries an operating-system error number.
 // os.Root reports a path that leaves the root with a plain (non-errno) error.
 func isOSError(err error) bool {
-	_, ok := errors.AsType[syscall.Errno](err) //nolint:errcheck // only the type-match verdict matters
+	_, ok := errors.AsType[syscall.Errno](err)
 	return ok
 }
 

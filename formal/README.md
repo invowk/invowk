@@ -51,7 +51,7 @@ re-verifies the checksum before use.
 
 ### Opt-in `everystate` engine and CI promotion criteria
 
-`everystate` (`v0.4.4`, pinned in `[tools.everystate]` of `formal/manifest.toml`)
+`everystate` (`v0.4.6`, pinned in `[tools.everystate]` of `formal/manifest.toml`)
 is available as an opt-in local fast-iteration and dual-engine parity checker
 via `make formal-tla-fast` or `FORMAL_TLA_ENGINE=everystate|both`:
 

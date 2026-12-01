@@ -91,7 +91,7 @@ func (panicCompleter) CompleteJSONSchema(context.Context, string, string, llm.JS
 	panic("unexpected LLM CompleteJSONSchema call")
 }
 
-func TestCreateModuleDryRunDoesNotWrite(t *testing.T) { //nolint:paralleltest // t.Chdir mutates process cwd.
+func TestCreateModuleDryRunDoesNotWrite(t *testing.T) {
 	tmpDir := t.TempDir()
 	t.Chdir(tmpDir)
 
@@ -115,7 +115,7 @@ func TestCreateModuleDryRunDoesNotWrite(t *testing.T) { //nolint:paralleltest //
 	}
 }
 
-func TestCreateModuleRepairsModuleIDMismatch(t *testing.T) { //nolint:paralleltest // t.Chdir mutates process cwd.
+func TestCreateModuleRepairsModuleIDMismatch(t *testing.T) {
 	tmpDir := t.TempDir()
 	t.Chdir(tmpDir)
 
@@ -148,7 +148,7 @@ func TestCreateModuleRepairsModuleIDMismatch(t *testing.T) { //nolint:parallelte
 	}
 }
 
-func TestChangeModuleUpdatesOnlyCueFiles(t *testing.T) { //nolint:paralleltest // t.Chdir mutates process cwd.
+func TestChangeModuleUpdatesOnlyCueFiles(t *testing.T) {
 	tmpDir := t.TempDir()
 	t.Chdir(tmpDir)
 	modulePath := writeModuleFixture(t, tmpDir, "io.example.tools")
@@ -188,7 +188,7 @@ func TestParseModuleGenerationResponseRejectsExtraFiles(t *testing.T) {
 	}
 }
 
-func TestRemoveModuleRequiresForceAndRejectsSymlink(t *testing.T) { //nolint:paralleltest // t.Chdir mutates process cwd.
+func TestRemoveModuleRequiresForceAndRejectsSymlink(t *testing.T) {
 	tmpDir := t.TempDir()
 	t.Chdir(tmpDir)
 	modulePath := writeModuleFixture(t, tmpDir, "io.example.tools")

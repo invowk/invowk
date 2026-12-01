@@ -9,7 +9,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 GO_CMD="${GO_CMD:-go}"
 GO_MUTESTING_TOOL="go-mutesting"
 GO_MUTESTING_MODULE="github.com/jonbaldie/go-mutesting/v2"
-GO_MUTESTING_VERSION="v2.8.3"
+GO_MUTESTING_VERSION="v2.10.46"
 readonly MUTATION_RAPID_SEED=20260924
 readonly MUTATION_RAPID_SHRINKTIME=2s
 DEFAULT_REPORT_DIR="artifacts/mutation"
@@ -186,6 +186,10 @@ baseline_path() {
 			die "unknown mutation module: $module"
 			;;
 	esac
+}
+
+mutation_config_path() {
+	printf '%s/tools/mutation/config.yml\n' "$REPO_ROOT"
 }
 
 profile_report_dir() {
@@ -601,10 +605,13 @@ export_rapid_determinism_env() {
 common_mutation_args() {
 	local module="$1"
 	local baseline
+	local config
 	local workers="${MUTATION_WORKERS:-0}"
 
 	baseline="$(baseline_path "$module")"
+	config="$(mutation_config_path)"
 	printf '%s\n' \
+		"--config=$config" \
 		"--baseline=$baseline" \
 		"--coverage" \
 		"--per-test" \
@@ -949,6 +956,7 @@ build_formal_mutation_args() {
 	local exec_timeout="$5"
 	local group_baseline="$6"
 	local baseline
+	local config
 	local -a args=()
 
 	[[ "$FORMAL_EXEC_SCRIPT" != *[[:space:]]* ]] || die "go-mutesting splits --exec on whitespace: $FORMAL_EXEC_SCRIPT"
@@ -957,9 +965,11 @@ build_formal_mutation_args() {
 		printf '%s\n' "--match=$match" "--baseline=$baseline" "--dry-run"
 		return 0
 	fi
+	config="$(mutation_config_path)"
 	# No --coverage, --per-test, --test-flags, or --timeout-coefficient: the
 	# executor runs the mutated function's binding tests itself.
 	args=(
+		"--config=$config"
 		"--match=$match"
 		"--exec=$FORMAL_EXEC_SCRIPT"
 		"--exec-timeout=$exec_timeout"

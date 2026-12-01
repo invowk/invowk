@@ -864,11 +864,15 @@ def read_reruns(path: Path) -> list[dict]:
     return records
 
 
-def mutant_id(file: str, mutator: str, removed: str, added: str) -> str:
-    """go-mutesting's stable mutant id (internal/baseline MutantID, v2.8.3):
+def mutant_id(file: str, mutator: str, removed: str, added: str, occurrence: int = 0) -> str:
+    """go-mutesting's stable mutant id (internal/baseline MutantIDAt, v2.10.46):
     the md5 of the relative file, the mutator, and the removed and added diff
-    lines, each followed by a newline; no line numbers."""
-    return hashlib.md5(f"{file}\0{mutator}\0{removed}\0{added}".encode()).hexdigest()
+    lines, each followed by a newline; no line numbers. When occurrence > 0,
+    appends \\0<occurrence> to disambiguate identical-text edits."""
+    key = f"{file}\0{mutator}\0{removed}\0{added}"
+    if occurrence > 0:
+        key += f"\0{occurrence}"
+    return hashlib.md5(key.encode()).hexdigest()
 
 
 def anchored_in(lines: list[str], decl: FuncDecl, anchors: list[str]) -> bool:
@@ -1646,7 +1650,7 @@ def load_mutants(report_dir: Path, run_plan: dict) -> list[Mutant]:
             file = report_relative(run_plan, info["originalFilePath"])
             removed, added, context = diff_anchor(raw.get("diff", ""))
             mutator = info["mutatorName"]
-            mid = mutant_id(file, mutator, removed, added)
+            mid = raw.get("id") or mutant_id(file, mutator, removed, added)
             mutants.append(Mutant(mid, status, file, mutator, int(info.get("originalStartLine") or 0), removed, added,
                                   context, descriptions.get(mid, "")))
     return sorted(mutants, key=lambda m: (m.file, m.line, m.mutator, m.id, m.status))

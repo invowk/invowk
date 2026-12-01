@@ -426,13 +426,13 @@ func (c *callbackClient) CreateElicitation(
 	context.Context,
 	acp.CreateElicitationRequest,
 ) (acp.CreateElicitationResponse, error) {
-	return acp.CreateElicitationResponse{}, acp.NewMethodNotFound(acp.ClientMethodElicitationCreate)
+	return acp.CreateElicitationResponse{}, acp.NewMethodNotFound(acp.ClientMethodElicitationCreate) //nolint:wrapcheck // acp-go-sdk toReqErr checks *RequestError directly; wrapping turns -32601 into -32603.
 }
 
 // CompleteElicitation declines like CreateElicitation. It is a notification,
 // so the SDK only logs the error.
 func (c *callbackClient) CompleteElicitation(context.Context, acp.CompleteElicitationNotification) error {
-	return acp.NewMethodNotFound(acp.ClientMethodElicitationComplete)
+	return acp.NewMethodNotFound(acp.ClientMethodElicitationComplete) //nolint:wrapcheck // acp-go-sdk toReqErr checks *RequestError directly; wrapping turns -32601 into -32603.
 }
 
 func (c *callbackClient) terminalPolicy() TerminalPolicy {

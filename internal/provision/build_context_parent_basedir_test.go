@@ -45,7 +45,7 @@ func classifyParent(t *testing.T, parent types.FilesystemPath, cacheDir, home, c
 
 // TestResolveBuildContextParentNeverUsesCwd changes the working directory,
 // so it does not run in parallel.
-func TestResolveBuildContextParentNeverUsesCwd(t *testing.T) { //nolint:paralleltest // t.Chdir mutates process cwd.
+func TestResolveBuildContextParentNeverUsesCwd(t *testing.T) {
 	work := t.TempDir()
 	t.Chdir(work)
 

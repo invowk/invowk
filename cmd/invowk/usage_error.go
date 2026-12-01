@@ -64,10 +64,10 @@ func newUsageError(err error) error {
 	if err == nil {
 		return nil
 	}
-	if _, ok := errors.AsType[*ExitError](err); ok { //nolint:errcheck // type match only; error is handled via ok
+	if _, ok := errors.AsType[*ExitError](err); ok {
 		return err
 	}
-	if _, ok := errors.AsType[*UsageError](err); ok { //nolint:errcheck // type match only; error is handled via ok
+	if _, ok := errors.AsType[*UsageError](err); ok {
 		return err
 	}
 	return &UsageError{Err: err}
@@ -179,7 +179,7 @@ func exitCodeForError(err error) types.ExitCode {
 	if exitErr, ok := errors.AsType[*ExitError](err); ok {
 		return exitErr.Code
 	}
-	if _, ok := errors.AsType[*UsageError](err); ok { //nolint:errcheck // type match only; error is handled via ok
+	if _, ok := errors.AsType[*UsageError](err); ok {
 		return ExitCodeUsage
 	}
 	return 1

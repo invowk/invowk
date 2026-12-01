@@ -799,10 +799,19 @@ class AnchorTests(Fixture):
         return failures, [line for line in report if line.startswith("stale survivor ")]
 
     def test_mutant_id_matches_go_mutesting(self) -> None:
-        # go-mutesting v2.8.3 MutantID of a real formal-bindings survivor.
-        self.assertEqual(fm.mutant_id("internal/app/deps/deps.go", "conditional/negated",
-                                      "\tif cmdInfo.ModuleID != nil {\n", "\tif cmdInfo.ModuleID == nil {\n"),
-                         "e9702c74714610e1edb5145d5f921fa7")
+        # go-mutesting v2.10.46 MutantIDAt (occurrence=0 keeps MutantID compatibility).
+        removed, added = "\tif cmdInfo.ModuleID != nil {\n", "\tif cmdInfo.ModuleID == nil {\n"
+        occ0 = fm.mutant_id("internal/app/deps/deps.go", "conditional/negated", removed, added)
+        self.assertEqual(occ0, "e9702c74714610e1edb5145d5f921fa7")
+        self.assertEqual(
+            fm.mutant_id("internal/app/deps/deps.go", "conditional/negated", removed, added, occurrence=0),
+            occ0,
+        )
+        occ1 = fm.mutant_id("internal/app/deps/deps.go", "conditional/negated", removed, added, occurrence=1)
+        occ2 = fm.mutant_id("internal/app/deps/deps.go", "conditional/negated", removed, added, occurrence=2)
+        self.assertEqual(occ1, "e10424c3b3b1272c548d3f946ea757a9")
+        self.assertNotEqual(occ1, occ0)
+        self.assertNotEqual(occ2, occ1)
 
     def test_matching_entry_passes_and_bad_hash_fails(self) -> None:
         good = self.entry("\tif x > 0 {\n", "\tif x <= 0 {\n")
@@ -1555,7 +1564,7 @@ class RefreshTests(Fixture):
         self.assertEqual(fm.diff_anchor(after_blank), ("", "\t\tbreak\n", "\tif x > 0 {"))
         only_blank = "--- Original\n+++ New\n@@ -1,2 +1,3 @@\n \n+\t\tbreak\n \t}\n"
         self.assertEqual(fm.diff_anchor(only_blank), ("", "\t\tbreak\n", ""))
-        # go-mutesting v2.8.3's MutantID of a real formal-bindings survivor.
+        # go-mutesting v2.10.46's MutantIDAt (occurrence=0) of a real formal-bindings survivor.
         real = ("--- Original\n+++ New\n@@ -262,3 +262,3 @@\n \tmoduleID := x\n"
                 "-\tif cmdInfo.ModuleID != nil {\n+\tif cmdInfo.ModuleID == nil {\n \t\treturn\n")
         removed, added, _context = fm.diff_anchor(real)

@@ -131,7 +131,7 @@ func isSignalHandledCancellation(tracker *signalTracker, err error) bool {
 	if tracker == nil || tracker.Signal() == nil {
 		return false
 	}
-	if _, ok := errors.AsType[*tuiSpinExitCodeError](err); ok { //nolint:errcheck // type match only; preserved error is handled by caller
+	if _, ok := errors.AsType[*tuiSpinExitCodeError](err); ok {
 		return false
 	}
 	return !errors.Is(err, context.DeadlineExceeded)

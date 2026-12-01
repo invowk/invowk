@@ -33,33 +33,33 @@ sha256 = "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
 # Optional opt-in local fast TLA+ checker and dual-engine parity tool (lazy-fetched:
 # `scripts/formal.py fetch --tool everystate` or `--tla-engine everystate|both`).
 [tools.everystate]
-version = "0.4.4"
+version = "0.4.6"
 format = "tar.gz"
 
 [tools.everystate.platforms.linux_amd64]
-url = "https://github.com/mattzcarey/everystate/releases/download/v0.4.4/everystate-linux-x64.tar.gz"
-archive_sha256 = "ab35d68842a6a3886d3885227080ecd54101d225e561c01891c6e4b2d6ba5fa0"
-binary_sha256 = "073a38f3089f603b1b170573a90f4b7ce2248427eff101595c7a6bc4cba2590f"
+url = "https://github.com/mattzcarey/everystate/releases/download/v0.4.6/everystate-linux-x64.tar.gz"
+archive_sha256 = "aa98e9503c5f44e75746a0cbe6521a17f1f31537fef62820beb4550db4d12c9f"
+binary_sha256 = "c6f5c780f6f2ac53a50a3d5d6b7c5f51a0356db78b0d81798b2ccf73e15cea2d"
 
 [tools.everystate.platforms.linux_arm64]
-url = "https://github.com/mattzcarey/everystate/releases/download/v0.4.4/everystate-linux-arm64.tar.gz"
-archive_sha256 = "830b8e47b3406952ae3703471b7a941b259d63fda573f99ea30a76c68b086841"
-binary_sha256 = "292b35291815d8869f8363590ebe6e3613cfd2e8b7b6b3c1e5cfcd74d75997e9"
+url = "https://github.com/mattzcarey/everystate/releases/download/v0.4.6/everystate-linux-arm64.tar.gz"
+archive_sha256 = "e659464dd94eb3176a2406ade913e3ee70b04c70a509f089d884996189fb1534"
+binary_sha256 = "218786d540ecca263514ccddfd6ffac7809d17ef947312b585c735c9e2cd2c2b"
 
 [tools.everystate.platforms.darwin_amd64]
-url = "https://github.com/mattzcarey/everystate/releases/download/v0.4.4/everystate-darwin-x64.tar.gz"
-archive_sha256 = "22ca9b9f5c41c5cdbd02ea6a85a8bfb5fb712766139fe6db294b88ed1ca3b9e4"
-binary_sha256 = "548feac0f2cb587f775b5e5ada67695546a35ed02015a133a6c1b3b85424f87d"
+url = "https://github.com/mattzcarey/everystate/releases/download/v0.4.6/everystate-darwin-x64.tar.gz"
+archive_sha256 = "1f59512d078e848a1b706e5853e153270e7e1b594d8f54e2320dec29618bedac"
+binary_sha256 = "575e4184df8e5712a97795825e8d006763a93062f3ffab8e69ef1247bf9f2fa0"
 
 [tools.everystate.platforms.darwin_arm64]
-url = "https://github.com/mattzcarey/everystate/releases/download/v0.4.4/everystate-darwin-arm64.tar.gz"
-archive_sha256 = "c006d0732ae9929e4253eaa4447bf23700da78c82ff3cf6ab8d6aca48a8b727f"
-binary_sha256 = "7ff61bcf0117105b0c611e33a02fe0540831c7812ff7522c2fdefdd96fb366fd"
+url = "https://github.com/mattzcarey/everystate/releases/download/v0.4.6/everystate-darwin-arm64.tar.gz"
+archive_sha256 = "2a2d6dbc216a694699d295b882d2448d16b4dcf11b97da4ed2f2d35c09991bc4"
+binary_sha256 = "31e0ee7cd61d87d0d387312bc2459e7343d814831485c56a4870e9889f1edd9d"
 
 [tools.everystate.platforms.windows_amd64]
-url = "https://github.com/mattzcarey/everystate/releases/download/v0.4.4/everystate-win32-x64.tar.gz"
-archive_sha256 = "90fbbc61aefac7a10ac94762332e5df525bef3f4bbbf4fd3fc84e2ffe29cf4fe"
-binary_sha256 = "23d4faf0fbd500dab77365c42fe26337f4b11939b9314a94fc2ef0b4ca40cd9f"
+url = "https://github.com/mattzcarey/everystate/releases/download/v0.4.6/everystate-win32-x64.tar.gz"
+archive_sha256 = "80c88f215cff250434897bce417e899c5f91ba6b7f42641edf9d149d918d2ac3"
+binary_sha256 = "58c2aa5c17966786c62ad526bb5fc94e03078c0485855e2a23776199fc38e97e"
 
 # CI classification and budgets (see formal/README.md, "CI budgets").
 #
