@@ -361,6 +361,9 @@ cmds: [
 Invowkfiles support several root-level settings that apply to all commands:
 
 ```cue
+// Compatible invowk CLI version constraint (optional)
+invowk_version: ">=0.18.0"
+
 // Override the default shell for native runtime (optional)
 default_shell: "/bin/bash"
 
@@ -389,6 +392,7 @@ cmds: [...]
 
 | Field | Description |
 |-------|-------------|
+| `invowk_version` | Optional semver constraint for the compatible invowk CLI version (e.g., `">=0.18.0"`, no `v` prefix) |
 | `default_shell` | Override the default shell for native runtime (e.g., `/bin/bash`, `pwsh`) |
 | `workdir` | Default working directory for all commands (overridable per command/implementation) |
 | `env` | Global environment config with `files` (dotenv loading) and `vars` (key-value pairs) |
@@ -403,7 +407,7 @@ env: {
 	// Files are loaded in order; later files override earlier ones
 	// Suffix with '?' to make a file optional (no error if missing)
 	// In a module, each file must resolve inside the module directory
-	files: [".env", ".env.local?", ".env.${ENV}?"]
+	files: [".env", ".env.local?", ".env.development?"]
 	vars: {
 		// Direct variables override values from files
 		APP_NAME: "myapp"
@@ -486,12 +490,14 @@ version: "2.1.0-alpha.1"
 **Optional metadata fields:**
 
 ```cue
+invowk_version: ">=0.18.0"
 description: "Reusable build tools"
 author: "Acme Build Team <build@example.com>"
 license: "MPL-2.0"
 repository: "https://github.com/acme/mymodule.invowkmod"
 ```
 
+- `invowk_version` sets an optional semver constraint for the compatible invowk CLI version (e.g., `">=0.18.0"`, no `v` prefix).
 - `description` summarizes the module's purpose.
 - `author` identifies the maintainer or organization.
 - `license` should use an SPDX identifier such as `MIT`, `Apache-2.0`, or `MPL-2.0`.
@@ -1473,7 +1479,7 @@ cmds: [
             {
                 script: {content: """
                     echo "Parent's INVOWK_ARG_NAME: $INVOWK_ARG_NAME"  # "parent-value"
-                    invowk cmd examples child  # Child will NOT see INVOWK_ARG_NAME
+                    invowk cmd child  # Child will NOT see INVOWK_ARG_NAME
                     # But child WILL see SHARED_CONFIG
                     """}
                 runtimes: [{name: "native"}]

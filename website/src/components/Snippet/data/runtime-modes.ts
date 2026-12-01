@@ -812,7 +812,7 @@ invowk cmd build --ivk-container-name dev-shell`,
             name: "container"
             image: "debian:stable-slim"
             volumes: [
-                "\${HOME}/.cache/invowk:/cache:ro"  // Reuse host-side cache data
+                "invowk-cache:/cache:ro"  // Reuse named container volume
             ]
         }]
         platforms: [{name: "linux"}]
@@ -840,7 +840,7 @@ invowk cmd build --ivk-container-name dev-shell`,
     volumes: [
         "./data:/data",           // Relative path
         "/tmp:/tmp:ro",           // Absolute path, read-only
-        "\${HOME}/.cache:/cache"   // Environment variable
+        "invowk-cache:/cache"     // Named container volume
     ]
 }]`,
   },
