@@ -798,7 +798,7 @@ class AnchorTests(Fixture):
                                    triage=triage, report=report)
         return failures, [line for line in report if line.startswith("stale survivor ")]
 
-    def test_mutant_id_matches_go_mutesting(self) -> None:
+    def test_mutant_id_matches_mutago(self) -> None:
         # mutago v2.10.45 MutantIDAt (occurrence=0 keeps MutantID compatibility).
         removed, added = "\tif cmdInfo.ModuleID != nil {\n", "\tif cmdInfo.ModuleID == nil {\n"
         occ0 = fm.mutant_id("internal/app/deps/deps.go", "conditional/negated", removed, added)
@@ -816,6 +816,8 @@ class AnchorTests(Fixture):
     def test_matching_entry_passes_and_bad_hash_fails(self) -> None:
         good = self.entry("\tif x > 0 {\n", "\tif x <= 0 {\n")
         self.assertEqual(self.check([good]), ([], []))
+        occ1_id = fm.mutant_id("a/a.go", "m", "\tif x > 0 {\n", "\tif x <= 0 {\n", occurrence=1)
+        self.assertEqual(self.check([{**good, "id": occ1_id}]), ([], []))
         bad = {**good, "id": "0" * 32}
         failures, _ = self.check([bad])
         self.assertEqual(failures, [f"survivor {'0' * 32} (Evaluate): anchor mismatch: removed and added do not hash "

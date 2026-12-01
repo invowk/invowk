@@ -596,7 +596,7 @@ An entry of a chosen symbol whose id escapes only in other symbols SHALL move to
 - **THEN** the refresh SHALL fail without writing any file and name those symbols
 
 ### Requirement: The refresh adds new escaped mutants as untriaged survivors
-For each chosen symbol, the refresh SHALL add every id the run reports as escaped in that symbol and the baseline does not list. Each new baseline entry SHALL carry go-mutesting's fields from the run and its own evidence `digest`; each new ledger entry SHALL carry its anchor derived from the run's diff and an untriaged placeholder for its class and reason. Ids the run reports with any other status SHALL NOT be added, and an id escaped in several chosen symbols SHALL be added once.
+For each chosen symbol, the refresh SHALL add every id the run reports as escaped in that symbol and the baseline does not list. Each new baseline entry SHALL carry mutago's fields from the run and its own evidence `digest`; each new ledger entry SHALL carry its anchor derived from the run's diff and an untriaged placeholder for its class and reason. Ids the run reports with any other status SHALL NOT be added, and an id escaped in several chosen symbols SHALL be added once.
 
 #### Scenario: New escapee is added
 - **WHEN** the run reports an escaped mutant in a chosen symbol whose id is not baselined

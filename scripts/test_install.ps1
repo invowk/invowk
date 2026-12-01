@@ -280,7 +280,7 @@ GitCommit:     unknown
 GitTreeState:  clean
 "@
 Assert-Equal 'Get-CosignVersion reads the GitVersion line' '3.1.3' (Get-CosignVersion -Output $cosignBanner)
-Assert-Equal 'Get-CosignVersion handles CRLF banners' '3.1.4' (Get-CosignVersion -Output ($cosignBanner -replace 'v3\.1\.3', 'v3.1.4' -replace "`n", "`r`n"))
+Assert-Equal 'Get-CosignVersion handles CRLF banners' '3.1.6' (Get-CosignVersion -Output ($cosignBanner -replace 'v3\.1\.3', 'v3.1.6' -replace "`n", "`r`n"))
 Assert-Equal 'Get-CosignVersion accepts no v prefix' '2.4.2' (Get-CosignVersion -Output 'GitVersion: 2.4.2')
 Assert-Equal 'Get-CosignVersion drops a prerelease suffix' '2.5.0' (Get-CosignVersion -Output 'GitVersion:    v2.5.0-rc.1')
 Assert-Equal 'Get-CosignVersion returns empty for a development build' '' (Get-CosignVersion -Output 'GitVersion:    devel')
@@ -312,7 +312,7 @@ try {
     $checksumsFile = Join-Path $sigTmpDir 'checksums.txt'
     [IO.File]::WriteAllText($checksumsFile, "deadbeef  invowk_1.2.3_windows_amd64.zip`n")
 
-    $script:FakeCosignVersionOut = 'GitVersion:    v3.1.4'
+    $script:FakeCosignVersionOut = 'GitVersion:    v3.1.6'
     $script:FakeCosignVersionRc = 0
     $script:FakeCosignVerifyOut = ''
     $script:FakeCosignVerifyRc = 0
@@ -351,7 +351,7 @@ try {
             [string[]]$Assets,
             [int]$VerifyRc = 0,
             [string]$VerifyOut = '',
-            [string]$VersionOut = 'GitVersion:    v3.1.4',
+            [string]$VersionOut = 'GitVersion:    v3.1.6',
             [int]$VersionRc = 0
         )
         foreach ($ext in @('.sigstore.json', '.sig', '.pem')) {

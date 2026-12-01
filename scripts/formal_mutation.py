@@ -909,6 +909,30 @@ class ParsedSource(NamedTuple):
     decls: list[FuncDecl]
 
 
+def anchor_hash_matches(
+    file: str,
+    mutator: str,
+    removed: str,
+    added: str,
+    expected_id: str,
+    parsed: ParsedSource | None,
+) -> bool:
+    """Return whether `(removed, added)` hashes via mutago's `MutantIDAt` to
+    `expected_id` at occurrence 0 or a file-bounded positive occurrence."""
+    if mutant_id(file, mutator, removed, added, occurrence=0) == expected_id:
+        return True
+    if parsed is None:
+        return False
+    # mutago disambiguates repeated identical-text edits in a file with 0-based
+    # source-order occurrences (`\x00<occurrence>`). Bound candidate indices by
+    # file line count (with headroom for multi-edit lines) so mismatched IDs fail fast.
+    max_occ = max(len(parsed.lines) * 4, 16)
+    return any(
+        mutant_id(file, mutator, removed, added, occurrence=occ) == expected_id
+        for occ in range(1, max_occ + 1)
+    )
+
+
 def anchor_problem(survivor: dict, mutator: str | None, source: Callable[[str], ParsedSource | None]) -> str | None:
     """Why a ledger entry no longer describes a mutant of the current code
     (refresh-anchors-mutation-ledger design D1), or None. It reads only the
@@ -924,13 +948,13 @@ def anchor_problem(survivor: dict, mutator: str | None, source: Callable[[str], 
     if not removed and (not context or not context.strip()):
         return "unanchored: it removes no line and has no context"
     file, symbol = survivor["file"], survivor["symbol"]
-    if mutator is not None and mutant_id(file, mutator, removed, added) != survivor["id"]:
-        return f"anchor mismatch: removed and added do not hash to the id with {file} and mutator {mutator}"
     try:
         parsed = source(file)
-        decl = find_function(parsed.decls, symbol) if parsed is not None else None
     except PlanError as err:
         return f"symbol unresolved: {err}"
+    if mutator is not None and not anchor_hash_matches(file, mutator, removed, added, survivor["id"], parsed):
+        return f"anchor mismatch: removed and added do not hash to the id with {file} and mutator {mutator}"
+    decl = find_function(parsed.decls, symbol) if parsed is not None else None
     if decl is None:
         return f"symbol missing: {symbol} no longer names a function in {file}"
     if not anchored_in(parsed.lines, decl, (removed or context).splitlines()):
