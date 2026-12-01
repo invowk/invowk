@@ -61,7 +61,7 @@ build configuration. The exceptions below are deliberate. User-facing install in
   - `govulncheck`: `v1.7.0` (`.github/workflows/ci.yml`)
   - `cosign`: `v3.1.4` (`cosign-release` input in `.github/workflows/release-signing.yml` and `.github/workflows/release.yml`)
   - UPX: `5.2.0` (`UPX_VERSION` in `.github/workflows/ci.yml`, `.github/workflows/release-signing.yml` and `.github/workflows/release.yml`)
-  - D2: `v0.7.1` (`.github/workflows/validate-diagrams.yml`)
+  - D2: `v0.10.1` (`.github/workflows/validate-diagrams.yml`)
 
 ### Formal-Verification Tools (`formal/manifest.toml`)
 - Jars and optional binaries are downloaded by `scripts/formal.py` into `bin/formal/` and SHA-256 verified before every use; the manifest records version, URL, and checksum (archive + binary SHA-256 per platform for `everystate`).

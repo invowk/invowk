@@ -147,6 +147,16 @@ runtime_pkg: internal/runtime {
       Not a sandbox: allowed host binaries run as native host processes.
       Spawns subprocess for PTY-based interactive mode.
     |
+    annotation: |md
+      **Not a sandbox:** allowed host binaries run natively;
+      use ContainerRuntime for isolation.
+    | {
+      shape: highlight
+      style: {
+        stroke: "#D97706"
+        font-color: "#92400E"
+      }
+    }
   }
 
   lua: LuaRuntime {
@@ -160,6 +170,16 @@ runtime_pkg: internal/runtime {
       Shares the virtual safety harness and u-root utilities.
       Spawns subprocess for PTY-based interactive mode.
     |
+    annotation: |md
+      **Not a sandbox:** shares host-binary policy
+      (native host processes).
+    | {
+      shape: highlight
+      style: {
+        stroke: "#D97706"
+        font-color: "#92400E"
+      }
+    }
   }
 
   container_rt: ContainerRuntime {

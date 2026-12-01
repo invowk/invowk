@@ -1,6 +1,16 @@
 # Sequence Diagrams
 
-D2 supports sequence diagrams through a dedicated `shape: sequence_diagram` declaration. Sequence diagrams show temporal interactions between participants over time.
+D2 supports sequence diagrams through `shape: sequence-diagram` (Sequence Diagrams v2 in D2 `v0.10.0+`) and the legacy `shape: sequence_diagram` declaration. Sequence diagrams show temporal interactions between participants over time.
+
+> **Version note (D2 v0.10.1):** `shape: sequence_diagram` emits a `[deprecated-sequence-diagram]` warning ahead of D2 1.0 and uses legacy sequence rules. Existing `docs/diagrams/sequences/*.d2` files retain `shape: sequence_diagram` for layout continuity; prefer `shape: sequence-diagram` for new sequence diagrams.
+
+## Sequence Diagrams v2 (`shape: sequence-diagram`, D2 v0.10.0+)
+
+Newer sequence diagrams can use `shape: sequence-diagram` for:
+- **Explicit groups:** mark participant groups with `shape: actor-group` and message groups with `shape: edge-group`
+- **Branched frames:** `shape.branched` for alternative/optional branches
+- **Repeated headers and checkpoints:** `shape.mirrored` and `shape: sequence-diagram-checkpoint`
+- **Numbered messages and timeline notes:** `shape.numbered` on the sequence container, `shape: page` for participant timeline notes, and `annotation` on individual messages
 
 ## Basic Syntax
 
@@ -89,10 +99,10 @@ server -> client: Response {
 }
 ```
 
-**Note:** `-->` is not a dashed arrow: in D2 v0.7.1 it renders exactly like `->`. Dash a
-return by styling the edge with `style.stroke-dash: 3`, as
-`docs/diagrams/sequences/execution-main.d2` does. The other examples in this file write returns
-as `-->` only as a reading aid; they render solid.
+**Note:** `-->` is not a dashed arrow: in D2 v0.10.1 (for both `sequence_diagram` and
+`sequence-diagram`) it renders solid like `->`. Dash a return by styling the edge with
+`style.stroke-dash: 3`, as `docs/diagrams/sequences/execution-main.d2` does. The other examples
+in this file write returns as `-->` only as a reading aid; they render solid.
 
 ### Self-Messages
 

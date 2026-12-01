@@ -1,12 +1,13 @@
-# Validates D2 diagram sources and committed SVG render manifests.
+# Validates D2 diagram sources, TALA compilation, and committed SVG render manifests.
 #
 # This workflow runs on pull requests that modify diagram files. It:
-# 1. Validates D2 syntax (fast, no rendering)
-# 2. Checks flowchart readability guardrails
-# 3. Checks SVG source/hash manifests and rejects orphaned renders
+# 1. Validates D2 formatting and syntax
+# 2. Runs a TALA compilation smoke check across production .d2 files (to temp dir)
+# 3. Checks flowchart readability guardrails
+# 4. Checks SVG source/hash manifests and rejects orphaned renders
 #
 # SVGs are rendered locally with TALA and committed to git.
-# This workflow only validates - it does NOT render diagrams in CI.
+# This workflow verifies compilation without comparing committed SVG bytes across OSes.
 
 name: Validate D2 Diagrams
 
@@ -48,7 +49,7 @@ jobs:
 
       - name: Install D2
         run: |
-          curl -fsSL https://d2lang.com/install.sh | sh -s -- --method=standalone --version v0.7.1
+          curl -fsSL https://d2lang.com/install.sh | sh -s -- --method=standalone --version v0.10.1
           echo "$HOME/.local/bin" >> $GITHUB_PATH
           d2 --version
 
@@ -82,6 +83,44 @@ jobs:
 
           echo ""
           echo "All D2 diagrams are valid and properly formatted."
+
+      - name: Smoke-compile production diagrams with TALA
+        run: |
+          echo "Compiling production D2 diagrams with TALA..."
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+          count=0
+          errors=0
+
+          while IFS= read -r -d '' d2file; do
+            count=$((count + 1))
+            out="$tmp_dir/${count}.svg"
+            echo -n "  $d2file ... "
+            if d2 --layout=tala "$d2file" "$out" >/dev/null 2>"$tmp_dir/err.log"; then
+              echo "OK"
+            else
+              echo "FAILED"
+              cat "$tmp_dir/err.log" >&2 || true
+              errors=$((errors + 1))
+            fi
+          done < <(find docs/diagrams \
+            -path docs/diagrams/rendered -prune -o \
+            -path docs/diagrams/experiments -prune -o \
+            -name "*.d2" -type f -print0 2>/dev/null | sort -z)
+
+          if [ "$count" -eq 0 ]; then
+            echo "ERROR: no production D2 diagrams found under docs/diagrams/."
+            exit 1
+          fi
+
+          if [ "$errors" -gt 0 ]; then
+            echo ""
+            echo "ERROR: $errors of $count diagram(s) failed TALA compilation."
+            exit 1
+          fi
+
+          echo ""
+          echo "All $count production D2 diagrams compiled cleanly with TALA."
 
       - name: Check flowchart readability guardrails
         run: |

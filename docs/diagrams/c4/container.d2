@@ -316,6 +316,16 @@ invowk_cli: Invowk CLI {
         **Go**
         Executes inside Docker/Podman containers
       |
+      annotation: |md
+        **Linux containers only:**
+        provides isolation boundary.
+      | {
+        shape: highlight
+        style: {
+          stroke: "#1168BD"
+          font-color: "#08427B"
+        }
+      }
     }
   }
 
@@ -373,6 +383,16 @@ invowk_cli: Invowk CLI {
         **Go/Wish**
         Enables container-to-host callbacks via SSH tunneling
       |
+      annotation: |md
+        **Host-callback boundary:**
+        opt-in SSH tunnel to host.
+      | {
+        shape: highlight
+        style: {
+          stroke: "#D97706"
+          font-color: "#92400E"
+        }
+      }
     }
 
     tui_server: TUI Server {
