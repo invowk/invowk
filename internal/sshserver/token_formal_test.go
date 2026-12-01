@@ -7,9 +7,11 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"sync"
 	"testing"
 	"time"
 
+	"charm.land/ssh"
 	gossh "golang.org/x/crypto/ssh"
 	"pgregory.net/rapid"
 
@@ -31,6 +33,13 @@ type (
 	modelSession struct {
 		raw  *recordingConn
 		conn *tokenConn
+	}
+
+	teardownTestListener struct {
+		mu         sync.Mutex
+		closeCalls int
+		unblock    chan struct{}
+		once       sync.Once
 	}
 )
 
@@ -437,4 +446,72 @@ func TestHostCallbackToken_LifecycleHandshakeBinding(t *testing.T) {
 			t.Fatalf("Stop() error = %v, want nil when serve already closed", err)
 		}
 	})
+
+	t.Run("serveGate open wins over already-cancelled context deterministically", func(t *testing.T) {
+		t.Parallel()
+
+		gate := newServeGate()
+		gate.open()
+		canceledCtx, cancel := context.WithCancel(t.Context())
+		cancel()
+		for range 64 {
+			if !gate.wait(canceledCtx) {
+				t.Fatal("gate.wait(open, canceled) returned false, want true")
+			}
+		}
+	})
+
+	t.Run("teardown ignores net.ErrClosed from srv.Close deterministically", func(t *testing.T) {
+		t.Parallel()
+
+		srv, err := New(DefaultConfig())
+		if err != nil {
+			t.Fatalf("New() error = %v", err)
+		}
+		ln := &teardownTestListener{unblock: make(chan struct{})}
+		sshSrv := &ssh.Server{}
+		gate := newServeGate()
+		srv.srvMu.Lock()
+		srv.srv = sshSrv
+		srv.listener = ln
+		srv.gate = gate
+		srv.srvMu.Unlock()
+
+		serveDone := make(chan struct{})
+		go func() {
+			defer close(serveDone)
+			_ = sshSrv.Serve(&readyListener{
+				serverListener: ln,
+				onReady:        gate.open,
+			})
+		}()
+		if !gate.wait(t.Context()) {
+			t.Fatal("gate did not open")
+		}
+		if err := srv.teardown(t.Context()); err != nil {
+			t.Fatalf("teardown() error = %v, want nil on net.ErrClosed", err)
+		}
+		<-serveDone
+	})
+}
+
+func (l *teardownTestListener) Accept() (net.Conn, error) {
+	<-l.unblock
+	return nil, net.ErrClosed
+}
+
+func (l *teardownTestListener) Close() error {
+	l.mu.Lock()
+	l.closeCalls++
+	n := l.closeCalls
+	l.mu.Unlock()
+	if n >= 2 {
+		l.once.Do(func() { close(l.unblock) })
+		return net.ErrClosed
+	}
+	return nil
+}
+
+func (l *teardownTestListener) Addr() net.Addr {
+	return &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 0}
 }
