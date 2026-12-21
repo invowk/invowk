@@ -648,8 +648,8 @@ github.com/prometheus/procfs v0.7.3 h1:4jVXhlkAyzOScmCkXBTOLRLTz8EeU+eyjrwB/EPq0
 github.com/prometheus/procfs v0.7.3/go.mod h1:cz+aTbrPOrUb4q7XlbU9ygM+/jj0fzG6c1xBZuNvfVA=
 github.com/protocolbuffers/txtpbfmt v0.0.0-20261013103202-7c8a61a7a736 h1:hlnzWmFfCk9ti3mtJFpKGSIFR8bLT66lT96oWUKecII=
 github.com/protocolbuffers/txtpbfmt v0.0.0-20261013103202-7c8a61a7a736/go.mod h1:JSbkp0BviKovYYt9XunS95M3mLPibE9bGg+Y95DsEEY=
-github.com/quality-gates/mutago/v2 v2.10.45 h1:IiGQIsokYGnuAbKN4EUmdIlzd75BUg7oi745QSwU9q4=
-github.com/quality-gates/mutago/v2 v2.10.45/go.mod h1:m9fsyrsZxlRwkFd4rq1q/vq8CspjINjD2XJPMRnQA5c=
+github.com/quality-gates/mutago/v2 v2.10.46 h1:AocS4Z12qCl+Y5jnn5ioA/58E2lU7VoZ04FTzb7iPYM=
+github.com/quality-gates/mutago/v2 v2.10.46/go.mod h1:m9fsyrsZxlRwkFd4rq1q/vq8CspjINjD2XJPMRnQA5c=
 github.com/quasilyte/go-ruleguard v0.4.5 h1:AGY0tiOT5hJX9BTdx/xBdoCubQUAE2grkqY2lSwvZcA=
 github.com/quasilyte/go-ruleguard v0.4.5/go.mod h1:Vl05zJ538vcEEwu16V/Hdu7IYZWyKSwIy4c88Ro1kRE=
 github.com/quasilyte/go-ruleguard/dsl v0.3.23 h1:lxjt5B6ZCiBeeNO8/oQsegE6fLeCzuMRoVWSkXC4uvY=
